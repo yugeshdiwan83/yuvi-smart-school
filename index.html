@@ -2349,6 +2349,12 @@ html, body, .screen, .main-content, #homePage, #subPage {
 .nv-brand-txt p { margin: 1px 0 0; font-size: 10.5px; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nv-dot { display: inline-block; width: 6.5px; height: 6.5px; border-radius: 50%; background: #16a34a; margin-right: 4px; vertical-align: middle; }
 .nv-top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.nv-pill-admin{
+  background:#0f172a;color:#ffffff;border:1px solid #0f172a;border-radius:999px;
+  padding:7px 11px;font-size:11px;font-weight:800;display:inline-flex;
+  align-items:center;gap:4px;cursor:pointer;text-decoration:none;white-space:nowrap;
+}
+.nv-pill-admin:active{transform:scale(.96);opacity:.9}
 .nv-pill-search {
   background: #f4f6fa; border: 1px solid #e6ecf5; border-radius: 999px;
   padding: 7px 11px; font-size: 11px; font-weight: 800; color: #0f172a;
@@ -3187,6 +3193,9 @@ window.addEventListener("appinstalled", () => {
    </div>
   </div>
   <div class="nv-top-actions">
+   <button type="button" class="nv-pill-admin teacher-only" onclick="window.location.href='./admin.html'" title="एडमिन पैनल">
+    🔒 Admin
+   </button>
    <button type="button" class="nv-pill-search teacher-only" onclick="openPage('search')">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     खोजें
