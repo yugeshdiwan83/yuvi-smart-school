@@ -1,0 +1,568 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>प्रवेश एवं दस्तावेज़ प्रबंधन</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, "Noto Sans Devanagari", sans-serif; }
+    body { margin: 0; background: #f3f6fb; color: #172b45; padding: 12px; }
+    .box { max-width: 1080px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e4eaf2; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(20,48,80,.06); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 10px 0; }
+    .docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 10px 0; }
+    .doc-box { display: flex; align-items: center; gap: 10px; border: 1px solid #dce4ee; border-radius: 8px; padding: 10px 12px; background: #f8fafc; font-size: 0.95rem; }
+    .doc-box input[type="checkbox"] { width: 18px !important; height: 18px !important; min-height: 18px !important; flex: 0 0 18px !important; margin: 0; }
+    .doc-box span { flex: 1; text-align: left; }
+    label.lbl { display: block; font-size: 0.8rem; color: #40536b; margin-bottom: 3px; font-weight: 700; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #dce4ee; border-radius: 8px; font-size: 0.9rem; background: #fbfcfe; }
+    .row input, .row select { width: auto; }
+    button { padding: 8px 14px; border: none; border-radius: 8px; background: #102f55; color: #fff; font-weight: 700; cursor: pointer; }
+    button:hover { background: #174878; }
+    button.gray { background: #e2e8f0; color: #172b45; }
+    button.wa { background: #16845b; color: #fff; padding: 6px 10px; font-size: 0.82rem; }
+    .tab.active { background: #2869a6; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+    th, td { border: 1px solid #e4eaf2; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #edf4fc; color: #102f55; }
+    .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+    .ok { background: #eaf8ef; color: #16845b; }
+    .err { background: #fff0f0; color: #c74747; }
+    .tag-ok { background: #eaf8ef; color: #16845b; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .tag-pend { background: #fff7e7; color: #b8791d; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .tag-alert { background: #fff0f0; color: #c74747; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    body { padding: 8px; font-size: 15px; }
+    .card { padding: 12px; border-radius: 12px; }
+    .grid, .docs { grid-template-columns: 1fr; }
+    input, select, button { font-size: 16px; min-height: 40px; }
+    .row { gap: 6px; }
+    .tab { flex: 1 1 auto; text-align: center; padding: 9px 10px; font-size: 0.88rem; }
+    #sessionBox { width: 95px !important; }
+    #secSame .card > div[style*="overflow-x:auto"] { overflow-x: hidden !important; }
+      #secSame table { font-size: 0.75rem; width: 100% !important; min-width: 0 !important; table-layout: fixed; }
+      #secSame th, #secSame td { min-width: 0 !important; overflow: hidden; word-wrap: break-word; }
+      #secSame th:nth-child(1), #secSame td:nth-child(1) { width: 26px; padding: 5px 2px; text-align: center; }
+      #secSame th:nth-child(2), #secSame td:nth-child(2) { width: 42px; padding: 5px 2px; }
+      #secSame th:nth-child(3), #secSame td:nth-child(3) { width: 22%; padding: 5px 4px; }
+      #secSame th:nth-child(4), #secSame td:nth-child(4) { width: 34%; padding: 5px 3px; }
+      #secSame th:nth-child(5), #secSame td:nth-child(5) { width: 12%; padding: 5px 2px; text-align: center; }
+      #secSame th:nth-child(6), #secSame td:nth-child(6) { width: 18%; padding: 5px 2px; }
+      #secSame td label { display: flex !important; align-items: flex-start; gap: 4px; margin-bottom: 4px; font-size: 0.74rem !important; line-height: 1.25; }
+      #secSame td label input[type="checkbox"] { width: 14px !important; height: 14px !important; min-height: 14px !important; flex: 0 0 14px !important; margin-top: 1px; }
+      #secSame button, #secSame button.wa { min-height: 32px; padding: 4px 2px; font-size: 0.68rem; white-space: nowrap; }
+    th, td { padding: 6px; }
+    td label { display: flex !important; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 0.85rem !important; }
+    td label input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; }
+    button.wa { padding: 8px 10px; font-size: 0.85rem; }
+  }
+</style>
+  <meta name="theme-color" content="#ffffff">
+<style id="nvWhiteDocsTheme">
+  body { background: #ffffff !important; color: #0f172a !important; }
+  .card {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+  }
+  input, select, .doc-box {
+    background: #ffffff !important;
+    border: 1px solid #d5deeb !important;
+  }
+  button.tab.active {
+    background: #0b2447 !important;
+    color: #ffffff !important;
+  }
+</style>
+  <!-- Firebase Firestore Bridge (Auto-Connected) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-bridge.js"></script>
+</head>
+<body>
+  <div class="box">
+    <div class="card row" style="justify-content:space-between;">
+      <div>
+        <strong>प्रवेश एवं दस्तावेज़ प्रबंधन</strong><br />
+        <small id="metaText" style="color:#718096;">सत्र तैयार हो रहा है...</small>
+      </div>
+      <div class="row">
+        <input type="text" id="sessionBox" style="width:105px;" />
+        <select id="classBox" onchange="loadData()">
+          <option value="9">कक्षा 9</option>
+          <option value="10">कक्षा 10</option>
+          <option value="11">कक्षा 11</option>
+          <option value="12">कक्षा 12</option>
+        </select>
+        <button type="button" onclick="loadData()">लोड करें</button>
+      </div>
+    </div>
+
+    <div id="msgBox" class="msg hidden"></div>
+
+    <div class="row" style="margin-bottom:12px;">
+      <button type="button" class="tab active" id="btnNew" onclick="showTab('new')">1. New Admission</button>
+      <button type="button" class="tab gray" id="btnSame" onclick="showTab('same')">2. Same School</button>
+      <button type="button" class="tab gray" id="btnRec" onclick="showTab('rec')">3. New Admission Record</button>
+    </div>
+
+    <!-- 1. NEW ADMISSION -->
+    <div id="secNew" class="card">
+      <div id="pinLockBox">
+        <h3 style="margin-top:0;">Admin PIN डालें</h3>
+        <div class="row">
+          <input type="password" id="pinInput" placeholder="Admin PIN" />
+          <button type="button" onclick="checkPin()">खोलें</button>
+        </div>
+      </div>
+
+      <div id="newFormBox" class="hidden">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">नया प्रवेश (Student Entry + 10 दस्तावेज़)</h3>
+          <button type="button" class="gray" onclick="lockPin()">लॉक करें</button>
+        </div>
+
+        <form id="admForm" onsubmit="saveNewAdm(event)">
+          <div class="grid">
+            <div><label class="lbl">Roll Number</label><input type="text" id="f_roll" /></div>
+            <div><label class="lbl">Registration No</label><input type="text" id="f_reg" /></div>
+            <div><label class="lbl">Student Name *</label><input type="text" id="f_name" required /></div>
+            <div><label class="lbl">Father Name *</label><input type="text" id="f_father" required /></div>
+            <div><label class="lbl">Mother Name</label><input type="text" id="f_mother" /></div>
+            <div>
+              <label class="lbl">Class *</label>
+              <select id="f_class">
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <div><label class="lbl">Date of Birth</label><input type="date" id="f_dob" /></div>
+            <div>
+              <label class="lbl">CAT</label>
+              <select id="f_cat">
+                <option value="">चुनें</option>
+                <option value="ST">ST</option>
+                <option value="SC">SC</option>
+                <option value="OBC">OBC</option>
+                <option value="GEN">GEN</option>
+                <option value="PVTG">PVTG</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Gender</label>
+              <select id="f_gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div><label class="lbl">Adm. No</label><input type="text" id="f_admNo" /></div>
+            <div><label class="lbl">Adm. Date</label><input type="date" id="f_admDate" /></div>
+            <div><label class="lbl">APAAR</label><input type="text" id="f_apaar" /></div>
+            <div><label class="lbl">MOBILE</label><input type="text" id="f_mobile" /></div>
+            <div><label class="lbl">AADHAAR</label><input type="text" id="f_aadhaar" placeholder="[Aadhaar Number]" /></div>
+            <div><label class="lbl">Name As per AADHAAR</label><input type="text" id="f_nameAadhaar" /></div>
+            <div><label class="lbl">रिमाइंडर तिथि (10 दिन)</label><input type="date" id="f_refDate" /></div>
+            <div><label class="lbl">अन्य बाकी दस्तावेज़</label><input type="text" id="f_other" /></div>
+          </div>
+
+          <strong>जमा दस्तावेज़ (10 — TC सहित):</strong>
+          <div id="docs10List" class="docs"></div>
+
+          <div class="row">
+            <button type="submit">सुरक्षित करें</button>
+            <button type="reset" class="gray">साफ़ करें</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. SAME SCHOOL -->
+    <div id="secSame" class="card hidden">
+      <h3 style="margin-top:0;">Same School (कक्षावार 9 दस्तावेज़ — बिना TC)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>Roll No</th>
+              <th>विद्यार्थी / पिता</th>
+              <th>9 दस्तावेज़</th>
+              <th>स्थिति</th>
+              <th>सेव / WhatsApp</th>
+            </tr>
+          </thead>
+          <tbody id="sameBody">
+            <tr><td colspan="6">डेटा लोड करें...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. NEW ADMISSION RECORD -->
+    <div id="secRec" class="card hidden">
+      <h3 style="margin-top:0;">New Admission Record</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>विद्यार्थी / पिता</th>
+              <th>कक्षा</th>
+              <th>बाकी दस्तावेज़</th>
+              <th>रिमाइंडर</th>
+              <th>WhatsApp</th>
+            </tr>
+          </thead>
+          <tbody id="recBody">
+            <tr><td colspan="5">कोई रिकॉर्ड नहीं</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://smart-school-api.yugeshdiwan83.workers.dev";
+    const ADMIN_PIN = "13200300011";
+
+    const DOCS_10 = [
+      'अंकसूची', 'टीसी (TC)', 'आधार कार्ड', 'जाति प्रमाणपत्र', 'निवास प्रमाणपत्र',
+      'आय प्रमाणपत्र', 'बैंक पासबुक', 'पासपोर्ट साइज फ़ोटो', 'जन्म प्रमाणपत्र', 'राशन कार्ड'
+    ];
+    const DOCS_9 = DOCS_10.filter(d => d !== 'टीसी (TC)');
+
+    let pinOk = false;
+    let activePin = '';
+    let stateData = { sameSchoolStudents: [], sameSchoolDocMap: {}, newAdmissionRecords: [] };
+
+    function autoSession() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const start = d.getMonth() >= 3 ? y : y - 1;
+      return `${start}-${String(start + 1).slice(-2)}`;
+    }
+
+    function notify(txt, isErr = false) {
+      const el = document.getElementById('msgBox');
+      el.textContent = txt;
+      el.className = 'msg ' + (isErr ? 'err' : 'ok');
+      el.classList.remove('hidden');
+    }
+
+    function showTab(t) {
+      document.getElementById('secNew').classList.toggle('hidden', t !== 'new');
+      document.getElementById('secSame').classList.toggle('hidden', t !== 'same');
+      document.getElementById('secRec').classList.toggle('hidden', t !== 'rec');
+
+      document.getElementById('btnNew').className = 'tab ' + (t === 'new' ? 'active' : 'gray');
+      document.getElementById('btnSame').className = 'tab ' + (t === 'same' ? 'active' : 'gray');
+      document.getElementById('btnRec').className = 'tab ' + (t === 'rec' ? 'active' : 'gray');
+    }
+
+    function checkPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val !== ADMIN_PIN) {
+        notify('गलत Admin PIN!', true);
+        return;
+      }
+      pinOk = true;
+      activePin = val;
+      document.getElementById('pinLockBox').classList.add('hidden');
+      document.getElementById('newFormBox').classList.remove('hidden');
+      document.getElementById('f_class').value = document.getElementById('classBox').value;
+      notify('PIN सही है। फॉर्म खुल गया।', false);
+    }
+
+    function lockPin() {
+      pinOk = false;
+      activePin = '';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('newFormBox').classList.add('hidden');
+      document.getElementById('pinLockBox').classList.remove('hidden');
+    }
+
+    function render10Docs() {
+      const wrap = document.getElementById('docs10List');
+      wrap.innerHTML = '';
+      DOCS_10.forEach((doc, idx) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'doc-box';
+        lbl.innerHTML = `<input type="checkbox" id="doc10_${idx}" value="${doc}" /> <span>${doc}</span>`;
+        wrap.appendChild(lbl);
+      });
+    }
+
+    function buildWhatsAppUrl({ studentName, fatherName, className, session, mobile, missingArr, days = 0 }) {
+      const phoneRaw = String(mobile || '').replace(/[^\d]/g, '');
+      const phone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;
+      if (!phone || !missingArr || !missingArr.length) return '';
+
+      const classLabel = { '9': '9वीं', '10': '10वीं', '11': '11वीं', '12': '12वीं' }[String(className).replace(/[^\d]/g, '')] || className;
+      const docLines = missingArr.map((doc, i) => `${i + 1}. ${doc}`).join('\n');
+      const reminderLine = days >= 10
+        ? `\n⏰ *रिमाइंडर सूचना:* प्रवेश लिए ${days} दिन पूर्ण हो चुके हैं।`
+        : '';
+
+      const msg =
+        `📢 *विद्यालय परिवार — महत्वपूर्ण सूचना*\n\n` +
+        `आदरणीय अभिभावक जी,\n` +
+        `सादर नमस्कार। 🙏\n\n` +
+        `विद्यार्थी का नाम: *${studentName || '—'}*\n` +
+        `पिता का नाम: ${fatherName || '—'}\n` +
+        `कक्षा: ${classLabel} | सत्र: ${session || autoSession()}${reminderLine}\n\n` +
+        `📄 *जमा होना शेष आवश्यक दस्तावेज़:*\n` +
+        `${docLines}\n\n` +
+        `कृपया उपरोक्त शेष दस्तावेज़ यथाशीघ्र विद्यालय में जमा कराने का कष्ट करें, ताकि प्रवेश रिकॉर्ड, छात्रवृत्ति एवं परीक्षा पंजीयन में किसी प्रकार की असुविधा न हो।\n\n` +
+        `आपके सहयोग के लिए धन्यवाद।\n\n` +
+        `सादर,\n` +
+        `*विद्यालय परिवार*`;
+
+      return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    async function apiCall(action, body = {}) {
+      const sessionToken = localStorage.getItem('smartSchoolToken') || '';
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          sessionToken,
+          ...body
+        })
+      });
+      if (!res.ok) throw new Error('सर्वर त्रुटि: HTTP ' + res.status);
+      const out = await res.json();
+      if (out.success === false) throw new Error(out.message || 'त्रुटि');
+      return out.data !== undefined ? out.data : out;
+    }
+
+    async function loadData() {
+      const session = document.getElementById('sessionBox').value.trim() || autoSession();
+      const className = document.getElementById('classBox').value;
+      document.getElementById('metaText').textContent = `सत्र: ${session} | कक्षा: ${className}`;
+      try {
+        const d = await apiCall('getAdmissionDocsData', { session, className });
+        stateData = {
+          sameSchoolStudents: d.sameSchoolStudents || [],
+          sameSchoolDocMap: d.sameSchoolDocMap || {},
+          newAdmissionRecords: d.newAdmissionRecords || []
+        };
+        drawSameSchool();
+        drawRecords();
+      } catch (e) {
+        notify(e.message, true);
+      }
+    }
+
+    async function saveNewAdm(ev) {
+      ev.preventDefault();
+      if (!pinOk || activePin !== ADMIN_PIN) {
+        notify('पहले Admin PIN डालें।', true);
+        return;
+      }
+      const checked = Array.from(document.querySelectorAll('#docs10List input:checked')).map(x => x.value);
+      const session = document.getElementById('sessionBox').value.trim() || autoSession();
+
+      const payload = {
+        adminPin: activePin,
+        session,
+        rollNumber: document.getElementById('f_roll').value.trim(),
+        regNo: document.getElementById('f_reg').value.trim(),
+        studentName: document.getElementById('f_name').value.trim(),
+        fatherName: document.getElementById('f_father').value.trim(),
+        motherName: document.getElementById('f_mother').value.trim(),
+        className: document.getElementById('f_class').value,
+        dob: document.getElementById('f_dob').value,
+        category: document.getElementById('f_cat').value,
+        gender: document.getElementById('f_gender').value,
+        admNo: document.getElementById('f_admNo').value.trim(),
+        admDate: document.getElementById('f_admDate').value,
+        apaar: document.getElementById('f_apaar').value.trim(),
+        mobile: document.getElementById('f_mobile').value.trim(),
+        aadhaar: document.getElementById('f_aadhaar').value.trim(),
+        nameAsPerAadhaar: document.getElementById('f_nameAadhaar').value.trim(),
+        refDate: document.getElementById('f_refDate').value || new Date().toISOString().slice(0, 10),
+        otherPendingDoc: document.getElementById('f_other').value.trim(),
+        submittedDocs: checked
+      };
+
+      try {
+        await apiCall('saveNewAdmissionAndDocs', { payload });
+        notify('नया प्रवेश सेव हो गया।', false);
+        document.getElementById('admForm').reset();
+        document.getElementById('f_class').value = document.getElementById('classBox').value;
+        await loadData();
+      } catch (e) {
+        notify(e.message, true);
+      }
+    }
+
+    function drawSameSchool() {
+      const tb = document.getElementById('sameBody');
+      const list = stateData.sameSchoolStudents || [];
+      const session = document.getElementById('sessionBox').value.trim() || autoSession();
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="6">कोई रिकॉर्ड नहीं</td></tr>';
+        return;
+      }
+      tb.innerHTML = '';
+      list.forEach((stu, idx) => {
+        const key = (stu.rollNumber || `${stu.studentName}_${stu.fatherName}`).trim().toUpperCase();
+        const rec = stateData.sameSchoolDocMap[key] || {};
+        const sub = String(rec.SubmittedDocs || '').split(',').map(s => s.trim()).filter(Boolean);
+        const miss = DOCS_9.filter(d => !sub.includes(d));
+        const waUrl = miss.length ? buildWhatsAppUrl({
+          studentName: stu.studentName,
+          fatherName: stu.fatherName,
+          className: stu.className,
+          session,
+          mobile: stu.mobile,
+          missingArr: miss,
+          days: 0
+        }) : '';
+
+        const checks = DOCS_9.map(d =>
+          `<label style="display:inline-flex;align-items:center;gap:3px;margin-right:8px;font-size:0.8rem;">
+            <input type="checkbox" class="s9_${idx}" value="${d}" ${sub.includes(d) ? 'checked' : ''} /> ${d}
+          </label>`
+        ).join('');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${stu.rollNumber || '-'}</td>
+          <td><strong>${stu.studentName}</strong><br><small>${stu.fatherName || ''}</small></td>
+          <td>${checks}</td>
+          <td>${miss.length === 0 ? '<span class="tag-ok">पूर्ण</span>' : `<span class="tag-pend">बाकी (${miss.length})</span>`}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button type="button" onclick="saveSame(${idx})">सेव</button>
+              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener"><button type="button" class="wa" style="width:100%;">WhatsApp</button></a>` : ''}
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    async function saveSame(idx) {
+      const stu = stateData.sameSchoolStudents[idx];
+      if (!stu) return;
+      const checked = Array.from(document.querySelectorAll(`.s9_${idx}:checked`)).map(x => x.value);
+      const session = document.getElementById('sessionBox').value.trim() || autoSession();
+      try {
+        await apiCall('saveStudentDocChecklist', {
+          record: {
+            session,
+            className: stu.className,
+            rollNumber: stu.rollNumber,
+            regNo: stu.regNo,
+            studentName: stu.studentName,
+            fatherName: stu.fatherName,
+            motherName: stu.motherName,
+            mobile: stu.mobile,
+            admNo: stu.admNo,
+            admDate: stu.admDate,
+            progressionStatus: stu.progressionStatus || 'Same School',
+            submittedDocs: checked
+          }
+        });
+        notify(`${stu.studentName} सेव हो गया।`, false);
+        await loadData();
+      } catch (e) {
+        notify(e.message, true);
+      }
+    }
+
+    function drawRecords() {
+      const tb = document.getElementById('recBody');
+      const list = stateData.newAdmissionRecords || [];
+      const session = document.getElementById('sessionBox').value.trim() || autoSession();
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="5">कोई रिकॉर्ड नहीं</td></tr>';
+        return;
+      }
+      tb.innerHTML = '';
+      list.forEach(item => {
+        const missStr = String(item.MissingDocs || '').trim();
+        const missArr = missStr ? missStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const done = !missArr.length || item.DocStatus === 'COMPLETE';
+        const ref = item.RefDate || item.AdmDate;
+        const days = ref && !isNaN(new Date(ref).getTime())
+          ? Math.floor((Date.now() - new Date(ref).getTime()) / 86400000)
+          : 0;
+        const alert10 = !done && days >= 10;
+
+        const waUrl = !done ? buildWhatsAppUrl({
+          studentName: item.StudentName,
+          fatherName: item.FatherName,
+          className: item.Class,
+          session: item.Session || session,
+          mobile: item.Mobile,
+          missingArr: missArr,
+          days
+        }) : '';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.StudentName}</strong><br><small>${item.FatherName || ''}</small></td>
+          <td>${item.Class}</td>
+          <td>${done ? '-' : missArr.join(', ')}</td>
+          <td>${done ? '<span class="tag-ok">पूर्ण</span>' : (alert10 ? `<span class="tag-alert">10 दिन (${days}d)</span>` : `<span class="tag-pend">बाकी (${days}d)</span>`)}</td>
+          <td>${(!done && waUrl) ? `<a href="${waUrl}" target="_blank" rel="noopener"><button type="button" class="wa">WhatsApp</button></a>` : '-'}</td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sessionBox').value = autoSession();
+      render10Docs();
+      loadData();
+    });
+
+    /* ==== नेटिव ऐप जैसा एक-एक कदम Back Navigation ==== */
+    (function initDocsBackNav() {
+      let docsFromPop = false;
+      function docsPush(tab) {
+        if (docsFromPop) return;
+        const t = tab || 'new';
+        const cur = history.state || {};
+        if (cur.tab === t) return;
+        history.pushState({ tab: t }, '', '#' + t);
+      }
+      try {
+        if (!history.state || !history.state.tab) {
+          history.replaceState({ tab: 'new' }, '', '#new');
+        }
+      } catch (e) {}
+
+      const _origShowTab = showTab;
+      showTab = function (t) {
+        docsPush(t);
+        return _origShowTab.apply(this, arguments);
+      };
+
+      window.addEventListener('popstate', (event) => {
+        docsFromPop = true;
+        try {
+          const st = event.state || { tab: 'new' };
+          showTab(st.tab || 'new');
+        } finally {
+          docsFromPop = false;
+        }
+      });
+    })();
+  </script>
+<script src="./bottom-nav.js"></script>
+</body>
+</html>

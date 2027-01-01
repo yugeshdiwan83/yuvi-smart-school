@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART SCHOOL - Firebase Admin Panel</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Devanagari", "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #111111;
+      font-size: 14px;
+    }
+    .header {
+      border-bottom: 2px solid #111111;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8f8f8;
+    }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .header .sub { font-size: 12px; color: #444; }
+    .btn {
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .btn:hover { background: #eeeeee; }
+    .btn-dark { background: #111111; color: #ffffff; }
+    .btn-dark:hover { background: #333333; }
+    .btn-sm { padding: 3px 8px; font-size: 12px; }
+
+    /* PIN Lock Screen */
+    #lockScreen {
+      max-width: 380px;
+      margin: 70px auto;
+      border: 2px solid #111111;
+      padding: 24px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    #lockScreen input {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid #111;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 3px;
+      margin: 14px 0;
+    }
+
+    /* Group & Module Nav */
+    .group-bar, .module-bar, .subfilter-bar, .toolbar {
+      padding: 10px 16px;
+      border-bottom: 1px solid #cccccc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .group-bar { background: #f2f2f2; }
+    .module-bar { background: #ffffff; }
+    .subfilter-bar { background: #fafafa; font-size: 13px; }
+    .tab-btn {
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .tab-btn.active { background: #111111; color: #ffffff; }
+
+    input[type="text"], input[type="date"], select {
+      border: 1.5px solid #333333;
+      padding: 6px 9px;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .status-bar {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #dddddd;
+      background: #fcfcfc;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Excel Style Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 66vh;
+      overflow-y: auto;
+      border-bottom: 2px solid #111111;
+    }
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #555555;
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #111111;
+      color: #ffffff;
+      z-index: 2;
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) { background: #f7f7f7; }
+    tbody tr:hover { background: #eaeaea; }
+    .action-cell {
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      z-index: 1;
+      border-right: 2px solid #111111;
+    }
+    th.action-cell { z-index: 3; background: #111111; }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border: 2px solid #111111;
+      border-radius: 6px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1.5px solid #111111;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      background: #f4f4f4;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .field-group input, .field-group textarea {
+      width: 100%;
+      border: 1px solid #333;
+      padding: 6px;
+      font-size: 13px;
+      border-radius: 3px;
+    }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1.5px solid #111111;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f4f4f4;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN LOCK SCREEN -->
+  <div id="lockScreen">
+    <h2 style="margin-top:0;">SMART SCHOOL ADMIN PANEL</h2>
+    <p style="font-size:13px; color:#333;">शासकीय उच्चतर माध्यमिक विद्यालय बोरिद<br/>आगे बढ़ने के लिए Admin PIN दर्ज करें</p>
+    <input type="password" id="pinInput" placeholder="Admin PIN" autocomplete="off" />
+    <div id="pinError" style="color:#b00020; font-size:13px; min-height:20px; margin-bottom:8px;"></div>
+    <button class="btn btn-dark" style="width:100%; padding:10px;" onclick="unlockAdmin()">अनलॉक करें</button>
+  </div>
+
+  <!-- MAIN ADMIN APP -->
+  <div id="adminApp" class="hidden">
+    <div class="header">
+      <div>
+        <h1>SMART SCHOOL — Firebase Admin Panel</h1>
+        <div class="sub">सभी 18 मॉड्यूल • Excel-स्टाइल एडिटिंग • CSV अपलोड / डाउनलोड • रियल-टाइम Firebase सिंक</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a href="index.html" class="btn">← मुख्य ऐप खोलें</a>
+        <button class="btn" onclick="logoutAdmin()">लॉक करें</button>
+      </div>
+    </div>
+
+    <div id="groupBar" class="group-bar"></div>
+    <div id="moduleBar" class="module-bar"></div>
+    <div id="subFilterBar" class="subfilter-bar hidden"></div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="खोजें (नाम, रोल नंबर, कक्षा, विषय...)..." style="min-width:230px; flex:1;" oninput="renderTable()" />
+      <button class="btn btn-dark" onclick="openModal(-1)">➕ नया रिकॉर्ड जोड़ें</button>
+      <label class="btn" style="display:inline-flex; align-items:center; gap:5px;">
+        📤 CSV अपलोड
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" onchange="handleCsvUpload(event)" />
+      </label>
+      <select id="uploadMode" title="CSV अपलोड मोड">
+        <option value="replace">मोड: नया बदलें (Replace)</option>
+        <option value="merge">मोड: पुराने में जोड़ें (Merge)</option>
+      </select>
+      <button class="btn" onclick="downloadCsv()">📥 Excel (CSV) डाउनलोड</button>
+      <button class="btn" onclick="loadCurrentModule()">🔄 रीफ़्रेश</button>
+    </div>
+
+    <div class="status-bar">
+      <div id="statusText">तैयार है।</div>
+      <div id="countText">कुल रिकॉर्ड: 0</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MODAL -->
+  <div id="editModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modalTitle">रिकॉर्ड संपादित करें</span>
+        <button class="btn btn-sm" onclick="closeModal()">✕ बंद करें</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal()">रद्द करें</button>
+        <button class="btn btn-dark" onclick="saveModalRecord()">💾 सुरक्षित करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let db = null;
+    const ADMIN_PIN = String(window.SMART_SCHOOL_ADMIN_PIN || "13200300011");
+
+    function getCurrentSession() {
+      const d = new Date();
+      const sy = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
+      return sy + "-" + String(sy + 1).slice(-2);
+    }
+    function todayISO() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    }
+    function safeKey(s) {
+      return String(s || "").trim().replace(/[\/\\.#$\[\]\s]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") || "default";
+    }
+
+    // =========================================================================
+    // 5 GROUPS & ALL 18 MODULES DEFINITION
+    // =========================================================================
+    const GROUPS = [
+      {
+        id: "people",
+        label: "1. छात्र व शिक्षक",
+        modules: [
+          {
+            id: "students",
+            label: "छात्र (STUDENT INFO)",
+            type: "partition_select",
+            collection: "student_rosters",
+            filters: [{ id: "cls", label: "कक्षा", options: ["9", "10", "11", "12"] }],
+            docIdFn: f => "class_" + f.cls,
+            headers: ["Roll Number","Registration No","Student Name","Father Name","Mother Name","Class","Date of Birth","CAT","Gender","Adm. No","Adm. Date","APAAR","MOBILE","AADHAAR","Name As per AADHAAR","Academic","Progression Status"]
+          },
+          {
+            id: "teachers",
+            label: "शिक्षक (Teacher detail)",
+            type: "single",
+            collection: "school_meta",
+            docId: "teachers",
+            headers: ["NAME","DESIGNATION","employee code","Date of Birth","Mobile number","email address","Gender","Caste","PAN Number","AADHAR","Home dist.","Joining date","retirement date","Graduation sub.","Post gradu. sub","Prof. qualicatoin","Type of Recruitment","BASIC","D.A. 60%","HRA","MEDICAL","GROSS","GPF","GIS","NPS","TAX","DEDUCTION","NET AMOUNT"]
+          },
+          {
+            id: "accounts",
+            label: "लॉगिन खाते (USER ACCOUNT)",
+            type: "single",
+            collection: "school_data",
+            docId: "user_accounts",
+            headers: ["Role","User ID","Full Name","Father Name","Mobile","Password Hash","Salt","Created At"]
+          }
+        ]
+      },
+      {
+        id: "fees_docs",
+        label: "2. फीस व दस्तावेज़",
+        modules: [
+          {
+            id: "fees",
+            label: "स्कूल फीस (SchoolFees)",
+            type: "partition_select",
+            collection: "school_fees",
+            filters: [
+              { id: "session", label: "सत्र", input: "text", default: getCurrentSession() },
+              { id: "cls", label: "कक्षा", options: ["9", "10", "11", "12"] },
+              { id: "feeType", label: "फीस प्रकार", options: ["Admission", "Exam"] }
+            ],
+            docIdFn: f => `${safeKey(f.session)}_${f.cls}_${safeKey(f.feeType)}`,
+            headers: ["FeeId","Session","Class","FeeType","StudentName","FatherName","StandardFee","Concession","NetPayable","TotalPaid","BalanceDue","PaymentDate","Status","IsLocked","UpdatedBy","UpdatedAt","StudentType"]
+          },
+          {
+            id: "fee_settings",
+            label: "फीस सेटिंग्स (FeeSettings)",
+            type: "single",
+            collection: "school_data",
+            docId: "fee_settings",
+            headers: ["Session","Class9_Regular_Adm","Class9_Repeater_Adm","Class10_Adm","Class10_Exam","Class11_Adm","Class12_Adm","Class12_Exam"]
+          },
+          {
+            id: "admission_docs",
+            label: "प्रवेश दस्तावेज़ (Admission Docs)",
+            type: "partition_select",
+            collection: "admission_docs",
+            filters: [
+              { id: "session", label: "सत्र", input: "text", default: getCurrentSession() },
+              { id: "cls", label: "कक्षा", options: ["9", "10", "11", "12"] },
+              { id: "entryType", label: "प्रकार", options: ["NEW_ADMISSION", "SAME_SCHOOL"] }
+            ],
+            docIdFn: f => `${safeKey(f.session)}_${f.cls}_${f.entryType}`,
+            headers: ["DocId","EntryType","Session","Class","RollNumber","RegNo","StudentName","FatherName","MotherName","Mobile","AdmNo","AdmDate","ProgressionStatus","SubmittedDocs","MissingDocs","DocStatus","RefDate","DueDate","UpdatedBy","UpdatedAt"]
+          }
+        ]
+      },
+      {
+        id: "exams",
+        label: "3. परीक्षा व परिणाम",
+        modules: [
+          {
+            id: "subjects",
+            label: "विषय (SUBJECT MASTER)",
+            type: "single",
+            collection: "school_data",
+            docId: "subjects",
+            headers: ["Class","Stream","Subject","Subject Type","Choice Group","Active"]
+          },
+          {
+            id: "exams_master",
+            label: "परीक्षा (EXAM MASTER)",
+            type: "single",
+            collection: "school_data",
+            docId: "exams",
+            headers: ["Exam ID","Academic Session","Exam Name","Class","Stream","Month","Exam Type","Status"]
+          },
+          {
+            id: "marks_config",
+            label: "मार्क्स कॉन्फ़िग (MARKS_CONFIG)",
+            type: "single",
+            collection: "school_data",
+            docId: "marks_config",
+            headers: ["Academic Session","Exam ID","Exam Name","Class","Stream","Subject","Max Marks","Pass Marks","Lock Status","Locked By","Updated At"]
+          },
+          {
+            id: "exam_results",
+            label: "परीक्षा परिणाम (Exam Results)",
+            type: "partition_select",
+            collection: "exam_results",
+            filters: [
+              { id: "tabName", label: "परीक्षा टैब", options: ["HalfYearly_2026_27", "Quarterly_2026_27", "Annual_2026_27", "HalfYearly_2025_26", "Annual_2025_26"] }
+            ],
+            docIdFn: f => safeKey(f.tabName),
+            headers: ["Roll","Class","Stream","Student Name","Father Name","Sub1","Sub1_Max","Sub1_Obt","Sub2","Sub2_Max","Sub2_Obt","Sub3","Sub3_Max","Sub3_Obt","Sub4","Sub4_Max","Sub4_Obt","Sub5","Sub5_Max","Sub5_Obt","Sub6","Sub6_Max","Sub6_Obt","Max Marks","Total Marks","Percentage","Result","Division","Rank"]
+          },
+          {
+            id: "past3years",
+            label: "पिछले 3 वर्ष परिणाम",
+            type: "single",
+            collection: "school_data",
+            docId: "past3years_result",
+            headers: ["Session","PassPercent","DataJSON","IsLocked","UpdatedBy","UpdatedAt"]
+          }
+        ]
+      },
+      {
+        id: "daily",
+        label: "4. दैनिक स्कूल कार्य",
+        modules: [
+          {
+            id: "attendance",
+            label: "दैनिक उपस्थिति (Attendance)",
+            type: "partition_select",
+            collection: "attendance_logs",
+            filters: [
+              { id: "date", label: "तारीख", input: "date", default: todayISO() },
+              { id: "cls", label: "कक्षा", options: ["9", "10", "11", "12"] }
+            ],
+            docIdFn: f => `${f.date}_c${f.cls}`,
+            headers: ["Date","Class","Roll Number","Student Name","Father Name","Attendance Status","Marked By","Saved At"]
+          },
+          {
+            id: "notices",
+            label: "सूचना बोर्ड (Notice Board)",
+            type: "single",
+            collection: "school_data",
+            docId: "notices",
+            headers: ["Notice ID","Notice Title","Notice Details","Notice Date","Added By"]
+          },
+          {
+            id: "homework",
+            label: "गृहकार्य व नोट्स (Homework)",
+            type: "single",
+            collection: "school_data",
+            docId: "homework",
+            headers: ["Homework ID","Type","Class","Stream","Title","Details","Date","Added By","Subject","File ID","File URL","File Name"]
+          }
+        ]
+      },
+      {
+        id: "dist_quiz",
+        label: "5. वितरण व क्विज़",
+        modules: [
+          {
+            id: "textbook",
+            label: "पाठ्यपुस्तक वितरण",
+            type: "partition_select",
+            collection: "distribution_records",
+            filters: [
+              { id: "session", label: "सत्र", input: "text", default: getCurrentSession() },
+              { id: "cls", label: "कक्षा", options: ["9", "10", "11", "12"] }
+            ],
+            docIdFn: f => `TEXTBOOK_${safeKey(f.session)}_${f.cls}`,
+            headers: ["RecordId","Session","Class","RollNo","StudentName","FatherName","Category","Gender","BookCount","DistributionDate","Status","Remarks","UpdatedBy","UpdatedAt"]
+          },
+          {
+            id: "cycle",
+            label: "साइकिल वितरण (कक्षा 9)",
+            type: "partition_select",
+            collection: "distribution_records",
+            filters: [
+              { id: "session", label: "सत्र", input: "text", default: getCurrentSession() }
+            ],
+            docIdFn: f => `CYCLE_${safeKey(f.session)}_9`,
+            headers: ["RecordId","Session","Class","RollNo","StudentName","FatherName","Category","Eligibility","CycleBrand","ChassisNo","DistributionDate","Status","Remarks","UpdatedBy","UpdatedAt"]
+          },
+          {
+            id: "question_bank",
+            label: "क्विज़ प्रश्न बैंक (Question_Bank)",
+            type: "multi_collection",
+            collection: "quiz_questions",
+            groupKeyFn: r => `${safeKey(r.Class || "9")}_${safeKey(r.Subject || "General")}`,
+            headers: ["QuestionId","Class","Stream","Subject","Chapter","Type","Question","OptionA","OptionB","OptionC","OptionD","Answer","CreatedBy","CreatedAt"]
+          },
+          {
+            id: "published_tests",
+            label: "प्रकाशित टेस्ट (Published_Tests)",
+            type: "single",
+            collection: "school_data",
+            docId: "published_tests",
+            headers: ["TestCode","Title","Class","Stream","Subject","Chapter","DurationMinutes","QuestionIdsJson","TotalMarks","ShowAnswersAfterSubmit","CreatedBy","CreatedAt","IsActive"]
+          },
+          {
+            id: "test_results",
+            label: "ऑनलाइन टेस्ट परिणाम (Test_Results)",
+            type: "multi_collection",
+            collection: "quiz_results",
+            groupKeyFn: r => safeKey((r.TestCode || "GENERAL").toUpperCase()),
+            headers: ["ResultId","TestCode","TestTitle","Class","StudentName","FatherName","StudentClass","Score","TotalMarks","Percentage","TimeTakenSec","AnswersJson","SubmittedAt"]
+          }
+        ]
+      }
+    ];
+
+    let activeGroupId = GROUPS[0].id;
+    let activeModule = GROUPS[0].modules[0];
+    let currentHeaders = [];
+    let currentRows = [];
+    let editIndex = -1;
+
+    // =========================================================================
+    // AUTH & INIT
+    // =========================================================================
+    function initDb() {
+      const cfg = window.SMART_SCHOOL_FIREBASE_CONFIG;
+      if (!cfg || !cfg.apiKey || cfg.apiKey === "YOUR_FIREBASE_API_KEY") {
+        setStatus("चेतावनी: पहले firebase-config.js में अपना Firebase Config पेस्ट करें!");
+        return false;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      db = firebase.firestore();
+      try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
+      return true;
+    }
+
+    function unlockAdmin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val !== ADMIN_PIN) {
+        document.getElementById("pinError").textContent = "गलत Admin PIN! कृपया सही PIN दर्ज करें।";
+        return;
+      }
+      sessionStorage.setItem("ss_admin_unlocked", "1");
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("adminApp").classList.remove("hidden");
+      if (initDb()) {
+        renderGroups();
+        selectGroup(GROUPS[0].id);
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("ss_admin_unlocked");
+      location.reload();
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") unlockAdmin();
+    });
+
+    if (sessionStorage.getItem("ss_admin_unlocked") === "1") {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("adminApp").classList.remove("hidden");
+      if (initDb()) {
+        renderGroups();
+        selectGroup(GROUPS[0].id);
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & FILTERS
+    // =========================================================================
+    function setStatus(msg) { document.getElementById("statusText").textContent = msg; }
+
+    function renderGroups() {
+      const bar = document.getElementById("groupBar");
+      bar.innerHTML = GROUPS.map(g =>
+        `<button class="tab-btn ${g.id === activeGroupId ? 'active' : ''}" onclick="selectGroup('${g.id}')">${g.label}</button>`
+      ).join("");
+    }
+
+    function selectGroup(groupId) {
+      activeGroupId = groupId;
+      renderGroups();
+      const grp = GROUPS.find(g => g.id === groupId);
+      const mbar = document.getElementById("moduleBar");
+      mbar.innerHTML = grp.modules.map(m =>
+        `<button class="tab-btn" id="modbtn_${m.id}" onclick="selectModule('${m.id}')">${m.label}</button>`
+      ).join("");
+      selectModule(grp.modules[0].id);
+    }
+
+    function selectModule(modId) {
+      const grp = GROUPS.find(g => g.id === activeGroupId);
+      activeModule = grp.modules.find(m => m.id === modId);
+      grp.modules.forEach(m => {
+        const b = document.getElementById("modbtn_" + m.id);
+        if (b) b.classList.toggle("active", m.id === modId);
+      });
+      renderSubFilters();
+      document.getElementById("searchInput").value = "";
+      loadCurrentModule();
+    }
+
+    function renderSubFilters() {
+      const bar = document.getElementById("subFilterBar");
+      if (!activeModule.filters || !activeModule.filters.length) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+      bar.classList.remove("hidden");
+      bar.innerHTML = activeModule.filters.map(f => {
+        if (f.options) {
+          return `<label><b>${f.label}:</b> <select id="sf_${f.id}" onchange="loadCurrentModule()">${f.options.map(o => `<option value="${o}">${o}</option>`).join("")}</select></label>`;
+        }
+        return `<label><b>${f.label}:</b> <input type="${f.input || 'text'}" id="sf_${f.id}" value="${f.default || ''}" onchange="loadCurrentModule()" style="width:140px;" /></label>`;
+      }).join("") + `<button class="btn btn-sm" onclick="loadCurrentModule()">डेटा लोड करें</button>`;
+    }
+
+    function getFilterValues() {
+      const vals = {};
+      (activeModule.filters || []).forEach(f => {
+        const el = document.getElementById("sf_" + f.id);
+        vals[f.id] = el ? el.value.trim() : (f.default || (f.options ? f.options[0] : ""));
+      });
+      return vals;
+    }
+
+    // =========================================================================
+    // LOAD & SAVE FIRESTORE
+    // =========================================================================
+    async function loadCurrentModule() {
+      if (!db) return;
+      setStatus("Firebase से डेटा लोड हो रहा है...");
+      currentHeaders = activeModule.headers.slice();
+      currentRows = [];
+
+      try {
+        if (activeModule.type === "multi_collection") {
+          const snap = await db.collection(activeModule.collection).get();
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            if (Array.isArray(d.rows)) currentRows.push(...d.rows);
+          });
+        } else {
+          const docId = activeModule.type === "single" ? activeModule.docId : activeModule.docIdFn(getFilterValues());
+          const snap = await db.collection(activeModule.collection).doc(docId).get();
+          if (snap.exists) {
+            const d = snap.data() || {};
+            if (Array.isArray(d.headers) && d.headers.length) currentHeaders = d.headers;
+            const rawList = Array.isArray(d.rows) ? d.rows
+              : (Array.isArray(d.students) ? d.students
+              : (Array.isArray(d.teachers) ? d.teachers : []));
+            currentRows = rawList.map(item => {
+              if (Array.isArray(item)) {
+                const obj = {};
+                currentHeaders.forEach((h, i) => { obj[h] = item[i] != null ? String(item[i]) : ""; });
+                return obj;
+              }
+              return item && typeof item === "object" ? item : {};
+            });
+          }
+        }
+        renderTable();
+        setStatus(`"${activeModule.label}" लोड हो गया।`);
+      } catch (err) {
+        setStatus("त्रुटि: " + err.message);
+      }
+    }
+
+    async function persistCurrentModule() {
+      if (!db) return;
+      setStatus("Firebase में सेव हो रहा है...");
+      const now = new Date().toLocaleString("en-IN");
+
+      try {
+        if (activeModule.type === "multi_collection") {
+          const grouped = {};
+          currentRows.forEach(r => {
+            const k = activeModule.groupKeyFn(r);
+            if (!grouped[k]) grouped[k] = [];
+            grouped[k].push(r);
+          });
+          // Clear old docs that no longer exist
+          const existingSnap = await db.collection(activeModule.collection).get();
+          const batch = db.batch();
+          existingSnap.forEach(doc => {
+            if (!grouped[doc.id]) batch.delete(doc.ref);
+          });
+          Object.keys(grouped).forEach(k => {
+            batch.set(db.collection(activeModule.collection).doc(k), {
+              headers: currentHeaders,
+              rows: grouped[k],
+              updatedAt: now
+            });
+          });
+          await batch.commit();
+        } else {
+          const docId = activeModule.type === "single" ? activeModule.docId : activeModule.docIdFn(getFilterValues());
+          const payload = { headers: currentHeaders, rows: currentRows, updatedAt: now };
+          if (activeModule.id === "teachers") {
+            const ids = [];
+            currentRows.forEach(r => {
+              const emp = String(r["employee code"] || r["Employee Code"] || "").trim();
+              if (emp) ids.push(emp);
+            });
+            const uniqueIds = Array.from(new Set(ids));
+            payload.teacherIds = uniqueIds;
+            if (uniqueIds.length) {
+              await db.collection("school_meta").doc("config").set({ teacherIds: uniqueIds, updatedAt: now }, { merge: true });
+            }
+          }
+          if (activeModule.id === "attendance") {
+            const fv = getFilterValues();
+            payload.date = fv.date;
+            payload.className = fv.cls;
+          }
+          await db.collection(activeModule.collection).doc(docId).set(payload);
+        }
+        renderTable();
+        setStatus(`"${activeModule.label}" Firebase में सफलतापूर्वक सेव हो गया!`);
+      } catch (err) {
+        setStatus("सेव करने में त्रुटि: " + err.message);
+        alert("सेव करने में त्रुटि: " + err.message);
+      }
+    }
+
+    // =========================================================================
+    // TABLE RENDERING
+    // =========================================================================
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const thead = document.getElementById("tableHead");
+      const tbody = document.getElementById("tableBody");
+
+      thead.innerHTML = `<tr><th class="action-cell">कार्य (#)</th>${currentHeaders.map(h => `<th>${esc(h)}</th>`).join("")}</tr>`;
+
+      const filtered = [];
+      currentRows.forEach((row, idx) => {
+        if (!q || currentHeaders.some(h => String(row[h] || "").toLowerCase().includes(q))) {
+          filtered.push({ row, idx });
+        }
+      });
+
+      document.getElementById("countText").textContent = `दिख रहे रिकॉर्ड: ${filtered.length} / कुल: ${currentRows.length}`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="${currentHeaders.length + 1}" style="text-align:center; padding:24px;">कोई रिकॉर्ड उपलब्ध नहीं है। ऊपर से ➕ नया जोड़ें या 📤 CSV अपलोड करें।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 500).map(({ row, idx }, n) =>
+        `<tr>
+          <td class="action-cell">
+            <b>${n + 1}</b>
+            <button class="btn btn-sm" onclick="openModal(${idx})" title="Edit">✏️</button>
+            <button class="btn btn-sm" onclick="deleteRow(${idx})" title="Delete">🗑️</button>
+          </td>
+          ${currentHeaders.map(h => `<td title="${esc(row[h])}">${esc(row[h])}</td>`).join("")}
+        </tr>`
+      ).join("");
+    }
+
+    // =========================================================================
+    // ADD / EDIT / DELETE
+    // =========================================================================
+    function openModal(idx) {
+      editIndex = idx;
+      const isEdit = idx >= 0;
+      document.getElementById("modalTitle").textContent = isEdit
+        ? `रिकॉर्ड संपादित करें (${activeModule.label})`
+        : `नया रिकॉर्ड जोड़ें (${activeModule.label})`;
+
+      const row = isEdit ? currentRows[idx] : {};
+      const body = document.getElementById("modalBody");
+      body.innerHTML = currentHeaders.map((h, i) => `
+        <div class="field-group">
+          <label for="fld_${i}">${esc(h)}</label>
+          <input type="text" id="fld_${i}" value="${esc(row[h] || '')}" />
+        </div>
+      `).join("");
+
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    async function saveModalRecord() {
+      const obj = {};
+      currentHeaders.forEach((h, i) => {
+        const el = document.getElementById("fld_" + i);
+        obj[h] = el ? el.value.trim() : "";
+      });
+      if (editIndex >= 0) currentRows[editIndex] = obj;
+      else currentRows.push(obj);
+      closeModal();
+      await persistCurrentModule();
+    }
+
+    async function deleteRow(idx) {
+      if (!confirm("क्या आप इस रिकॉर्ड को स्थायी रूप से हटाना चाहते हैं?")) return;
+      currentRows.splice(idx, 1);
+      await persistCurrentModule();
+    }
+
+    // =========================================================================
+    // CSV UPLOAD (RFC-4180) & EXCEL CSV DOWNLOAD (UTF-8 BOM)
+    // =========================================================================
+    function parseCsv(text) {
+      const rows = [];
+      let cur = [], field = "", inQuotes = false;
+      text = text.replace(/^\uFEFF/, "");
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { cur.push(field); field = ""; }
+          else if (ch === "\r" && next === "\n") { cur.push(field); rows.push(cur); cur = []; field = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { cur.push(field); rows.push(cur); cur = []; field = ""; }
+          else field += ch;
+        }
+      }
+      if (field.length || cur.length) { cur.push(field); rows.push(cur); }
+      return rows.filter(r => r.some(c => String(c).trim() !== ""));
+    }
+
+    async function handleCsvUpload(ev) {
+      const file = ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      const text = await file.text();
+      const matrix = parseCsv(text);
+      if (matrix.length < 2) {
+        alert("CSV फ़ाइल में पर्याप्त डेटा नहीं मिला।");
+        return;
+      }
+
+      const fileHeaders = matrix[0].map(h => String(h || "").trim());
+      const newRows = matrix.slice(1).map(r => {
+        const obj = {};
+        fileHeaders.forEach((h, i) => { obj[h] = String(r[i] || "").trim(); });
+        return obj;
+      });
+
+      const mode = document.getElementById("uploadMode").value;
+      if (mode === "replace") {
+        if (!confirm(`चेतावनी: "${activeModule.label}" का पुराना डेटा हटाकर ${newRows.length} नए रिकॉर्ड सेव किए जाएँगे। क्या जारी रखें?`)) return;
+        currentHeaders = fileHeaders;
+        currentRows = newRows;
+      } else {
+        fileHeaders.forEach(h => { if (!currentHeaders.includes(h)) currentHeaders.push(h); });
+        currentRows = currentRows.concat(newRows);
+      }
+
+      await persistCurrentModule();
+    }
+
+    function downloadCsv() {
+      const escCsv = v => {
+        const s = String(v == null ? "" : v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [currentHeaders.map(escCsv).join(",")];
+      currentRows.forEach(r => {
+        lines.push(currentHeaders.map(h => escCsv(r[h])).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${activeModule.id}_${todayISO()}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

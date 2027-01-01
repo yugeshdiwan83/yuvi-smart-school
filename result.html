@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>परीक्षा परिणाम — SMART SCHOOL</title>
+<style>
+:root{
+  --navy:#102f55;--navy2:#174878;--blue:#2869a6;--gold:#d6ad59;
+  --bg:#f3f6fb;--card:#ffffff;--text:#172b45;--muted:#718096;--line:#e4eaf2;
+  --green:#16845b;--red:#c74747;--orange:#b8791d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text)}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:36px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}
+
+.app-header{
+  background:linear-gradient(135deg,#09203f 0%,#144278 65%,#1e5c9e 100%);
+  color:#fff;padding:12px 14px;border-radius:0 0 18px 18px;
+  box-shadow:0 6px 18px rgba(9,32,63,.22);position:sticky;top:0;z-index:40;
+}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:780px;margin:auto}
+.app-brand{display:flex;align-items:center;gap:10px}
+.mini-logo{width:38px;height:38px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:12px;border:2px solid var(--gold);flex-shrink:0}
+.app-brand h2{font-size:15px;margin:0}
+.dash-brand-pill{font-size:10.5px;color:#fde68a;font-weight:700;display:block;margin-top:2px}
+.back-home-btn{background:#ffffff1a;color:#fff;border:1px solid #ffffff45;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:bold;white-space:nowrap}
+
+.main-content{max-width:780px;margin:auto;padding:12px 10px 40px}
+.primary-btn{width:100%;border:0;border-radius:12px;padding:13px 16px;margin-top:10px;background:linear-gradient(110deg,var(--navy),#286ba8);color:#fff;font-weight:bold;box-shadow:0 6px 15px #123b7025}
+.secondary-btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#f6f8fb;color:var(--navy);font-weight:bold}
+.small-btn{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#f5f8fc;color:var(--navy);font-size:12px;font-weight:bold}
+.role-btn{border:1px solid var(--line);background:#f6f8fb;color:#63748a;padding:12px;border-radius:12px;font-weight:bold}
+.role-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.teacher-back-btn{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;background:#eef4fc;color:var(--navy);border:1px solid #cfe0f5;border-radius:11px;padding:9px 13px;font-size:12.5px;font-weight:bold}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf1f6;font-size:12.5px}
+.detail-row:last-child{border-bottom:0}
+.pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 9px;background:#edf4fc;color:#285d91;font-size:11px;font-weight:bold}
+.empty-state{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px;background:#f8fafd;border:1px dashed #dce5ef;border-radius:14px;margin-top:12px}
+.message{font-size:13px;margin-top:10px;padding:10px 12px;border-radius:10px;display:none;line-height:1.5}
+.message.show{display:block}
+.message.error{background:#fff0f0;color:#a52d2d}
+.message.success{background:#eaf8ef;color:#237343}
+.message.info{background:#edf5ff;color:#245c91}
+.field{margin:10px 0}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#40536b;margin-bottom:5px}
+.field input,.field select{width:100%;min-height:42px;border:1px solid #dce4ee;border-radius:10px;padding:9px 12px;background:#fbfcfe;color:var(--text)}
+
+.stu-chip{border:1px solid #cbd9ea;background:#fff;color:#41566f;border-radius:25px;padding:7px 13px;font-size:12px;font-weight:bold}
+.stu-chip.active{background:linear-gradient(110deg,var(--navy),#286ba8);color:#fff;border-color:var(--navy)}
+.dash-quick-btn{background:#fff;color:#0c274c;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px 8px;font-size:12px;font-weight:800}
+.dash-quick-btn.active{background:#0c274c;color:#fde047;border-color:#0c274c}
+
+.res-nav-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dce6f3;border-left:5px solid #2563eb;border-radius:16px;padding:15px 14px;background:#fff;text-align:left;box-shadow:0 6px 18px rgba(16,47,85,.06)}
+.res-nav-card.c-blue{border-left-color:#1d4ed8;background:linear-gradient(135deg,#fff,#f5f9ff)}
+.res-nav-card.c-green{border-left-color:#15803d;background:linear-gradient(135deg,#fff,#f3fbf6)}
+.res-nav-card.c-purple{border-left-color:#6d28d9;background:linear-gradient(135deg,#fff,#f8f5ff)}
+.res-nav-card.c-gold{border-left-color:#d97706;background:linear-gradient(135deg,#fff,#fffaf0)}
+.res-nav-left{display:flex;align-items:center;gap:11px;min-width:0}
+.res-nav-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:20px;color:#fff;flex-shrink:0}
+.c-blue .res-nav-ico{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+.c-green .res-nav-ico{background:linear-gradient(135deg,#15803d,#22c55e)}
+.c-purple .res-nav-ico{background:linear-gradient(135deg,#6d28d9,#a855f7)}
+.c-gold .res-nav-ico{background:linear-gradient(135deg,#b45309,#f59e0b)}
+
+.me-wizard-step{animation:wzSlideUpFade .3s ease forwards}
+@keyframes wzSlideUpFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#examCardGrid{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#examCardGrid .dash-tile{display:flex;flex-direction:row;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+#examCardGrid .dash-tile strong{font-size:13.5px;font-weight:800;color:#0f172a}
+#examCardGrid .dash-tile small{font-size:11px;font-weight:700;color:#1e3a8a;background:rgba(255,255,255,.8);padding:3px 9px;border-radius:10px}
+#examCardGrid .dash-tile:nth-child(5n+1){background:linear-gradient(135deg,#eff6ff,#dbeafe);border-left:4px solid #3b82f6}
+#examCardGrid .dash-tile:nth-child(5n+2){background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-left:4px solid #22c55e}
+#examCardGrid .dash-tile:nth-child(5n+3){background:linear-gradient(135deg,#fffbeb,#fef3c7);border-left:4px solid #f59e0b}
+#examCardGrid .dash-tile:nth-child(5n+4){background:linear-gradient(135deg,#fff1f2,#ffe4e6);border-left:4px solid #f43f5e}
+#examCardGrid .dash-tile:nth-child(5n+5){background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-left:4px solid #a855f7}
+
+#classCardGrid .dash-tile{border-radius:16px;padding:16px 12px;border:2px solid transparent;text-align:left;display:flex;flex-direction:column}
+#classBtn_9{background:#f3e8ff;border-color:#d8b4fe} #classBtn_9 strong{color:#6b21a8} #classBtn_9 small{color:#9333ea}
+#classBtn_10{background:#ecfdf5;border-color:#a7f3d0} #classBtn_10 strong{color:#047857} #classBtn_10 small{color:#10b981}
+#classBtn_11{background:#fff1f2;border-color:#fecdd3} #classBtn_11 strong{color:#be123c} #classBtn_11 small{color:#e11d48}
+#classBtn_12{background:#fefce8;border-color:#fde68a} #classBtn_12 strong{color:#a16207} #classBtn_12 small{color:#ca8a04}
+.selected-class{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+
+.stream-box-animated{background:#f8fafc;border:2px dashed #94a3b8;border-radius:18px;padding:16px;margin-top:16px}
+.stream-card-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 8px;border-radius:15px;border:2px solid #e2e8f0;background:#fff}
+.stream-card-btn .ico{font-size:24px}
+.stream-card-btn strong{font-size:13.5px;color:#1e293b}
+.stream-card-btn small{font-size:10.5px;color:#64748b}
+.stream-card-btn.art.active-stream{border-color:#ec4899;background:#fdf2f8}
+.stream-card-btn.sci.active-stream{border-color:#0d9488;background:#f0fdfa}
+.stream-card-btn.com.active-stream{border-color:#d97706;background:#fffbeb}
+.btn-save-glow{animation:pulseGlow 2s infinite}
+@keyframes pulseGlow{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}70%{box-shadow:0 0 0 12px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+#past3EntryTab .p3-input{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+@media print{
+  .app-header,.teacher-back-btn,#showResultPanel > div:first-of-type,#srRollSection > div:first-child,#srMessage,#srPrintableCard > div:last-child{display:none!important}
+  body{background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .main-content{padding:8px!important;margin:0!important;max-width:100%!important}
+  #srPrintableCard{box-shadow:none!important;margin:0!important}
+}
+</style>
+  <style id="nvWhiteResultTheme">
+  /* 1. पूरा पेज शुद्ध सफ़ेद (Navi + Airtel थीम) */
+  :root {
+    --bg: #ffffff;
+    --card: #f4f6fa;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e6ecf5;
+    --navy: #0b2447;
+    --blue: #1d4ed8;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* 2. सीमलेस सफ़ेद हेडर (स्टेटस बार से एक जैसा) */
+  .app-header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    color: #0f172a !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid #e6ecf5 !important;
+    box-shadow: none !important;
+    padding: 10px 14px !important;
+  }
+  .mini-logo {
+    background: #f8fafc !important;
+    color: #0b2447 !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 50% !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }
+  .app-brand h2 {
+    color: #0b2447 !important;
+    font-weight: 900 !important;
+    font-size: 14.5px !important;
+  }
+  .dash-brand-pill {
+    color: #1d4ed8 !important;
+    font-weight: 800 !important;
+  }
+
+  /* 3. फालतू इन-पेज 'वापस जाएँ' बटन छिपाना */
+  .back-home-btn,
+  .teacher-back-btn {
+    display: none !important;
+  }
+
+  /* 4. मुख्य मेनू का हीरो बैनर हल्के सफ़ेद-नीले लुक में */
+  #resultHubMenu > div:first-child {
+    background: #f4f6fa !important;
+    color: #0f172a !important;
+    border: 1px solid #e6ecf5 !important;
+    box-shadow: none !important;
+    border-radius: 18px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+  }
+  #resultHubMenu > div:first-child h3 {
+    color: #0b2447 !important;
+    font-size: 1.05rem !important;
+  }
+  #resultHubMenu > div:first-child p {
+    color: #64748b !important;
+  }
+  #hubSessionBadge {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+
+  /* 5. सभी कार्ड्स एक जैसे सॉफ्ट ग्रे #f4f6fa व गोलाकार */
+  .res-nav-card {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-left: 4px solid #e6ecf5 !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+  }
+  .res-nav-card.c-green { border-left-color: #16a34a !important; }
+  .res-nav-card.c-gold { border-left-color: #d97706 !important; }
+  .res-nav-card.c-purple { border-left-color: #7c3aed !important; }
+  .res-nav-card.c-blue { border-left-color: #2563eb !important; }
+
+  .info-card,
+  #showResultPanel > div:nth-of-type(1),
+  #examGoswaraPanel #egMainView > div:first-child {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+  }
+  .field input,
+  .field select,
+  #srExamSelect,
+  #srRollInput,
+  #egExamSelect,
+  #egStudentSearch {
+    background: #ffffff !important;
+    border: 1px solid #d5deeb !important;
+    border-radius: 12px !important;
+  }
+  .role-btn {
+    background: #ffffff !important;
+    border: 1px solid #d5deeb !important;
+    border-radius: 12px !important;
+    color: #475569 !important;
+  }
+  .role-btn.active {
+    background: #0b2447 !important;
+    border-color: #0b2447 !important;
+    color: #ffffff !important;
+  }
+</style>
+<style id="egFocusTableStyle">
+.eg-subtabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;
+}
+.eg-subtab-btn{
+  border:1px solid #d5deeb;background:#ffffff;color:#475569;
+  border-radius:11px;padding:9px 4px;font-size:11.5px;font-weight:800;
+  text-align:center;line-height:1.2;
+}
+.eg-subtab-btn.active{
+  background:#0b2447;color:#ffffff;border-color:#0b2447;
+  box-shadow:0 4px 10px rgba(11,36,71,0.18);
+}
+
+/* 11-कॉलम गोस्वारा तालिका (हूबहू प्रिंट-रेडी डिज़ाइन) */
+.eg-table-card{
+  background:#ffffff;border:1px solid #cbd5e1;border-radius:16px;
+  padding:12px;margin-bottom:12px;
+}
+.eg-table-wrap{
+  width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px;
+}
+.eg-goswara-tbl{
+  width:100%;min-width:700px;border-collapse:collapse;
+  font-size:12px;color:#000000;background:#ffffff;
+}
+.eg-goswara-tbl th,.eg-goswara-tbl td{
+  border:1px solid #000000;padding:6px 5px;text-align:center;
+}
+.eg-goswara-tbl th{
+  background:#f1f5f9;font-weight:800;color:#000000;
+}
+.eg-goswara-tbl td.eg-left,.eg-goswara-tbl th.eg-left{
+  text-align:left;padding-left:8px;white-space:nowrap;
+}
+.eg-goswara-tbl tr.eg-sub-row td{
+  background:#f8fafc;font-weight:800;
+}
+.eg-goswara-tbl tr.eg-grand-row td{
+  background:#eef2f7;font-weight:900;font-size:12.5px;
+}
+
+/* कम अंक व अनुपस्थित फोकस सेक्शन */
+.eg-focus-controls{
+  background:#f4f6fa;border:1px solid #e6ecf5;border-radius:16px;
+  padding:12px;margin-bottom:10px;
+}
+.eg-mode-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;
+}
+.eg-limit-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;
+}
+.eg-limit-chip{
+  border:1px solid #cbd5e1;background:#ffffff;color:#334155;
+  border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;
+}
+.eg-limit-chip.active{
+  background:#dc2626;color:#ffffff;border-color:#dc2626;
+}
+.eg-limit-custom{
+  width:72px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:10px;
+  font-size:12px;font-weight:800;text-align:center;background:#ffffff;
+}
+.eg-filter-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.eg-filter-grid select{
+  width:100%;min-height:40px;padding:7px 9px;border-radius:10px;
+  border:1px solid #cbd5e1;background:#ffffff;font-size:12.5px;font-weight:700;color:#0f172a;
+}
+.eg-sub-summary{
+  display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;
+}
+.eg-sub-pill{
+  border:1px solid #fecaca;background:#fef2f2;color:#991b1b;
+  border-radius:10px;padding:5px 9px;font-size:11.5px;font-weight:800;
+}
+.eg-sub-pill.abs{
+  border-color:#fed7aa;background:#fff7ed;color:#9a3412;
+}
+.eg-sub-pill.active{
+  background:#991b1b;color:#ffffff;border-color:#991b1b;
+}
+.eg-sub-pill.abs.active{
+  background:#9a3412;color:#ffffff;border-color:#9a3412;
+}
+.eg-action-bar{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;
+}
+.eg-focus-print-header{ display:none; }
+
+/* ब्लैक एंड व्हाइट साफ़ A4 प्रिंट */
+@media print {
+  body.eg-printing-table *,
+  body.eg-printing-focus * { visibility: hidden !important; }
+
+  body.eg-printing-table #egTablePrintArea,
+  body.eg-printing-table #egTablePrintArea *,
+  body.eg-printing-focus #egFocusPrintArea,
+  body.eg-printing-focus #egFocusPrintArea * { visibility: visible !important; }
+
+  body.eg-printing-table #egTablePrintArea,
+  body.eg-printing-focus #egFocusPrintArea {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  body.eg-printing-table .eg-no-print,
+  body.eg-printing-focus .eg-no-print { display: none !important; }
+
+  body.eg-printing-table .eg-focus-print-header,
+  body.eg-printing-focus .eg-focus-print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #000000 !important;
+  }
+  body.eg-printing-table .eg-table-wrap,
+  body.eg-printing-focus .eg-table-wrap { overflow: visible !important; }
+
+  body.eg-printing-table .eg-goswara-tbl,
+  body.eg-printing-focus .eg-goswara-tbl {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 11px !important;
+    color: #000000 !important;
+  }
+  body.eg-printing-table .eg-goswara-tbl th,
+  body.eg-printing-table .eg-goswara-tbl td,
+  body.eg-printing-focus .eg-goswara-tbl th,
+  body.eg-printing-focus .eg-goswara-tbl td {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+    padding: 5px 4px !important;
+  }
+}
+</style>
+  <!-- Firebase Firestore Bridge (Auto-Connected) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-bridge.js"></script>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="app-brand">
+      <div class="mini-logo">YUVI</div>
+      <div>
+        <h2>SMART SCHOOL</h2>
+        <span class="dash-brand-pill" id="resRoleLabel">परीक्षा परिणाम पोर्टल</span>
+      </div>
+    </div>
+    <button type="button" class="back-home-btn" onclick="window.location.href='./index.html'">← डैशबोर्ड</button>
+  </div>
+</header>
+
+<main class="main-content">
+  <div id="resultPanel">
+
+    <!-- मुख्य मेनू -->
+    <div id="resultHubMenu">
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:18px;border-radius:20px;margin-bottom:16px;box-shadow:0 10px 25px rgba(15,23,42,.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;font-size:1.2rem;font-weight:800;color:#fde047;">🎓 परीक्षा परिणाम केंद्र</h3>
+          <span id="hubSessionBadge" style="background:rgba(255,255,255,.18);padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:bold;color:#fff;">सत्र: 2026-27</span>
+        </div>
+        <p style="margin:6px 0 0;font-size:.8rem;color:#cbd5e1;">कृपया नीचे दिए गए विकल्पों में से चयन करें:</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr;gap:12px;">
+    
+        <div class="res-nav-card c-green" style="cursor:pointer;" onclick="openResultOption('show')">
+          <div class="res-nav-left">
+            <div class="res-nav-ico">📋</div>
+            <div>
+              <h4 style="margin:0;font-size:15px;font-weight:800;color:#0c274c;">रिजल्ट देखें (Show Result)</h4>
+              <small style="color:#64748b;font-size:11.5px;">परीक्षा-वार अपने / कक्षा के अंक व परिणाम देखें</small>
+            </div>
+          </div>
+          <span style="font-weight:900;color:#15803d;font-size:20px;">›</span>
+        </div>
+
+        <div class="res-nav-card c-gold" style="cursor:pointer;" onclick="openResultOption('past3')">
+          <div class="res-nav-left">
+            <div class="res-nav-ico">📊</div>
+            <div>
+              <h4 style="margin:0;font-size:15px;font-weight:800;color:#0c274c;">पिछले 3 वर्षों का परिणाम</h4>
+              <small style="color:#64748b;font-size:11.5px;">ऐतिहासिक परिणाम व तुलनात्मक विश्लेषण</small>
+            </div>
+          </div>
+          <span style="font-weight:900;color:#d97706;font-size:20px;">›</span>
+        </div>
+
+        <div class="res-nav-card c-purple teacher-only" style="cursor:pointer;" onclick="openResultOption('goswara')">
+          <div class="res-nav-left">
+            <div class="res-nav-ico">📑</div>
+            <div>
+              <h4 style="margin:0;font-size:15px;font-weight:800;color:#0c274c;">परीक्षा गोस्वारा (PTM)</h4>
+              <small style="color:#64748b;font-size:11.5px;">कक्षा/संकाय पास %, फेल व पूरक विषय सूची</small>
+            </div>
+          </div>
+          <span style="font-weight:900;color:#6d28d9;font-size:20px;">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. अंक प्रविष्टि विज़ार्ड -->
+    <div id="marksWizardContainer" class="hidden">
+      <button type="button" class="teacher-back-btn" onclick="backToResultHub()">← परीक्षा परिणाम मुख्य मेनू पर वापस जाएँ</button>
+
+      <div id="stepPanel_1" class="me-wizard-step" style="background:#e8f1ff;border:1px solid #b6d0ff;border-radius:14px;padding:12px;">
+        <h4 style="color:#1e3a8a;margin:0 0 8px;font-size:.98rem;">1. परीक्षा का प्रकार चुनें</h4>
+        <div id="examCardGrid"></div>
+      </div>
+
+      <div id="stepPanel_2" class="me-wizard-step hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <button type="button" class="teacher-back-btn" onclick="gotoWizardStep(1)">← पिछली स्क्रीन</button>
+          <span id="selectedExamBadge" style="font-size:.85rem;font-weight:bold;color:#2563eb;background:#eff6ff;padding:4px 10px;border-radius:10px;"></span>
+        </div>
+        <h4 style="color:#1e3a8a;margin:0 0 12px;font-size:1.05rem;">🎯 2. कक्षा का चयन करें</h4>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;" id="classCardGrid">
+          <button type="button" id="classBtn_9" class="dash-tile" onclick="selectClassAndNext('9')">
+            <div style="font-size:26px;margin-bottom:6px;">📘</div><strong>कक्षा 9वीं</strong><small>सामान्य (सीधा विषय चयन)</small>
+          </button>
+          <button type="button" id="classBtn_10" class="dash-tile" onclick="selectClassAndNext('10')">
+            <div style="font-size:26px;margin-bottom:6px;">📗</div><strong>कक्षा 10वीं</strong><small>सामान्य (सीधा विषय चयन)</small>
+          </button>
+          <button type="button" id="classBtn_11" class="dash-tile" onclick="selectClassAndNext('11')">
+            <div style="font-size:26px;margin-bottom:6px;">🎓</div><strong>कक्षा 11वीं</strong><small>संकाय आधारित</small>
+          </button>
+          <button type="button" id="classBtn_12" class="dash-tile" onclick="selectClassAndNext('12')">
+            <div style="font-size:26px;margin-bottom:6px;">🏆</div><strong>कक्षा 12वीं</strong><small>संकाय आधारित</small>
+          </button>
+        </div>
+
+        <div id="streamSelectSection" class="stream-box-animated hidden">
+          <h4 style="color:#0f172a;margin:0 0 6px;font-size:1rem;">✨ संकाय (Stream) चुनें</h4>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;">
+            <button type="button" id="streamBtn_कला" class="stream-card-btn art" onclick="selectStreamAndNext('कला')"><span class="ico">🎨</span><strong>कला</strong><small>Arts</small></button>
+            <button type="button" id="streamBtn_विज्ञान" class="stream-card-btn sci" onclick="selectStreamAndNext('विज्ञान')"><span class="ico">🔬</span><strong>विज्ञान</strong><small>Science</small></button>
+            <button type="button" id="streamBtn_वाणिज्य" class="stream-card-btn com" onclick="selectStreamAndNext('वाणिज्य')"><span class="ico">📈</span><strong>वाणिज्य</strong><small>Commerce</small></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stepPanel_3" class="me-wizard-step hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <button type="button" class="teacher-back-btn" onclick="gotoWizardStep(2)">← पिछली स्क्रीन</button>
+          <span id="selectedClassStreamBadge" style="font-size:.85rem;font-weight:bold;color:#2563eb;"></span>
+        </div>
+        <h4 style="color:#1e3a8a;margin:0 0 10px;font-size:1.05rem;">3. विषय चुनें</h4>
+        <div id="subjectChipsContainer" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;"></div>
+        <div id="subjectLockCard" class="hidden" style="background:linear-gradient(135deg,#f0fdf4 0%,#e0f2fe 100%);border:2px dashed #86efac;border-radius:16px;padding:16px;">
+          <h4 id="activeSubjectName" style="margin:0 0 10px;color:#15803d;font-size:1.1rem;"></h4>
+          <div id="wzChoiceGroupDropdownWrap" class="hidden" style="margin:10px 0 14px;">
+            <label style="font-size:.85rem;font-weight:bold;color:#475569;display:block;margin-bottom:6px;">📌 डिफ़ॉल्ट विषय चुनें</label>
+            <select id="wzChoiceGroupDropdown" style="width:100%;max-width:280px;padding:10px 12px;border-radius:10px;border:2px solid #86efac;font-weight:bold;background:#fff;"></select>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <div>
+              <label style="font-size:.8rem;font-weight:bold;color:#475569;display:block;">पूर्णांक (Max)</label>
+              <input type="number" id="wzMaxMarks" style="width:100px;padding:8px 10px;border-radius:10px;border:2px solid #cbd5e1;font-weight:bold;" placeholder="100">
+            </div>
+            <div>
+              <label style="font-size:.8rem;font-weight:bold;color:#475569;display:block;">उत्तीर्णांक (Pass)</label>
+              <input type="number" id="wzPassMarks" style="width:100px;padding:8px 10px;border-radius:10px;border:2px solid #cbd5e1;font-weight:bold;" placeholder="33">
+            </div>
+            <div style="margin-top:16px;">
+              <button type="button" id="wzLockActionBtn" class="primary-btn" style="margin:0;padding:10px 18px;" onclick="toggleWizardLock()">🔓 सेट करें और Lock दबाएँ</button>
+              <button type="button" id="wzLoadRosterBtn" class="primary-btn" style="margin:6px 0 0 0;padding:8px 16px;display:none;width:auto;" onclick="loadWizardStudentRoster()">📝 अंक भरें</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stepPanel_4" class="me-wizard-step hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="teacher-back-btn" onclick="gotoWizardStep(3)">← विषय बदलें</button>
+          <span id="activeContextBadge" style="font-size:.85rem;font-weight:bold;background:#e0e7ff;color:#3730a3;padding:5px 12px;border-radius:12px;"></span>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:bold;margin-bottom:6px;">
+            <span id="wzProgressText">प्रविष्टि: 0 / 0</span>
+            <span style="color:#10b981;">💾 ड्राफ्ट सुरक्षित</span>
+          </div>
+          <div style="height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;">
+            <div id="wzProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#10b981,#3b82f6);transition:width .3s;"></div>
+          </div>
+        </div>
+        <div id="wzStudentContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div style="margin-top:20px;">
+          <button type="button" class="primary-btn" style="padding:14px;font-size:1rem;" onclick="openWizardPreview()">🔍 Preview (जाँचें व सेव करें) →</button>
+        </div>
+      </div>
+
+      <div id="stepPanel_5" class="me-wizard-step hidden">
+        <button type="button" class="teacher-back-btn" onclick="gotoWizardStep(4)">← अंक प्रविष्टि पर वापस जाएँ</button>
+        <div class="info-card" style="margin-top:12px;border-top:4px solid #16a34a;">
+          <h4 style="margin:0 0 6px;color:#166534;font-size:1.1rem;">📋 अंतिम प्रविष्टि समीक्षा (Preview)</h4>
+          <p style="font-size:.8rem;color:#64748b;margin:0 0 12px;">कृपया Google Sheet में सुरक्षित करने से पहले प्राप्तांक जाँच लें।</p>
+          <div id="wzPreviewList" style="display:flex;flex-direction:column;gap:8px;max-height:350px;overflow-y:auto;"></div>
+        </div>
+        <div style="margin-top:18px;">
+          <button type="button" id="wzFinalSaveBtn" class="primary-btn" style="padding:15px;background:linear-gradient(135deg,#15803d,#16a34a);font-size:1.05rem;" onclick="saveWizardMarksToSheet()">🚀 Google Sheet में Final Save करें</button>
+        </div>
+        <div id="wzSaveMessage" class="message"></div>
+      </div>
+    </div>
+
+    <!-- 2. शो रिजल्ट पैनल -->
+    <div id="showResultPanel" class="hidden">
+      <button type="button" class="teacher-back-btn" onclick="backToResultHub()">← परीक्षा परिणाम मुख्य मेनू पर वापस जाएँ</button>
+      <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 20px rgba(15,23,42,.05);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h4 style="margin:0;color:#0c274c;font-size:1.1rem;font-weight:800;">📋 परीक्षा परिणाम (अंकसूची व टॉप-3)</h4>
+          <select id="srSessionSelect" style="background:#eff6ff;color:#1e40af;padding:4px 8px;border-radius:10px;border:1px solid #bfdbfe;font-size:12px;font-weight:bold;" onchange="onSrExamOrSessionChange()"></select>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <select id="srExamSelect" style="width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #cbd5e1;font-weight:bold;color:#0c274c;" onchange="onSrExamOrSessionChange()">
+            <option value="त्रैमासिक_परीक्षा">त्रैमासिक परीक्षा</option>
+            <option value="अर्धवार्षिक_परीक्षा" selected>अर्धवार्षिक परीक्षा</option>
+            <option value="वार्षिक_परीक्षा">वार्षिक परीक्षा (केवल 9वीं व 11वीं)</option>
+          </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" id="srTabRollBtn" class="role-btn active" style="padding:10px 6px;font-size:12.5px;" onclick="switchSrSubTab('roll')">🔍 रोल नंबर से अंकसूची</button>
+          <button type="button" id="srTabTop3Btn" class="role-btn" style="padding:10px 6px;font-size:12.5px;" onclick="switchSrSubTab('top3')">🏆 कक्षा-वार टॉप-3</button>
+        </div>
+      </div>
+
+      <div id="srRollSection">
+        <div class="teacher-only" style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="srRollInput" inputmode="numeric" placeholder="रोल नंबर दर्ज करें (जैसे 10035)" style="flex:1;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid #cbd5e1;font-weight:800;color:#0c274c;font-size:14px;" onkeydown="if(event.key==='Enter')searchRollMarksheet()">
+          <button type="button" class="primary-btn" style="width:auto;min-width:115px;margin:0;padding:10px 14px;border-radius:14px;" onclick="searchRollMarksheet()">रिजल्ट देखें</button>
+        </div>
+        <div id="srMessage" class="message"></div>
+        <div id="srNameMatchesBox" style="margin-bottom:12px;"></div>
+        <div id="srMarksheetBox"></div>
+      </div>
+
+      <div id="srTop3Section" class="hidden">
+        <div id="srTop3List"></div>
+      </div>
+    </div>
+
+    <!-- 3. पिछले 3 वर्षों का परिणाम -->
+    <div id="past3YearsPanel" class="hidden">
+      <button type="button" class="teacher-back-btn" onclick="backToResultHub()">← मुख्य मेनू पर वापस जाएँ</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px;">
+        <button type="button" id="p3TabViewBtn" class="role-btn active" style="padding:10px 6px;font-size:12px;" onclick="switchPast3Tab('view')">📊 परिणाम व आरेख देखें</button>
+        <button type="button" id="p3TabEntryBtn" class="role-btn teacher-only" style="padding:10px 6px;font-size:12px;" onclick="switchPast3Tab('entry')">✏️ रिकॉर्ड भरें / एडिट</button>
+      </div>
+
+      <div id="past3ViewTab">
+        <div id="past3ViewMessage" class="message"></div>
+        <div class="info-card" style="border-top:4px solid #2563eb;margin-bottom:12px;">
+          <h4 style="margin:0 0 10px;color:#0c274c;">📈 वर्ष-वार कुल पास प्रतिशत तुलना आरेख</h4>
+          <div id="past3ChartBox" style="display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:170px;padding:16px 8px 6px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;"></div>
+        </div>
+        <div id="past3CardsBox" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <div id="past3EntryTab" class="hidden">
+        <div class="info-card" style="border-top:4px solid #d97706;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h4 style="margin:0;color:#0c274c;">📝 3 साल का परिणाम भरें</h4>
+            <button type="button" id="p3EditBtn" class="small-btn hidden" style="background:#fef3c7;color:#b45309;" onclick="unlockPast3ForEdit()">✏️ Edit करें</button>
+          </div>
+          <div class="field"><label>सत्र चुनें</label><select id="p3SessionSelect" onchange="onPast3SessionChange()"></select></div>
+          <div id="p3LockBanner" class="message info hidden">🔒 यह रिकॉर्ड लॉक है। बदलाव के लिए ऊपर "✏️ Edit करें" दबाएँ।</div>
+          <div class="field"><label>स्कूल का कुल पास प्रतिशत (%)</label><input type="number" step="0.01" id="p3PassPercent" placeholder="जैसे: 94.50"></div>
+          <div style="margin-top:12px;padding:10px;background:#eff6ff;border-radius:12px;"><h4 style="margin:0 0 8px;font-size:13px;color:#1e40af;">🏆 कक्षा 10वीं — Top 3</h4><div id="p3FormTop10" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+          <div style="margin-top:12px;padding:10px;background:#f0fdf4;border-radius:12px;"><h4 style="margin:0 0 8px;font-size:13px;color:#166534;">🏆 कक्षा 12वीं — Top 3</h4><div id="p3FormTop12" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+          <div style="margin-top:12px;padding:10px;background:#fffbeb;border-radius:12px;"><h4 style="margin:0 0 8px;font-size:13px;color:#92400e;">🌟 कक्षा 10वीं — ST Top 3</h4><div id="p3FormSt10" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+          <div style="margin-top:12px;padding:10px;background:#fff1f2;border-radius:12px;"><h4 style="margin:0 0 8px;font-size:13px;color:#9f1239;">🌟 कक्षा 12वीं — ST Top 3</h4><div id="p3FormSt12" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+          <div style="margin-top:12px;padding:10px;background:#faf5ff;border-radius:12px;"><h4 style="margin:0 0 8px;font-size:13px;color:#6b21a8;">📚 कक्षा 9वीं व 11वीं — Top 2</h4><div id="p3FormClassTop2" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+          <button type="button" id="p3SaveLockBtn" class="primary-btn" style="margin-top:14px;background:#15803d;" onclick="savePast3YearsNow()">🔒 सेव व लॉक करें</button>
+          <div id="p3SaveMessage" class="message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. परीक्षा गोस्वारा (PTM) -->
+    <div id="examGoswaraPanel" class="hidden">
+      <button type="button" class="teacher-back-btn" onclick="backToResultHub()">← मुख्य मेनू पर वापस जाएँ</button>
+      <div id="egMainView">
+        <div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:14px;color:#0c274c;">📑 परीक्षा गोस्वारा (PTM रिपोर्ट)</strong>
+            <select id="egSessionSelect" style="background:#f3e8ff;color:#6b21a8;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:10px;border:1px solid #d8b4fe;" onchange="loadExamGoswaraNow()"></select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="egExamSelect" style="flex:1;min-width:160px;min-height:40px;padding:6px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:bold;color:#0c274c;" onchange="onExamGoswaraFilterChange()">
+              <option value="त्रैमासिक_परीक्षा">त्रैमासिक परीक्षा</option>
+              <option value="अर्धवार्षिक_परीक्षा" selected>अर्धवार्षिक परीक्षा</option>
+              <option value="वार्षिक_परीक्षा">वार्षिक परीक्षा (केवल 9वीं व 11वीं)</option>
+            </select>
+          </div>
+          <div class="eg-subtabs">
+            <button type="button" id="egSubTabCards" class="eg-subtab-btn active" onclick="switchEgSubTab('cards')">📊 कार्ड व्यू</button>
+            <button type="button" id="egSubTabTable" class="eg-subtab-btn" onclick="switchEgSubTab('table')">📋 तालिका गोस्वारा</button>
+            <button type="button" id="egSubTabFocus" class="eg-subtab-btn" onclick="switchEgSubTab('focus')">🎯 कम अंक / AB</button>
+          </div>
+        </div>
+        <div id="egMessage" class="message"></div>
+
+        <!-- 1. कार्ड व्यू -->
+        <div id="egCardsView">
+          <div id="egSchoolSummaryBox"></div>
+          <div id="egClassSummaryBox"></div>
+          <div id="egStreamSummaryBox"></div>
+        </div>
+
+        <!-- 2. तालिका गोस्वारा (11 कॉलम + B&W प्रिंट) -->
+        <div id="egTableView" class="hidden">
+          <div id="egTablePrintArea" class="eg-table-card">
+            <div class="eg-focus-print-header">
+              <div style="font-size:15px;font-weight:900;">शासकीय उच्चतर माध्यमिक विद्यालय बोरिद</div>
+              <div style="font-size:12px;font-weight:700;">वि.खं. फिंगेश्वर, जिला गरियाबंद (छ.ग.)</div>
+              <div id="egTablePrintSub" style="font-size:12px;font-weight:800;margin-top:3px;"></div>
+            </div>
+            <div class="eg-no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13.5px;color:#0b2447;">📋 परीक्षा परिणाम गोस्वारा तालिका</strong>
+              <button type="button" class="small-btn" style="background:#0b2447;color:#fff;border-color:#0b2447;" onclick="printEgSection('table')">🖨️ B&amp;W प्रिंट करें</button>
+            </div>
+            <div class="eg-table-wrap" id="egTableContainer"></div>
+          </div>
+        </div>
+
+        <!-- 3. कम अंक व अनुपस्थित (AB) फोकस सूची -->
+        <div id="egFocusView" class="hidden">
+          <div class="eg-focus-controls">
+            <div class="eg-mode-row">
+              <button type="button" id="egModeLowBtn" class="role-btn active" style="padding:9px 6px;font-size:12.5px;" onclick="setEgFocusMode('low')">⚠️ कम अंक वाले</button>
+              <button type="button" id="egModeAbsBtn" class="role-btn" style="padding:9px 6px;font-size:12.5px;" onclick="setEgFocusMode('absent')">🚫 अनुपस्थित (AB)</button>
+            </div>
+
+            <div id="egLimitRow" class="eg-limit-row">
+              <span style="font-size:12px;font-weight:800;color:#334155;">सीमा:</span>
+              <button type="button" id="egLim10" class="eg-limit-chip active" onclick="setEgFocusLimit(10)">10 से कम</button>
+              <button type="button" id="egLim15" class="eg-limit-chip" onclick="setEgFocusLimit(15)">15 से कम</button>
+              <button type="button" id="egLim20" class="eg-limit-chip" onclick="setEgFocusLimit(20)">20 से कम</button>
+              <input type="number" id="egCustomLimit" class="eg-limit-custom" min="1" max="100" value="10" placeholder="अंक" oninput="onEgCustomLimitInput(this.value)">
+            </div>
+
+            <div class="eg-filter-grid">
+              <select id="egFocusClassSel" onchange="onEgFocusClassChange()">
+                <option value="">सभी कक्षाएँ</option>
+              </select>
+              <select id="egFocusSubjectSel" onchange="renderExamGoswaraFocus()">
+                <option value="">सभी विषय</option>
+              </select>
+            </div>
+
+            <div id="egFocusSubSummary" class="eg-sub-summary"></div>
+
+            <div class="eg-action-bar">
+              <button type="button" class="primary-btn" style="margin:0;padding:10px 8px;font-size:12.5px;background:#15803d;" onclick="shareExamGoswaraFocus()">📤 WhatsApp भेजें</button>
+              <button type="button" class="primary-btn" style="margin:0;padding:10px 8px;font-size:12.5px;background:#0b2447;" onclick="printEgSection('focus')">🖨️ सूची प्रिंट करें</button>
+            </div>
+          </div>
+
+          <div id="egFocusPrintArea" class="eg-table-card">
+            <div class="eg-focus-print-header">
+              <div style="font-size:15px;font-weight:900;">शासकीय उच्चतर माध्यमिक विद्यालय बोरिद</div>
+              <div style="font-size:12px;font-weight:700;">वि.खं. फिंगेश्वर, जिला गरियाबंद (छ.ग.)</div>
+              <div id="egFocusPrintSub" style="font-size:12px;font-weight:800;margin-top:3px;"></div>
+            </div>
+            <div id="egFocusCountBanner" style="font-size:12.5px;font-weight:800;color:#0b2447;margin-bottom:8px;"></div>
+            <div class="eg-table-wrap" id="egFocusListBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="egStudentListView" class="hidden">
+        <button type="button" class="teacher-back-btn" onclick="closeExamGoswaraStudents()">← परीक्षा गोस्वारा पर वापस जाएँ</button>
+        <div id="egListBanner"></div>
+        <button type="button" class="primary-btn" style="margin:10px 0;background:#15803d;" onclick="shareExamGoswaraList()">📤 PTM सूची WhatsApp / कॉपी करें</button>
+        <input type="text" id="egStudentSearch" placeholder="🔍 नाम, पिता का नाम, रोल या विषय खोजें..." style="width:100%;min-height:42px;padding:8px 12px;border-radius:12px;border:1.5px solid #cbd5e1;margin-bottom:10px;" oninput="renderExamGoswaraStudentCards()">
+        <div id="egStudentCards" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+"use strict";
+
+const API_URL = "https://smart-school-api.yugeshdiwan83.workers.dev";
+const sessionToken = localStorage.getItem("smartSchoolToken") || "";
+const currentRole = localStorage.getItem("smartSchoolRole") || "student";
+const currentUserName = localStorage.getItem("smartSchoolName") || "उपयोगकर्ता";
+
+function el(id){return document.getElementById(id)}
+function showBox(id,text,type="info"){const b=el(id);if(!b)return;b.textContent=text||"";b.className="message show "+type}
+function hideBox(id){const b=el(id);if(b){b.textContent="";b.className="message"}}
+function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n}
+function clear(node){if(node)node.replaceChildren()}
+function addEmpty(parent,text){parent.appendChild(make("div","empty-state",text))}
+function setButtonLoading(id,loading,normalText){
+  const btn=el(id);if(!btn)return;
+  if(loading){if(!btn.dataset.normalText)btn.dataset.normalText=normalText||btn.textContent;btn.disabled=true;btn.textContent="कृपया प्रतीक्षा करें..."}
+  else{btn.disabled=false;btn.textContent=btn.dataset.normalText||normalText||btn.textContent}
+}
+
+const CACHE_READ_ACTIONS = [
+  "getExamMasterList",
+  "getSubjectMasterList",
+  "getPast3YearsResult",
+  "getExamSummaryGoswara",
+  "getExamTop3",
+  "getExamRollResult"
+];
+const CACHE_CLEAR_MAP = {
+  savePast3YearsResult: ["getPast3YearsResult"],
+  saveSubjectMarksWide: ["getExamSummaryGoswara", "getExamTop3", "getExamRollResult"]
+};
+const inFlightRequests = {};
+
+async function apiRequest(action, fields = {}) {
+  const { sessionToken: _ignoreToken, ...cacheFields } = fields || {};
+  const cacheKey = "ss_cache_" + action + "_" + JSON.stringify(cacheFields);
+  if (CACHE_CLEAR_MAP[action]) {
+    const targets = CACHE_CLEAR_MAP[action];
+    Object.keys(localStorage).forEach(k => { if (targets.some(t => k.startsWith("ss_cache_" + t + "_"))) localStorage.removeItem(k); });
+  }
+  if (CACHE_READ_ACTIONS.includes(action)) {
+    try {
+      const saved = localStorage.getItem(cacheKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Date.now() - parsed.time < 6 * 60 * 60 * 1000) return parsed.data;
+      }
+    } catch (e) {}
+  }
+  if (inFlightRequests[cacheKey]) return inFlightRequests[cacheKey];
+
+  const reqPromise = (async () => {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...fields })
+    });
+    if (!response.ok) throw new Error("सर्वर से संपर्क नहीं हो पाया। HTTP " + response.status);
+    const json = await response.json();
+    if (json.success === false) throw new Error(json.message || "अनुरोध असफल हुआ।");
+    const result = json.data !== undefined ? json.data : json;
+    if (CACHE_READ_ACTIONS.includes(action)) {
+      try { localStorage.setItem(cacheKey, JSON.stringify({ time: Date.now(), data: result })); } catch (e) {}
+    }
+    return result;
+  })();
+
+  inFlightRequests[cacheKey] = reqPromise;
+  try { return await reqPromise; } finally { delete inFlightRequests[cacheKey]; }
+}
+
+function getCurrentAcademicSession() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const startYear = (m >= 3) ? y : (y - 1);
+  return `${startYear}-${String(startYear + 1).slice(-2)}`;
+}
+function populateAutoSessionDropdown(selectId, selectCurrent = true) {
+  const sel = el(selectId); if (!sel) return;
+  const curSess = getCurrentAcademicSession(), curStart = parseInt(curSess.split("-")[0], 10);
+  if (sel.options.length === 0) {
+    for (let y = curStart + 1; y >= 2023; y--) {
+      const s = `${y}-${String(y + 1).slice(-2)}`;
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = `सत्र ${s}`; sel.appendChild(opt);
+    }
+  }
+  if (selectCurrent) sel.value = curSess;
+}
+
+/* ==== हब कंट्रोलर ==== */
+function openResultOption(opt) {
+  el('resultHubMenu').classList.add('hidden');
+  el('marksWizardContainer').classList.add('hidden');
+  el('showResultPanel').classList.add('hidden');
+  el('past3YearsPanel').classList.add('hidden');
+  el('examGoswaraPanel').classList.add('hidden');
+
+  if (opt === 'entry') { el('marksWizardContainer').classList.remove('hidden'); initMarksEntryWizard(); }
+  else if (opt === 'show') { el('showResultPanel').classList.remove('hidden'); loadShowResults(); }
+  else if (opt === 'past3') { el('past3YearsPanel').classList.remove('hidden'); initPast3YearsModule(); }
+  else if (opt === 'goswara') { el('examGoswaraPanel').classList.remove('hidden'); initExamGoswaraPanel(); }
+}
+
+function backToResultHub() {
+  el('marksWizardContainer').classList.add('hidden');
+  el('showResultPanel').classList.add('hidden');
+  el('past3YearsPanel').classList.add('hidden');
+  el('examGoswaraPanel').classList.add('hidden');
+  el('resultHubMenu').classList.remove('hidden');
+}
+
+/* ==== 5-स्टेप अंक प्रविष्टि विज़ार्ड ==== */
+let wzState = { academicSession: getCurrentAcademicSession(), exams: [], selectedExam: null, selectedClass: "", selectedStream: "सामान्य", subjects: [], selectedSubject: "", isLocked: false, maxMarks: 100, passMarks: 33, students: [] };
+
+function gotoWizardStep(stepNum) {
+  for (let i = 1; i <= 5; i++) { const p = el("stepPanel_" + i); if (p) p.classList.toggle("hidden", i !== stepNum); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function initMarksEntryWizard() {
+  gotoWizardStep(1);
+  const grid = el("examCardGrid"); clear(grid);
+  grid.innerHTML = '<div style="font-size:.85rem;color:#64748b;">परीक्षाएं लोड हो रही हैं...</div>';
+  try {
+    const res = await apiRequest("getExamMasterList", { sessionToken });
+    wzState.exams = res?.exams || []; clear(grid);
+    const added = new Set();
+    wzState.exams.forEach(ex => {
+      const label = ex.examName + (ex.month ? " - " + ex.month : "");
+      if (!added.has(label)) {
+        added.add(label);
+        const card = make("div", "dash-tile");
+        card.innerHTML = `<strong>${ex.examName}</strong><small>${ex.month || "मुख्य परीक्षा"}</small>`;
+        card.onclick = () => selectExamAndNext(ex);
+        grid.appendChild(card);
+      }
+    });
+  } catch (err) { grid.innerHTML = `<div class="message show error">${err.message}</div>`; }
+}
+
+function selectExamAndNext(exam) {
+  wzState.selectedExam = exam;
+  el("selectedExamBadge").textContent = "चयनित: " + exam.examName + (exam.month ? " (" + exam.month + ")" : "");
+  el("streamSelectSection").classList.add("hidden");
+  const examId = exam.examId || "", examNameLower = (exam.examName || "").toLowerCase();
+  const isPreBoard = examId === "PRE_BOARD" || examNameLower.includes("प्री-बोर्ड") || examNameLower.includes("प्री बोर्ड");
+  const isAnnual = examId === "ANNUAL" || (examNameLower.includes("वार्षिक") && !examNameLower.includes("अर्धवार्षिक"));
+  const allowedClasses = isPreBoard ? ["10", "12"] : (isAnnual ? ["9", "11"] : ["9", "10", "11", "12"]);
+
+  el("classCardGrid").querySelectorAll("button").forEach(btn => {
+    const m = (btn.getAttribute("onclick") || "").match(/selectClassAndNext\('(\d+)'\)/);
+    const cls = m ? m[1] : "";
+    btn.style.display = allowedClasses.includes(cls) ? "" : "none";
+  });
+  gotoWizardStep(2);
+}
+
+function selectClassAndNext(className) {
+  ['9','10','11','12'].forEach(c => el('classBtn_' + c)?.classList.remove('selected-class'));
+  el('classBtn_' + className)?.classList.add('selected-class');
+  wzState.selectedClass = className;
+  const streamSection = el('streamSelectSection');
+  if (className === '9' || className === '10') {
+    streamSection.classList.add('hidden'); wzState.selectedStream = 'सामान्य'; loadWizardSubjects();
+  } else {
+    streamSection.classList.remove('hidden');
+    setTimeout(() => streamSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+}
+
+function selectStreamAndNext(streamName) {
+  ['कला','विज्ञान','वाणिज्य'].forEach(st => el('streamBtn_' + st)?.classList.remove('active-stream'));
+  el('streamBtn_' + streamName)?.classList.add('active-stream');
+  wzState.selectedStream = streamName;
+  loadWizardSubjects();
+}
+
+async function loadWizardSubjects() {
+  el("selectedClassStreamBadge").textContent = `कक्षा ${wzState.selectedClass}वीं (${wzState.selectedStream})`;
+  const container = el("subjectChipsContainer"); clear(container);
+  el("subjectLockCard").classList.add("hidden");
+  container.innerHTML = '<div style="font-size:.85rem;color:#64748b;">विषय लोड हो रहे हैं...</div>';
+  gotoWizardStep(3);
+  try {
+    const res = await apiRequest("getSubjectMasterList", { sessionToken, className: wzState.selectedClass, stream: wzState.selectedStream });
+    wzState.subjects = res?.subjects || []; clear(container);
+    if (!wzState.subjects.length) { container.innerHTML = '<div class="message show error">इस कक्षा/संकाय के विषय उपलब्ध नहीं हैं।</div>'; return; }
+
+    const choiceGroups = {}, compulsorySubjects = [];
+    wzState.subjects.forEach(sub => {
+      if (sub.choiceGroup) { if (!choiceGroups[sub.choiceGroup]) choiceGroups[sub.choiceGroup] = []; choiceGroups[sub.choiceGroup].push(sub.subject); }
+      else compulsorySubjects.push(sub);
+    });
+    compulsorySubjects.forEach(sub => {
+      const btn = make("button", "stu-chip", sub.subject); btn.type = "button";
+      btn.onclick = () => onSelectWizardSubject(sub.subject, btn, ""); container.appendChild(btn);
+    });
+    Object.keys(choiceGroups).forEach(groupName => {
+      const subjectsInGroup = choiceGroups[groupName], label = subjectsInGroup.join(" / ");
+      const btn = make("button", "stu-chip", label); btn.type = "button";
+      btn.dataset.subjects = JSON.stringify(subjectsInGroup);
+      btn.onclick = () => onSelectWizardSubject(label, btn, groupName); container.appendChild(btn);
+    });
+  } catch (err) { container.innerHTML = `<div class="message show error">${err.message}</div>`; }
+}
+
+async function onSelectWizardSubject(subject, btn, choiceGroup) {
+  document.querySelectorAll("#subjectChipsContainer .stu-chip").forEach(c => c.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  wzState.selectedSubject = subject; wzState.selectedChoiceGroup = choiceGroup || "";
+  wzState.choiceGroupSubjects = choiceGroup && btn?.dataset.subjects ? JSON.parse(btn.dataset.subjects) : [];
+  el("activeSubjectName").textContent = "विषय: " + subject;
+  el("subjectLockCard").classList.remove("hidden");
+
+  const dropdownWrap = el("wzChoiceGroupDropdownWrap"), dropdown = el("wzChoiceGroupDropdown");
+  if (choiceGroup && wzState.choiceGroupSubjects.length > 0) {
+    dropdownWrap.classList.remove("hidden"); clear(dropdown);
+    wzState.choiceGroupSubjects.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; dropdown.appendChild(o); });
+    dropdown.value = wzState.choiceGroupSubjects.find(s => s.includes("जीव विज्ञान") || s.includes("औद्योगिक संगठन")) || wzState.choiceGroupSubjects[0];
+  } else dropdownWrap.classList.add("hidden");
+
+  try {
+    const res = await apiRequest("getSubjectLockConfig", { sessionToken, academicSession: wzState.academicSession, examId: wzState.selectedExam.examId, className: wzState.selectedClass, stream: wzState.selectedStream, subject });
+    wzState.isLocked = Boolean(res?.isLocked); wzState.maxMarks = res?.maxMarks || 100; wzState.passMarks = res?.passMarks || 33;
+    updateWizardLockUI();
+  } catch (e) { alert(e.message); }
+}
+
+function updateWizardLockUI() {
+  const maxInp = el("wzMaxMarks"), passInp = el("wzPassMarks"), lockBtn = el("wzLockActionBtn"), rosterBtn = el("wzLoadRosterBtn");
+  maxInp.value = wzState.maxMarks; passInp.value = wzState.passMarks;
+  maxInp.disabled = wzState.isLocked; passInp.disabled = wzState.isLocked;
+  lockBtn.style.background = wzState.isLocked ? "#dc2626" : "";
+  lockBtn.innerHTML = wzState.isLocked ? "🔒 Locked (अनलॉक करें)" : "🔓 सेट करें और Lock दबाएँ";
+  rosterBtn.style.display = wzState.isLocked ? "inline-block" : "none";
+}
+
+async function toggleWizardLock() {
+  const maxM = Number(el("wzMaxMarks").value), passM = Number(el("wzPassMarks").value);
+  if (!maxM || maxM <= 0 || passM < 0 || passM > maxM) { alert("पूर्णांक और उत्तीर्णांक सही भरें!"); return; }
+  setButtonLoading("wzLockActionBtn", true, "प्रतीक्षा करें...");
+  try {
+    const res = await apiRequest("setSubjectLockConfig", {
+      sessionToken,
+      config: { academicSession: wzState.academicSession, examId: wzState.selectedExam.examId, examName: wzState.selectedExam.examName, className: wzState.selectedClass, stream: wzState.selectedStream, subject: wzState.selectedSubject, maxMarks: maxM, passMarks: passM, lockStatus: wzState.isLocked ? "UNLOCKED" : "LOCKED" }
+    });
+    wzState.isLocked = res?.isLocked; wzState.maxMarks = res?.maxMarks; wzState.passMarks = res?.passMarks;
+  } catch (err) { alert(err.message); } finally { setButtonLoading("wzLockActionBtn", false, ""); updateWizardLockUI(); }
+}
+
+async function loadWizardStudentRoster() {
+  gotoWizardStep(4);
+  el("activeContextBadge").textContent = `${wzState.selectedExam.examName} • कक्षा ${wzState.selectedClass} • ${wzState.selectedSubject} (पूर्णांक: ${wzState.maxMarks})`;
+  const container = el("wzStudentContainer"); clear(container);
+  container.innerHTML = '<div style="text-align:center;padding:20px;font-size:.9rem;color:#64748b;">विद्यार्थी सूची लोड हो रही है...</div>';
+  try {
+    const res = await apiRequest("getRosterForMarksEntry", {
+      sessionToken,
+      params: { academicSession: wzState.academicSession, examId: wzState.selectedExam.examId, examName: wzState.selectedExam.examName, month: wzState.selectedExam.month, className: wzState.selectedClass, stream: wzState.selectedStream, subject: wzState.selectedSubject }
+    });
+    wzState.students = res?.students || []; clear(container);
+    if (!wzState.students.length) { container.innerHTML = '<div class="empty-state">इस कक्षा में कोई विद्यार्थी नहीं मिला।</div>'; return; }
+    renderWizardStudentCards(); updateWizardProgress();
+  } catch (err) { container.innerHTML = `<div class="message show error">${err.message}</div>`; }
+}
+
+function renderWizardStudentCards() {
+  const container = el("wzStudentContainer"); clear(container);
+  const isChoiceGroup = wzState.selectedChoiceGroup && wzState.choiceGroupSubjects.length > 0;
+  const defaultChoice = el("wzChoiceGroupDropdown")?.value || wzState.choiceGroupSubjects[0] || "";
+  const isAnnualExam = wzState.selectedExam?.examName?.includes('वार्षिक');
+  const maxPrac = Math.max(0, 100 - Number(wzState.maxMarks || 100));
+  const needsPractical = isAnnualExam && ['9','11'].includes(wzState.selectedClass) && maxPrac > 0;
+
+  wzState.students.forEach((st, idx) => {
+    const isAbs = st.status === "Absent" || String(st.obtainedMarks).toUpperCase() === "ABSENT";
+    const card = make("div", "info-card");
+    card.style.cssText = `margin:0;display:flex;flex-direction:column;gap:10px;border-left:5px solid ${isAbs ? "#ef4444" : "#3b82f6"}`;
+    const topRow = make("div"); topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+    const left = make("div");
+    left.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span class="pill">${st.rollNumber || (idx + 1)}</span><strong style="font-size:.95rem;color:#1e293b;">${st.studentName}</strong></div><small style="color:#64748b;margin-top:2px;display:block;">पिता: ${st.fatherName || "—"}</small>`;
+    const paWrap = make("div"); paWrap.style.cssText = "display:inline-flex;background:#f1f5f9;border-radius:8px;padding:2px";
+    const pBtn = make("button", "small-btn", "P"); pBtn.type = "button"; pBtn.style.cssText = `padding:5px 10px;background:${!isAbs ? "#10b981" : "transparent"};color:${!isAbs ? "#fff" : "#64748b"}`; pBtn.onclick = () => setWzStudentStatus(idx, "Present");
+    const aBtn = make("button", "small-btn", "A"); aBtn.type = "button"; aBtn.style.cssText = `padding:5px 10px;background:${isAbs ? "#ef4444" : "transparent"};color:${isAbs ? "#fff" : "#64748b"}`; aBtn.onclick = () => setWzStudentStatus(idx, "Absent");
+    paWrap.append(pBtn, aBtn); topRow.append(left, paWrap); card.appendChild(topRow);
+
+    const bottomRow = make("div"); bottomRow.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap";
+    if (isChoiceGroup) {
+      const subSelect = make("select"); subSelect.style.cssText = "padding:6px 10px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:bold;min-width:140px;background:#fff";
+      wzState.choiceGroupSubjects.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; subSelect.appendChild(o); });
+      subSelect.value = st.selectedSubject || defaultChoice; st.selectedSubject = subSelect.value;
+      subSelect.onchange = () => { st.selectedSubject = subSelect.value; st.obtainedMarks = ""; if (el("wzInput_" + idx)) el("wzInput_" + idx).value = ""; updateWizardProgress(); };
+      bottomRow.appendChild(subSelect);
+    }
+
+    const input = make("input"); input.type = "text"; input.id = "wzInput_" + idx; input.value = isAbs ? "ABSENT" : (st.obtainedMarks || ""); input.placeholder = "अंक";
+    input.style.cssText = `width:75px;text-align:center;font-weight:bold;border-radius:8px;border:1.5px solid #cbd5e1;padding:6px;${isAbs ? "background:#fee2e2;color:#dc2626;" : ""}`;
+    if (isAbs) input.readOnly = true;
+    input.oninput = () => {
+      const val = input.value.trim();
+      if (val !== "" && !isNaN(val) && Number(val) > wzState.maxMarks) { alert(`अधिकतम अंक ${wzState.maxMarks} हैं!`); input.value = ""; st.obtainedMarks = ""; return; }
+      st.obtainedMarks = val; updateWizardProgress();
+    };
+    input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const n = el("wzInput_" + (idx + 1)); if (n) { n.focus(); n.select(); } } };
+    bottomRow.appendChild(input);
+
+    if (needsPractical) {
+      const pracTitle = maxPrac >= 25 ? "प्रैक्टिकल" : "प्रोजेक्ट";
+      const lbl = make("span", "", ` | ${pracTitle} (${maxPrac}):`); lbl.style.cssText = "font-size:.85rem;color:#475569";
+      const pracInp = make("input"); pracInp.type = "text"; pracInp.id = "wzPracInput_" + idx; pracInp.value = st.practicalMarks || ""; pracInp.placeholder = `0-${maxPrac}`;
+      pracInp.style.cssText = "width:75px;text-align:center;font-weight:bold;border-radius:8px;border:1.5px solid #f59e0b;padding:6px;background:#fffbeb";
+      pracInp.oninput = () => {
+        const val = pracInp.value.trim();
+        if (val !== "" && !isNaN(val) && Number(val) > maxPrac) { alert(`${pracTitle} के अधिकतम अंक ${maxPrac} हैं।`); pracInp.value = ""; st.practicalMarks = ""; return; }
+        st.practicalMarks = val;
+      };
+      bottomRow.append(lbl, pracInp);
+    }
+    card.appendChild(bottomRow); container.appendChild(card);
+  });
+}
+
+function setWzStudentStatus(idx, status) {
+  const st = wzState.students[idx]; st.status = status;
+  if (status === "Absent") { st.obtainedMarks = "ABSENT"; renderWizardStudentCards(); const n = el("wzInput_" + (idx + 1)); if (n) { n.focus(); n.select(); } }
+  else { if (st.obtainedMarks === "ABSENT") st.obtainedMarks = ""; renderWizardStudentCards(); const c = el("wzInput_" + idx); if (c) c.focus(); }
+  updateWizardProgress();
+}
+
+function updateWizardProgress() {
+  const total = wzState.students.length; if (!total) return;
+  const filled = wzState.students.filter(s => s.obtainedMarks !== "").length;
+  const pct = Math.round((filled / total) * 100);
+  el("wzProgressText").textContent = `प्रविष्टि: ${filled} / ${total} पूर्ण (${pct}%)`;
+  el("wzProgressBar").style.width = pct + "%";
+}
+
+function openWizardPreview() {
+  const saveBtn = el('wzFinalSaveBtn');
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.classList.add('btn-save-glow'); saveBtn.innerHTML = '🚀 Google Sheet में Final Save करें'; }
+  hideBox('wzSaveMessage'); gotoWizardStep(5);
+  const root = el("wzPreviewList"); clear(root);
+  wzState.students.forEach((st, i) => {
+    const row = make("div", "detail-row");
+    row.style.cssText = `background:${i % 2 === 0 ? "#f8fafc" : "#fff"};padding:8px 10px;border-radius:8px`;
+    const pracPart = st.practicalMarks ? ` + P/P: ${st.practicalMarks}` : "";
+    const statusText = st.obtainedMarks === "ABSENT" ? "अनुपस्थित (ABSENT)" : (st.obtainedMarks !== "" ? `${st.obtainedMarks}${pracPart} अंक` : "छूटा हुआ");
+    row.append(make("span", "", `${st.rollNumber || (i + 1)}. ${st.studentName}`), make("strong", "", statusText));
+    root.appendChild(row);
+  });
+}
+
+async function saveWizardMarksToSheet() {
+  if (!confirm("क्या आप इन सभी अंकों को Google Sheet में सुरक्षित करना चाहते हैं?")) return;
+  setButtonLoading("wzFinalSaveBtn", true, "Google Sheet में सुरक्षित हो रहा है..."); hideBox("wzSaveMessage");
+  try {
+    const isChoiceGroup = wzState.selectedChoiceGroup && wzState.choiceGroupSubjects.length > 0;
+    const records = wzState.students.map(st => ({ rollNumber: st.rollNumber || "", studentName: st.studentName || "", fatherName: st.fatherName || "", registrationNo: st.registrationNo || "", obtainedMarks: st.obtainedMarks || "", practicalMarks: st.practicalMarks || "", status: st.status || "Present", selectedSubject: isChoiceGroup ? (st.selectedSubject || "") : "" }));
+    const payload = { academicSession: wzState.academicSession, examId: wzState.selectedExam.examId, examName: wzState.selectedExam.examName, month: wzState.selectedExam.month, className: wzState.selectedClass, stream: wzState.selectedStream, subject: wzState.selectedSubject, choiceGroup: wzState.selectedChoiceGroup || "", records };
+    const res = await apiRequest("saveSubjectMarksWide", { sessionToken, payload });
+    showBox("wzSaveMessage", "🎉 " + (res?.message || "अंक सफलतापूर्वक सुरक्षित हो गए!"), "success");
+  } catch (err) { showBox("wzSaveMessage", err.message || "अंक सेव नहीं हो सके।", "error"); }
+  finally { setButtonLoading("wzFinalSaveBtn", false, "🚀 Google Sheet में Final Save करें"); }
+}
+
+/* ==== शो रिजल्ट (रोल नंबर अंकसूची + कक्षा टॉप-3) ==== */
+let srCurrentTab = 'roll';
+let srCurrentStudent = null;
+let srTop3CacheKey = '';
+
+function srEscapeHtml(v) {
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function srFormatDivision(div) {
+  if (div === 'FIRST') return 'प्रथम (FIRST)';
+  if (div === 'SECOND') return 'द्वितीय (SECOND)';
+  if (div === 'THIRD') return 'तृतीय (THIRD)';
+  if (div === 'FAIL') return 'अनुत्तीर्ण (FAIL)';
+  return div || '-';
+}
+
+function srGetExamLabel(examVal) {
+  if (examVal === 'त्रैमासिक_परीक्षा') return 'त्रैमासिक परीक्षा';
+  if (examVal === 'अर्धवार्षिक_परीक्षा') return 'अर्धवार्षिक परीक्षा';
+  if (examVal === 'वार्षिक_परीक्षा') return 'वार्षिक परीक्षा (केवल 9वीं व 11वीं)';
+  return examVal || 'अर्धवार्षिक परीक्षा';
+}
+
+function loadShowResults() {
+  const examSel = el('srExamSelect');
+  if (examSel && !examSel.value) examSel.value = 'अर्धवार्षिक_परीक्षा';
+  const isTeacher = String(currentRole || '').toLowerCase() === 'teacher';
+  const inp = el('srRollInput');
+  const tabBtn = el('srTabRollBtn');
+  if (inp) {
+    inp.setAttribute('inputmode', isTeacher ? 'text' : 'numeric');
+    inp.placeholder = isTeacher
+      ? 'रोल नंबर या नाम लिखें (जैसे 10035 या Neha)'
+      : 'रोल नंबर दर्ज करें (जैसे 10035)';
+  }
+  if (tabBtn) {
+    tabBtn.textContent = isTeacher ? '🔍 रोल नंबर / नाम से अंकसूची' : '🔍 रोल नंबर से अंकसूची';
+  }
+  srTop3CacheKey = '';
+  switchSrSubTab(srCurrentTab || 'roll');
+}
+
+function onSrExamOrSessionChange() {
+  srTop3CacheKey = '';
+  srCurrentStudent = null;
+  if (el('srMarksheetBox')) el('srMarksheetBox').innerHTML = '';
+  if (el('srNameMatchesBox')) el('srNameMatchesBox').innerHTML = '';
+  hideBox('srMessage');
+  if (srCurrentTab === 'top3') loadSrTop3();
+}
+
+function switchSrSubTab(tab) {
+  srCurrentTab = tab;
+  const isRoll = tab === 'roll';
+  el('srTabRollBtn')?.classList.toggle('active', isRoll);
+  el('srTabTop3Btn')?.classList.toggle('active', !isRoll);
+  el('srRollSection')?.classList.toggle('hidden', !isRoll);
+  el('srTop3Section')?.classList.toggle('hidden', isRoll);
+  hideBox('srMessage');
+  if (!isRoll) loadSrTop3();
+}
+
+function renderSrNameMatches(matches) {
+  const mBox = el('srNameMatchesBox');
+  if (!mBox) return;
+  const cards = matches.map(m => {
+    const clsTxt = m.className + (m.stream && m.stream !== 'सामान्य' ? ' (' + m.stream + ')' : '');
+    return `<button type="button" onclick="searchRollMarksheet('${srEscapeHtml(m.roll)}')" style="width:100%;text-align:left;background:#fff;border:1.5px solid #cbd5e1;border-left:5px solid #1d4ed8;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <div style="font-weight:900;color:#0c274c;font-size:14.5px;">${srEscapeHtml(m.name)}</div>
+        <div style="font-size:12.5px;color:#475569;font-weight:700;margin-top:2px;">पिता: ${srEscapeHtml(m.father || '-')} • कक्षा: ${srEscapeHtml(clsTxt)}</div>
+      </div>
+      <div style="background:#eff6ff;color:#1d4ed8;font-weight:900;font-size:12px;padding:5px 9px;border-radius:9px;white-space:nowrap;">रोल: ${srEscapeHtml(m.roll)}</div>
+    </button>`;
+  }).join('');
+  mBox.innerHTML = `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px;">
+    <div style="font-size:12.5px;font-weight:900;color:#1e3a8a;margin-bottom:8px;">🔎 ${matches.length} मिलते-जुलते विद्यार्थी मिले — किसी पर टैप कर अंकसूची देखें:</div>
+    ${cards}
+  </div>`;
+}
+
+async function searchRollMarksheet(customRoll) {
+  const input = el('srRollInput');
+  const isTeacher = String(currentRole || '').toLowerCase() === 'teacher';
+  const roll = String(customRoll !== undefined ? customRoll : (input ? input.value : '')).trim();
+  if (!roll) {
+    showBox('srMessage', isTeacher ? 'कृपया रोल नंबर या विद्यार्थी का नाम दर्ज करें।' : 'कृपया पहले विद्यार्थी का रोल नंबर दर्ज करें।', 'error');
+    if (input) input.focus();
+    return;
+  }
+  if (input) input.value = roll;
+  const examName = el('srExamSelect')?.value || 'अर्धवार्षिक_परीक्षा';
+  const academicSession = el('srSessionSelect')?.value || getCurrentAcademicSession();
+  const box = el('srMarksheetBox');
+  const mBox = el('srNameMatchesBox');
+  if (box) box.innerHTML = '';
+  if (mBox) mBox.innerHTML = '';
+  const isDigits = /^\d+$/.test(roll);
+  showBox('srMessage', isDigits
+    ? ('⏳ रोल नंबर ' + roll + ' की अंकसूची खोजी जा रही है...')
+    : ('⏳ नाम "' + roll + '" से विद्यार्थी खोजा जा रहा है...'), 'info');
+  try {
+    const res = await apiRequest('getExamRollResult', {
+      sessionToken, academicSession, session: academicSession, examType: examName, examName, roll
+    });
+    if (res && res.multiple && Array.isArray(res.matches) && res.matches.length > 0) {
+      hideBox('srMessage');
+      renderSrNameMatches(res.matches);
+      return;
+    }
+    if (!res || !res.student) {
+      showBox('srMessage', (res && (res.error || res.message)) || 'इस रोल नंबर / नाम का रिकॉर्ड नहीं मिला।', 'error');
+      return;
+    }
+    hideBox('srMessage');
+    renderSrMarksheet(res.student, examName, academicSession);
+  } catch (err) {
+    showBox('srMessage', 'अंकसूची लोड करने में त्रुटि: ' + err.message, 'error');
+  }
+}
+
+function renderSrMarksheet(st, examName, academicSession) {
+  srCurrentStudent = { ...st, examName, academicSession };
+  const isPassAll = st.result === 'PASS';
+  const resBg = isPassAll ? '#dcfce7' : '#fee2e2';
+  const resCol = isPassAll ? '#15803d' : '#dc2626';
+  const rankMap = { '1st': '🏆 कक्षा ' + st.className + ' में प्रथम स्थान (1st Rank)', '2nd': '🥈 कक्षा ' + st.className + ' में द्वितीय स्थान (2nd Rank)', '3rd': '🥉 कक्षा ' + st.className + ' में तृतीय स्थान (3rd Rank)' };
+  const rankHtml = st.rank && rankMap[st.rank]
+    ? `<div style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;font-weight:800;font-size:12.5px;padding:7px 10px;border-radius:10px;text-align:center;margin-bottom:10px;">${srEscapeHtml(rankMap[st.rank])}</div>` : '';
+
+  const subRows = (st.subjects || []).map(sub => {
+    const p = sub.status === 'PASS';
+    return `<tr style="border-bottom:1px solid #e2e8f0;">
+      <td style="padding:7px 6px;font-weight:700;color:#0c274c;">${srEscapeHtml(sub.name)}</td>
+      <td style="padding:7px 4px;text-align:center;color:#475569;">${srEscapeHtml(sub.max)}</td>
+      <td style="padding:7px 4px;text-align:center;color:#475569;">${srEscapeHtml(sub.passMin)}</td>
+      <td style="padding:7px 4px;text-align:center;font-weight:900;color:#1d4ed8;">${srEscapeHtml(sub.marks)}</td>
+      <td style="padding:7px 4px;text-align:center;"><span style="background:${p ? '#dcfce7' : '#fee2e2'};color:${p ? '#15803d' : '#dc2626'};padding:2px 7px;border-radius:8px;font-size:11px;font-weight:800;">${p ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}</span></td>
+    </tr>`;
+  }).join('');
+
+  const clsText = st.className + (st.stream && st.stream !== 'सामान्य' ? ' (' + st.stream + ')' : '');
+  el('srMarksheetBox').innerHTML = `
+    <div id="srPrintableCard" style="background:#fff;border:1.5px solid #cbd5e1;border-top:5px solid #1e3a8a;border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,.08);">
+      <div style="text-align:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div style="font-size:13.5px;font-weight:900;color:#0c274c;">शासकीय उच्चतर माध्यमिक विद्यालय बोरिद</div>
+        <div style="font-size:11.5px;color:#475569;font-weight:700;">वि.खं. फिंगेश्वर, जिला गरियाबंद (छ.ग.)</div>
+        <div style="margin-top:4px;display:inline-block;background:#eff6ff;color:#1e40af;padding:3px 10px;border-radius:10px;font-size:11.5px;font-weight:800;">${srEscapeHtml(srGetExamLabel(examName))} • सत्र ${srEscapeHtml(academicSession)}</div>
+      </div>
+      ${rankHtml}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px;margin-bottom:10px;font-size:12px;">
+        <div><span style="color:#64748b;">नाम:</span> <strong style="color:#0c274c;">${srEscapeHtml(st.name)}</strong></div>
+        <div><span style="color:#64748b;">रोल नंबर:</span> <strong style="color:#1e40af;">${srEscapeHtml(st.roll)}</strong></div>
+        <div><span style="color:#64748b;">पिता:</span> <strong style="color:#0c274c;">${srEscapeHtml(st.father || '—')}</strong></div>
+        <div><span style="color:#64748b;">कक्षा:</span> <strong style="color:#0c274c;">${srEscapeHtml(clsText)}</strong></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="background:#0f172a;color:#fff;">
+              <th style="padding:7px 6px;text-align:left;">विषय</th>
+              <th style="padding:7px 4px;text-align:center;">पूर्णांक</th>
+              <th style="padding:7px 4px;text-align:center;">न्यूनतम</th>
+              <th style="padding:7px 4px;text-align:center;">प्राप्तांक</th>
+              <th style="padding:7px 4px;text-align:center;">स्थिति</th>
+            </tr>
+          </thead>
+          <tbody>${subRows}</tbody>
+        </table>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 4px;">
+          <div style="font-size:10.5px;color:#64748b;font-weight:700;">कुल प्राप्तांक</div>
+          <div style="font-size:13.5px;font-weight:900;color:#0c274c;">${srEscapeHtml(st.totalMarks)} / ${srEscapeHtml(st.maxMarks)}</div>
+        </div>
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 4px;">
+          <div style="font-size:10.5px;color:#1e40af;font-weight:700;">प्रतिशत</div>
+          <div style="font-size:13.5px;font-weight:900;color:#1e3a8a;">${srEscapeHtml(st.percentage)}</div>
+        </div>
+        <div style="background:${resBg};border:1px solid ${resCol};border-radius:10px;padding:7px 4px;">
+          <div style="font-size:10.5px;color:${resCol};font-weight:700;">परिणाम / श्रेणी</div>
+          <div style="font-size:12px;font-weight:900;color:${resCol};">${isPassAll ? 'PASS' : 'FAIL'} • ${srEscapeHtml(srFormatDivision(st.division))}</div>
+        </div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:11px;line-height:1.45;color:#92400e;font-weight:700;text-align:left;">
+        ⚠️ सूचना: यह अंतिम परिणाम नहीं है। इसमें प्रोजेक्ट / प्रायोगिक अंक शामिल नहीं हैं तथा डेटा में त्रुटि संभव है। अंतिम व मान्य अंकसूची विद्यालय से प्राप्त करें।
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button type="button" class="primary-btn" style="background:#1e3a8a;margin:0;padding:10px 8px;font-size:12.5px;" onclick="window.print()">🖨️ अंकसूची प्रिंट करें</button>
+        <button type="button" class="primary-btn" style="background:#15803d;margin:0;padding:10px 8px;font-size:12.5px;" onclick="shareSrMarksheetWhatsApp()">📤 WhatsApp भेजें</button>
+      </div>
+    </div>`;
+}
+
+function shareSrMarksheetWhatsApp() {
+  if (!srCurrentStudent) return;
+  const st = srCurrentStudent;
+  const lines = [
+    '*शा.उ.मा.वि. बोरिद — ' + srGetExamLabel(st.examName) + ' (' + st.academicSession + ')*',
+    'नाम: ' + st.name,
+    'पिता: ' + (st.father || '—'),
+    'रोल नंबर: ' + st.roll + ' | कक्षा: ' + st.className + (st.stream && st.stream !== 'सामान्य' ? ' (' + st.stream + ')' : ''),
+    '--------------------'
+  ];
+  (st.subjects || []).forEach(s => {
+    lines.push(s.name + ': ' + s.marks + '/' + s.max + ' (' + (s.status === 'PASS' ? 'PASS' : 'FAIL') + ')');
+  });
+  lines.push('--------------------');
+  lines.push('कुल प्राप्तांक: ' + st.totalMarks + '/' + st.maxMarks + ' (' + st.percentage + ')');
+  lines.push('परिणाम: ' + st.result + ' | श्रेणी: ' + st.division);
+  if (st.rank) lines.push('कक्षा स्थान: ' + st.rank);
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+}
+
+async function loadSrTop3() {
+  const examName = el('srExamSelect')?.value || 'अर्धवार्षिक_परीक्षा';
+  const academicSession = el('srSessionSelect')?.value || getCurrentAcademicSession();
+  const key = academicSession + '|' + examName;
+  const listEl = el('srTop3List');
+  if (!listEl) return;
+  if (srTop3CacheKey === key && listEl.innerHTML.trim()) return;
+
+  listEl.innerHTML = '';
+  showBox('srMessage', '⏳ सभी कक्षाओं के टॉप-3 विद्यार्थी लोड हो रहे हैं...', 'info');
+  try {
+    const res = await apiRequest('getExamTop3', {
+      sessionToken, academicSession, session: academicSession, examType: examName, examName
+    });
+    if (!res || !Array.isArray(res.top3) || !res.top3.length) {
+      showBox('srMessage', (res && (res.error || res.message)) || 'इस परीक्षा की टॉप-3 सूची अभी उपलब्ध नहीं है।', 'error');
+      return;
+    }
+    hideBox('srMessage');
+    srTop3CacheKey = key;
+    const classOrder = examName === 'वार्षिक_परीक्षा' ? ['9वीं', '11वीं'] : ['9वीं', '10वीं', '11वीं', '12वीं'];
+    const rankOrder = { '1st': 1, '2nd': 2, '3rd': 3 };
+    let html = '';
+    classOrder.forEach(cls => {
+      const grp = res.top3
+        .filter(x => x.className === cls || (x.className + 'वीं') === cls)
+        .sort((a, b) => (rankOrder[a.rank] || 9) - (rankOrder[b.rank] || 9));
+      if (!grp.length) return;
+      html += `<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-bottom:10px;">
+        <div style="background:#0f172a;color:#fde047;font-weight:800;font-size:13px;padding:8px 12px;">🏆 कक्षा ${srEscapeHtml(cls)} — शीर्ष 3 विद्यार्थी</div>`;
+      grp.forEach(st => {
+        html += `<div onclick="openMarksheetFromTop3('${srEscapeHtml(st.roll)}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid #f1f5f9;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="background:#fef3c7;color:#92400e;font-weight:900;font-size:11.5px;padding:4px 8px;border-radius:8px;">${srEscapeHtml(st.rank)}</span>
+            <div>
+              <div style="font-weight:800;font-size:13.5px;color:#0c274c;">${srEscapeHtml(st.name)}</div>
+              <div style="font-size:11px;color:#64748b;">रोल: ${srEscapeHtml(st.roll)}${st.stream && st.stream !== 'सामान्य' ? ' • ' + srEscapeHtml(st.stream) : ''}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:900;font-size:13.5px;color:#15803d;">${srEscapeHtml(st.percentage)}</div>
+            <div style="font-size:10.5px;color:#64748b;">${srEscapeHtml(st.totalMarks)}/${srEscapeHtml(st.maxMarks)}</div>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    listEl.innerHTML = html || '<div style="text-align:center;padding:16px;color:#64748b;">कोई डेटा नहीं मिला।</div>';
+  } catch (err) {
+    showBox('srMessage', 'टॉप-3 लोड करने में त्रुटि: ' + err.message, 'error');
+  }
+}
+
+function openMarksheetFromTop3(roll) {
+  switchSrSubTab('roll');
+  searchRollMarksheet(roll);
+}
+
+/* ==== परीक्षा गोस्वारा (PTM) ==== */
+let egReportCache = null, egCurrentList = [], egCurrentListTitle = '';
+
+function initExamGoswaraPanel() {
+  closeExamGoswaraStudents();
+  const examSel = el("egExamSelect");
+  if (examSel && !examSel.value) examSel.value = "अर्धवार्षिक_परीक्षा";
+  onExamGoswaraFilterChange();
+}
+
+function onExamGoswaraFilterChange() {
+  const examVal = el("egExamSelect")?.value || "";
+  if (examVal) loadExamGoswaraNow();
+}
+
+async function loadExamGoswaraNow() {
+  const examName = el("egExamSelect")?.value || "";
+  const academicSession = el("egSessionSelect")?.value || getCurrentAcademicSession();
+  if (!examName) return;
+  closeExamGoswaraStudents(); clear(el("egSchoolSummaryBox")); clear(el("egClassSummaryBox")); clear(el("egStreamSummaryBox"));
+  showBox("egMessage", "⏳ परीक्षा गोस्वारा तैयार हो रहा है...", "info");
+  try {
+    const res = await apiRequest("getExamSummaryGoswara", {
+      sessionToken, academicSession, session: academicSession, examType: examName, examName
+    });
+    if (!res || res.ok === false) {
+      showBox("egMessage", (res && (res.error || res.message)) || "इस परीक्षा का डेटा अभी उपलब्ध नहीं है।", "error");
+      return;
+    }
+    egReportCache = res; hideBox("egMessage"); renderExamGoswaraDashboard(res);
+  } catch (err) {
+    showBox("egMessage", err.message || "डेटा लोड करने में त्रुटि हुई।", "error");
+  }
+}
+
+function makeEgFlatCard(title, subTitle, stat, className, stream, isSchoolCard) {
+  const card = document.createElement("div");
+  card.style.cssText = isSchoolCard
+    ? "background:#0f172a;color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;"
+    : "background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px;margin-bottom:8px;";
+  const passPctNum = parseFloat(stat.passPct) || 0;
+  const pctColor = isSchoolCard ? "#fde047" : (passPctNum >= 60 ? "#15803d" : (passPctNum >= 33 ? "#b45309" : "#dc2626"));
+  const titleColor = isSchoolCard ? "#fff" : "#0c274c";
+  const divLine = `प्रथम: ${stat.first || 0} • द्वितीय: ${stat.second || 0} • तृतीय: ${stat.third || 0}`;
+  const finalSub = [subTitle, divLine].filter(Boolean).join(" | ");
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <strong style="font-size:14.5px;color:${titleColor};">${srEscapeHtml(title)}</strong>
+        <small style="display:block;font-size:11px;color:${isSchoolCard ? '#fde047' : '#475569'};font-weight:700;">${srEscapeHtml(finalSub)}</small>
+      </div>
+      <span style="font-size:13px;font-weight:900;color:${pctColor};background:${isSchoolCard ? 'rgba(255,255,255,.12)' : '#f8fafc'};padding:3px 10px;border-radius:10px;">पास: ${stat.passPct || 0}%</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <button type="button" onclick="openExamGoswaraStudents('${srEscapeHtml(className)}','${srEscapeHtml(stream)}','ALL','${srEscapeHtml(title)} • कुल विद्यार्थी')" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 2px;"><span style="display:block;font-size:10px;color:#1e40af;font-weight:700;">कुल विद्यार्थी</span><strong style="font-size:15px;color:#1e3a8a;">${stat.total || 0}</strong></button>
+      <button type="button" onclick="openExamGoswaraStudents('${srEscapeHtml(className)}','${srEscapeHtml(stream)}','PASS','${srEscapeHtml(title)} • उत्तीर्ण (PASS)')" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 2px;"><span style="display:block;font-size:10px;color:#166534;font-weight:700;">उत्तीर्ण (PASS)</span><strong style="font-size:15px;color:#15803d;">${stat.pass || 0}</strong></button>
+      <button type="button" onclick="openExamGoswaraStudents('${srEscapeHtml(className)}','${srEscapeHtml(stream)}','FAIL','${srEscapeHtml(title)} • अनुत्तीर्ण (FAIL)')" style="background:#fef2f2;border:1px solid #fecdd3;border-radius:10px;padding:7px 2px;"><span style="display:block;font-size:10px;color:#991b1b;font-weight:700;">अनुत्तीर्ण (FAIL)</span><strong style="font-size:15px;color:#dc2626;">${stat.fail || 0}</strong></button>
+    </div>`;
+  return card;
+}
+
+let egActiveSubTab = "cards";
+let egFocusMode = "low";
+let egFocusLimit = 10;
+let egFocusLastRows = [];
+
+function switchEgSubTab(tab) {
+  egActiveSubTab = tab || "cards";
+  el("egSubTabCards")?.classList.toggle("active", egActiveSubTab === "cards");
+  el("egSubTabTable")?.classList.toggle("active", egActiveSubTab === "table");
+  el("egSubTabFocus")?.classList.toggle("active", egActiveSubTab === "focus");
+  el("egCardsView")?.classList.toggle("hidden", egActiveSubTab !== "cards");
+  el("egTableView")?.classList.toggle("hidden", egActiveSubTab !== "table");
+  el("egFocusView")?.classList.toggle("hidden", egActiveSubTab !== "focus");
+  if (egReportCache) {
+    if (egActiveSubTab === "table") renderExamGoswaraTable(egReportCache);
+    if (egActiveSubTab === "focus") renderExamGoswaraFocus();
+  }
+}
+
+function egIsSubAbsent(sub) {
+  if (!sub) return true;
+  const m = sub.marks;
+  return m === "AB" || m === "" || m === null || m === undefined || isNaN(Number(m));
+}
+
+function egIsStudentFullyAbsent(st) {
+  if (!st) return false;
+  if (String(st.result || "").toUpperCase() === "ABSENT") return true;
+  const subs = st.subjects || [];
+  return subs.length > 0 && subs.every(egIsSubAbsent);
+}
+
+function egCalcRowStats(arr) {
+  const reg = arr.length;
+  let abs = 0, pass = 0, first = 0, second = 0, third = 0;
+  arr.forEach(s => {
+    if (egIsStudentFullyAbsent(s)) {
+      abs++;
+    } else if (s.result === "PASS") {
+      pass++;
+      if (s.division === "FIRST") first++;
+      else if (s.division === "SECOND") second++;
+      else if (s.division === "THIRD") third++;
+    }
+  });
+  const app = reg - abs;
+  const fail = app - pass;
+  const pct = app > 0 ? ((pass / app) * 100).toFixed(1) + "%" : "0.0%";
+  return { reg, app, abs, pass, fail, first, second, third, pct };
+}
+
+function egBuildTableRowHtml(sr, label, stat, rowClass) {
+  return `<tr class="${rowClass || ""}">
+    <td>${sr}</td>
+    <td class="eg-left">${srEscapeHtml(label)}</td>
+    <td>${stat.reg}</td>
+    <td>${stat.app}</td>
+    <td>${stat.abs}</td>
+    <td>${stat.pass}</td>
+    <td>${stat.fail}</td>
+    <td>${stat.first}</td>
+    <td>${stat.second}</td>
+    <td>${stat.third}</td>
+    <td>${stat.pct}</td>
+  </tr>`;
+}
+
+function renderExamGoswaraTable(data) {
+  const box = el("egTableContainer");
+  if (!box) return;
+  const students = (data && data.students) ? data.students : [];
+  const examName = el("egExamSelect")?.value || "अर्धवार्षिक_परीक्षा";
+  const sess = el("egSessionSelect")?.value || getCurrentAcademicSession();
+  const isAnnual = (examName === "वार्षिक_परीक्षा");
+  if (el("egTablePrintSub")) {
+    el("egTablePrintSub").textContent = `${srGetExamLabel(examName)} — परीक्षा परिणाम गोस्वारा (सत्र ${sess})`;
+  }
+  if (!students.length) {
+    box.innerHTML = `<div class="empty-state">इस परीक्षा का डेटा अभी उपलब्ध नहीं है।</div>`;
+    return;
+  }
+
+  const getStream = s => s.streamGroup || s.stream || "";
+  const rows = [];
+  let sr = 1;
+
+  rows.push(egBuildTableRowHtml(sr++, "कक्षा 9वीं", egCalcRowStats(students.filter(s => s.className === "9वीं"))));
+  if (!isAnnual) {
+    rows.push(egBuildTableRowHtml(sr++, "कक्षा 10वीं", egCalcRowStats(students.filter(s => s.className === "10वीं"))));
+  }
+
+  ["कला", "वाणिज्य", "विज्ञान"].forEach(stName => {
+    rows.push(egBuildTableRowHtml(sr++, `कक्षा 11वीं — ${stName}`, egCalcRowStats(students.filter(s => s.className === "11वीं" && getStream(s) === stName))));
+  });
+  rows.push(egBuildTableRowHtml("", "कक्षा 11वीं योग", egCalcRowStats(students.filter(s => s.className === "11वीं")), "eg-sub-row"));
+
+  if (!isAnnual) {
+    ["कला", "वाणिज्य", "विज्ञान"].forEach(stName => {
+      rows.push(egBuildTableRowHtml(sr++, `कक्षा 12वीं — ${stName}`, egCalcRowStats(students.filter(s => s.className === "12वीं" && getStream(s) === stName))));
+    });
+    rows.push(egBuildTableRowHtml("", "कक्षा 12वीं योग", egCalcRowStats(students.filter(s => s.className === "12वीं")), "eg-sub-row"));
+  }
+
+  const grandLabel = isAnnual ? "संपूर्ण विद्यालय महायोग (9वीं व 11वीं)" : "संपूर्ण विद्यालय महायोग (9वीं से 12वीं)";
+  rows.push(egBuildTableRowHtml("", grandLabel, egCalcRowStats(students), "eg-grand-row"));
+
+  box.innerHTML = `<table class="eg-goswara-tbl">
+    <thead>
+      <tr>
+        <th>क्र.</th>
+        <th class="eg-left">कक्षा / संकाय</th>
+        <th>कुल पंजीकृत</th>
+        <th>सम्मिलित</th>
+        <th>अनुपस्थित</th>
+        <th>उत्तीर्ण (PASS)</th>
+        <th>अनुत्तीर्ण (FAIL)</th>
+        <th>प्रथम श्रेणी</th>
+        <th>द्वितीय श्रेणी</th>
+        <th>तृतीय श्रेणी</th>
+        <th>परिणाम प्रतिशत</th>
+      </tr>
+    </thead>
+    <tbody>${rows.join("")}</tbody>
+  </table>`;
+}
+
+function setEgFocusMode(mode) {
+  egFocusMode = (mode === "absent") ? "absent" : "low";
+  el("egModeLowBtn")?.classList.toggle("active", egFocusMode === "low");
+  el("egModeAbsBtn")?.classList.toggle("active", egFocusMode === "absent");
+  el("egLimitRow")?.classList.toggle("hidden", egFocusMode === "absent");
+  renderExamGoswaraFocus();
+}
+
+function setEgFocusLimit(val) {
+  const n = Math.max(1, Number(val) || 10);
+  egFocusLimit = n;
+  if (el("egCustomLimit")) el("egCustomLimit").value = n;
+  [10, 15, 20].forEach(k => el("egLim" + k)?.classList.toggle("active", n === k));
+  renderExamGoswaraFocus();
+}
+
+function onEgCustomLimitInput(val) {
+  const n = Number(val);
+  if (!n || n < 1) return;
+  egFocusLimit = n;
+  [10, 15, 20].forEach(k => el("egLim" + k)?.classList.toggle("active", n === k));
+  renderExamGoswaraFocus();
+}
+
+function egPopulateFocusClassOptions(students) {
+  const sel = el("egFocusClassSel");
+  if (!sel) return;
+  const prev = sel.value;
+  const opts = [{ v: "", t: "सभी कक्षाएँ" }];
+  const hasCls = c => students.some(s => s.className === c);
+  const getStream = s => s.streamGroup || s.stream || "";
+
+  if (hasCls("9वीं")) opts.push({ v: "9वीं", t: "कक्षा 9वीं" });
+  if (hasCls("10वीं")) opts.push({ v: "10वीं", t: "कक्षा 10वीं" });
+  ["11वीं", "12वीं"].forEach(c => {
+    if (!hasCls(c)) return;
+    opts.push({ v: c, t: `कक्षा ${c} (सभी संकाय)` });
+    ["कला", "वाणिज्य", "विज्ञान"].forEach(stName => {
+      if (students.some(s => s.className === c && getStream(s) === stName)) {
+        opts.push({ v: `${c}|${stName}`, t: `कक्षा ${c} — ${stName}` });
+      }
+    });
+  });
+
+  sel.innerHTML = opts.map(o => `<option value="${srEscapeHtml(o.v)}">${srEscapeHtml(o.t)}</option>`).join("");
+  if (opts.some(o => o.v === prev)) sel.value = prev;
+  onEgFocusClassChange();
+}
+
+function egFilterStudentsByClassKey(students, key) {
+  if (!key) return students;
+  const getStream = s => s.streamGroup || s.stream || "";
+  if (key.includes("|")) {
+    const parts = key.split("|");
+    return students.filter(s => s.className === parts[0] && getStream(s) === parts[1]);
+  }
+  return students.filter(s => s.className === key);
+}
+
+function onEgFocusClassChange() {
+  const students = (egReportCache && egReportCache.students) ? egReportCache.students : [];
+  const clsKey = el("egFocusClassSel")?.value || "";
+  const filtered = egFilterStudentsByClassKey(students, clsKey);
+  const subSel = el("egFocusSubjectSel");
+  if (subSel) {
+    const prevSub = subSel.value;
+    const subSet = new Set();
+    filtered.forEach(s => (s.subjects || []).forEach(sub => { if (sub.name) subSet.add(sub.name); }));
+    const subArr = Array.from(subSet);
+    subSel.innerHTML = `<option value="">सभी विषय (${subArr.length})</option>` +
+      subArr.map(name => `<option value="${srEscapeHtml(name)}">${srEscapeHtml(name)}</option>`).join("");
+    if (subArr.includes(prevSub)) subSel.value = prevSub;
+  }
+  renderExamGoswaraFocus();
+}
+
+function selectEgFocusSubjectPill(subName) {
+  const subSel = el("egFocusSubjectSel");
+  if (!subSel) return;
+  subSel.value = (subSel.value === subName) ? "" : subName;
+  renderExamGoswaraFocus();
+}
+
+function renderExamGoswaraFocus() {
+  const listBox = el("egFocusListBox");
+  const sumBox = el("egFocusSubSummary");
+  const banner = el("egFocusCountBanner");
+  if (!listBox || !egReportCache) return;
+
+  const allStudents = egReportCache.students || [];
+  const clsKey = el("egFocusClassSel")?.value || "";
+  const clsText = el("egFocusClassSel")?.selectedOptions?.[0]?.textContent || "सभी कक्षाएँ";
+  const chosenSub = el("egFocusSubjectSel")?.value || "";
+  const scoped = egFilterStudentsByClassKey(allStudents, clsKey);
+
+  const isLow = (egFocusMode === "low");
+  const matchSub = sub => {
+    if (isLow) return !egIsSubAbsent(sub) && Number(sub.marks) < egFocusLimit;
+    return egIsSubAbsent(sub);
+  };
+
+  // विषय-वार कुल संख्या सारांश
+  const subCounts = {};
+  scoped.forEach(st => {
+    (st.subjects || []).forEach(sub => {
+      if (matchSub(sub)) {
+        subCounts[sub.name] = (subCounts[sub.name] || 0) + 1;
+      }
+    });
+  });
+  const subKeys = Object.keys(subCounts).sort((a, b) => subCounts[b] - subCounts[a]);
+  if (sumBox) {
+    sumBox.innerHTML = subKeys.length
+      ? subKeys.map(k => `<button type="button" class="eg-sub-pill${isLow ? "" : " abs"}${chosenSub === k ? " active" : ""}" onclick="selectEgFocusSubjectPill('${srEscapeHtml(k)}')">${srEscapeHtml(k)}: ${subCounts[k]}</button>`).join("")
+      : `<span style="font-size:12px;color:#15803d;font-weight:700;">✅ इस चयन में कोई विद्यार्थी नहीं है।</span>`;
+  }
+
+  // फ़िल्टर किए गए विद्यार्थी
+  const matchedRows = [];
+  scoped.forEach(st => {
+    const hits = (st.subjects || []).filter(sub => matchSub(sub) && (!chosenSub || sub.name === chosenSub));
+    if (hits.length) {
+      matchedRows.push({ st, hits });
+    }
+  });
+  egFocusLastRows = matchedRows;
+
+  const examName = el("egExamSelect")?.value || "अर्धवार्षिक_परीक्षा";
+  const sess = el("egSessionSelect")?.value || getCurrentAcademicSession();
+  const modeTitle = isLow ? `${egFocusLimit} से कम अंक वाले विद्यार्थी (फोकस सूची)` : `अनुपस्थित (AB) विद्यार्थी सूची`;
+  const subLabel = chosenSub ? ` • विषय: ${chosenSub}` : ` • सभी विषय`;
+
+  if (el("egFocusPrintSub")) {
+    el("egFocusPrintSub").textContent = `${srGetExamLabel(examName)} (${sess}) — ${modeTitle} | ${clsText}${subLabel}`;
+  }
+  if (banner) {
+    banner.textContent = `${isLow ? "⚠️" : "🚫"} ${modeTitle} (${clsText}${subLabel}) — कुल: ${matchedRows.length} विद्यार्थी`;
+  }
+
+  if (!matchedRows.length) {
+    listBox.innerHTML = `<div class="empty-state">इस फ़िल्टर में कोई विद्यार्थी नहीं मिला।</div>`;
+    return;
+  }
+
+  const tbody = matchedRows.map((item, idx) => {
+    const s = item.st;
+    const clsLbl = s.className + (s.stream && s.stream !== "सामान्य" ? ` (${s.stream})` : "");
+    const subDetail = item.hits.map(h => isLow ? `${h.name}: ${h.marks}/${h.max}` : `${h.name}: AB`).join(", ");
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td>${srEscapeHtml(s.roll)}</td>
+      <td class="eg-left"><strong>${srEscapeHtml(s.name)}</strong></td>
+      <td class="eg-left">${srEscapeHtml(s.father || "—")}</td>
+      <td class="eg-left">${srEscapeHtml(clsLbl)}</td>
+      <td class="eg-left" style="color:${isLow ? "#b91c1c" : "#9a3412"};font-weight:700;">${srEscapeHtml(subDetail)}</td>
+    </tr>`;
+  }).join("");
+
+  listBox.innerHTML = `<table class="eg-goswara-tbl" style="min-width:620px;">
+    <thead>
+      <tr>
+        <th>क्र.</th>
+        <th>रोल नं.</th>
+        <th class="eg-left">विद्यार्थी का नाम</th>
+        <th class="eg-left">पिता का नाम</th>
+        <th class="eg-left">कक्षा / संकाय</th>
+        <th class="eg-left">${isLow ? `${egFocusLimit} से कम अंक वाले विषय` : "अनुपस्थित विषय (AB)"}</th>
+      </tr>
+    </thead>
+    <tbody>${tbody}</tbody>
+  </table>`;
+}
+
+async function shareExamGoswaraFocus() {
+  if (!egFocusLastRows.length) {
+    alert("शेयर करने के लिए कोई विद्यार्थी सूची में नहीं है।");
+    return;
+  }
+  const examName = el("egExamSelect")?.value || "अर्धवार्षिक_परीक्षा";
+  const clsText = el("egFocusClassSel")?.selectedOptions?.[0]?.textContent || "सभी कक्षाएँ";
+  const chosenSub = el("egFocusSubjectSel")?.value || "सभी विषय";
+  const isLow = (egFocusMode === "low");
+  const title = isLow ? `${egFocusLimit} से कम अंक वाले विद्यार्थी (फोकस सूची)` : `अनुपस्थित (AB) विद्यार्थी सूची`;
+
+  let text = `🎯 *शा.उ.मा.वि. बोरिद — ${srGetExamLabel(examName)}*\n📌 *${title}*\n🏫 ${clsText} | 📚 ${chosenSub}\n👥 कुल विद्यार्थी: ${egFocusLastRows.length}\n-------------------\n`;
+  egFocusLastRows.forEach((item, i) => {
+    const s = item.st;
+    const subDetail = item.hits.map(h => isLow ? `${h.name} (${h.marks}/${h.max})` : `${h.name} (AB)`).join(", ");
+    text += `${i + 1}. *${s.name}* (रोल: ${s.roll}, ${s.className}) — ${subDetail}\n`;
+  });
+  if (navigator.share) { try { await navigator.share({ title, text }); return; } catch (e) {} }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+
+function printEgSection(which) {
+  const cls = (which === "table") ? "eg-printing-table" : "eg-printing-focus";
+  document.body.classList.remove("eg-printing-table", "eg-printing-focus");
+  document.body.classList.add(cls);
+  const cleanup = () => {
+    document.body.classList.remove("eg-printing-table", "eg-printing-focus");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  setTimeout(() => { window.print(); }, 80);
+  setTimeout(cleanup, 3000);
+}
+
+function renderExamGoswaraDashboard(data) {
+  const scBox = el("egSchoolSummaryBox"), clsBox = el("egClassSummaryBox"), stBox = el("egStreamSummaryBox");
+  clear(scBox); clear(clsBox); clear(stBox);
+  const sc = data.schoolSummary || { total: 0, pass: 0, fail: 0, passPct: 0, first: 0, second: 0, third: 0 };
+  if (!sc.total) showBox("egMessage", "इस परीक्षा का डेटा अभी शीट में उपलब्ध नहीं है।", "info");
+  scBox.appendChild(makeEgFlatCard("🏫 संपूर्ण स्कूल सारांश", "", sc, "", "", true));
+  const clsList = data.classSummary || [];
+  if (clsList.length) {
+    const clsHead = make("div", "", "📘 कक्षा-वार गोस्वारा"); clsHead.style.cssText = "font-size:13px;font-weight:900;color:#0c274c;margin:12px 2px 6px;"; clsBox.appendChild(clsHead);
+    clsList.forEach(c => {
+      const lbl = String(c.className || "").includes("वीं") ? `कक्षा ${c.className}` : `कक्षा ${c.className}वीं`;
+      clsBox.appendChild(makeEgFlatCard(lbl, "", c, c.className, "", false));
+    });
+  }
+  const streams = data.streamSummary || [];
+  if (streams.length) {
+    const stHead = make("div", "", "🎓 कक्षा 11वीं व 12वीं — संकाय-वार गोस्वारा"); stHead.style.cssText = "font-size:13px;font-weight:900;color:#0c274c;margin:14px 2px 6px;"; stBox.appendChild(stHead);
+    streams.forEach(s => {
+      const lbl = String(s.className || "").includes("वीं") ? `कक्षा ${s.className} — ${s.stream}` : `कक्षा ${s.className}वीं — ${s.stream}`;
+      stBox.appendChild(makeEgFlatCard(lbl, "", s, s.className, s.stream, false));
+    });
+  }
+  renderExamGoswaraTable(data);
+  egPopulateFocusClassOptions(data.students || []);
+}
+
+function openExamGoswaraStudents(className, stream, filterType, title) {
+  if (!egReportCache) return;
+  egCurrentList = (egReportCache.students || []).filter(s =>
+    (!className || s.className === className) &&
+    (!stream || s.stream === stream || s.streamGroup === stream) &&
+    (filterType === 'ALL' || s.result === filterType)
+  );
+  egCurrentListTitle = title;
+  el("egMainView").classList.add("hidden"); el("egStudentListView").classList.remove("hidden"); el("egStudentSearch").value = "";
+  el("egListBanner").innerHTML = `<div style="background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;"><small style="color:#fde047;font-size:11px;font-weight:800;">PTM पालक मीटिंग सूची</small><h4 style="margin:3px 0 2px;font-size:15.5px;color:#fff;">${srEscapeHtml(title)}</h4><span style="font-size:12px;color:#cbd5e1;">कुल विद्यार्थी: ${egCurrentList.length}</span></div>`;
+  renderExamGoswaraStudentCards(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeExamGoswaraStudents() { el("egStudentListView")?.classList.add("hidden"); el("egMainView")?.classList.remove("hidden"); }
+
+function renderExamGoswaraStudentCards() {
+  const container = el("egStudentCards"); clear(container);
+  const q = (el("egStudentSearch")?.value || "").trim().toLowerCase();
+  const visible = q ? egCurrentList.filter(s => (`${s.name} ${s.father} ${s.roll} ${(s.failedSubjects || []).join(" ")}`).toLowerCase().includes(q)) : egCurrentList;
+  if (!visible.length) { addEmpty(container, "इस श्रेणी में कोई विद्यार्थी नहीं है।"); return; }
+  visible.forEach((s, idx) => {
+    const isPass = s.result === 'PASS';
+    const borderCol = isPass ? '#16a34a' : '#dc2626';
+    const pctText = s.percentage || (s.pct !== undefined ? s.pct + '%' : '0%');
+    const failHtml = (s.failedSubjects && s.failedSubjects.length)
+      ? `<div style="margin-top:8px;padding:7px 9px;background:#fef2f2;border-radius:8px;font-size:12px;color:#991b1b;"><strong>🔴 फेल विषय (${s.failedSubjects.length}):</strong><br>${srEscapeHtml(s.failedSubjects.join(' , '))}</div>` : '';
+    const card = document.createElement("div"); card.style.cssText = `background:#fff;border:1px solid #e2e8f0;border-left:5px solid ${borderCol};border-radius:14px;padding:12px;`;
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><strong style="font-size:14px;color:#0c274c;">${idx + 1}. ${srEscapeHtml(s.name)}</strong><small style="display:block;color:#64748b;font-size:11.5px;margin-top:2px;">पिता: ${srEscapeHtml(s.father || '—')} • कक्षा ${srEscapeHtml(s.className)}${s.stream && s.stream !== 'सामान्य' ? ' (' + srEscapeHtml(s.stream) + ')' : ''} • रोल: ${srEscapeHtml(s.roll || '—')}</small></div><span style="background:${isPass ? '#dcfce7' : '#fee2e2'};color:${borderCol};font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px;">${srEscapeHtml(s.result)} (${srEscapeHtml(pctText)})</span></div>${failHtml}`;
+    container.appendChild(card);
+  });
+}
+
+async function shareExamGoswaraList() {
+  if (!egCurrentList.length) return;
+  let text = `📑 *शा.उ.मा.वि. बोरिद — PTM रिपोर्ट*\n📌 *${egCurrentListTitle}*\n👥 कुल: ${egCurrentList.length}\n-------------------\n`;
+  egCurrentList.forEach((s, i) => {
+    const pctText = s.percentage || (s.pct !== undefined ? s.pct + '%' : '0%');
+    const fails = (s.failedSubjects && s.failedSubjects.length) ? ` [फेल: ${s.failedSubjects.join(', ')}]` : '';
+    text += `${i + 1}. *${s.name}* (रोल: ${s.roll || "—"}) - ${s.result} (${pctText})${fails}\n`;
+  });
+  if (navigator.share) { try { await navigator.share({ title: egCurrentListTitle, text }); return; } catch (e) {} }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+
+/* ==== पिछले 3 वर्षों का परिणाम ==== */
+let past3Records = [];
+function initPast3Sessions() {
+  const sel = el("p3SessionSelect"); if (!sel || sel.options.length > 0) return;
+  const curYear = new Date().getFullYear();
+  for (let y = curYear + 1; y >= 2022; y--) {
+    const opt = document.createElement("option"); opt.value = `${y}-${String(y + 1).slice(-2)}`; opt.textContent = `सत्र ${opt.value}`; sel.appendChild(opt);
+  }
+}
+function makeStudentEntryRow(prefix, idx, title, showCat) {
+  return `<div style="background:#fff;padding:8px;border-radius:10px;border:1px solid #e2e8f0;"><div style="font-size:11px;font-weight:800;color:#475569;margin-bottom:5px;">${title}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;"><input type="text" class="p3-input" id="${prefix}_name_${idx}" placeholder="विद्यार्थी का नाम" style="padding:7px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;"><input type="text" class="p3-input" id="${prefix}_father_${idx}" placeholder="पिता का नाम" style="padding:7px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;"></div><div style="display:grid;grid-template-columns:${showCat ? '1fr 1fr' : '1fr'};gap:6px;">${showCat ? `<select class="p3-input" id="${prefix}_cat_${idx}" style="padding:7px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;background:#fff;"><option value="ST">वर्ग: ST</option><option value="SC">वर्ग: SC</option><option value="OBC">वर्ग: OBC</option><option value="GEN">वर्ग: GEN</option></select>` : ''}<input type="number" step="0.01" class="p3-input" id="${prefix}_pct_${idx}" placeholder="प्रतिशत (%)" style="padding:7px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;"></div></div>`;
+}
+function buildPast3FormRows() {
+  if (el("p3FormTop10").innerHTML.trim() !== "") return;
+  el("p3FormTop10").innerHTML = [1,2,3].map(i => makeStudentEntryRow("p3_t10", i, `🥇 स्थान ${i}`, true)).join("");
+  el("p3FormTop12").innerHTML = [1,2,3].map(i => makeStudentEntryRow("p3_t12", i, `🥇 स्थान ${i}`, true)).join("");
+  el("p3FormSt10").innerHTML = [1,2,3].map(i => makeStudentEntryRow("p3_st10", i, `🌟 ST स्थान ${i}`, false)).join("");
+  el("p3FormSt12").innerHTML = [1,2,3].map(i => makeStudentEntryRow("p3_st12", i, `🌟 ST स्थान ${i}`, false)).join("");
+  el("p3FormClassTop2").innerHTML = [{id:1,label:"कक्षा 9वीं — स्थान 1"},{id:2,label:"कक्षा 9वीं — स्थान 2"},{id:3,label:"कक्षा 11वीं — स्थान 1"},{id:4,label:"कक्षा 11वीं — स्थान 2"}].map(x => makeStudentEntryRow("p3_c2", x.id, x.label, true)).join("");
+}
+function switchPast3Tab(tab) {
+  const isView = tab === "view";
+  el("past3ViewTab").classList.toggle("hidden", !isView); el("past3EntryTab").classList.toggle("hidden", isView);
+  el("p3TabViewBtn").classList.toggle("active", isView); el("p3TabEntryBtn").classList.toggle("active", !isView);
+  if (!isView) onPast3SessionChange();
+}
+async function initPast3YearsModule() {
+  initPast3Sessions(); buildPast3FormRows();
+  el("p3SessionSelect").value = getCurrentAcademicSession();
+  el("p3TabEntryBtn").classList.toggle("hidden", currentRole !== "teacher");
+  switchPast3Tab("view"); await loadPast3YearsData();
+}
+async function loadPast3YearsData() {
+  try {
+    showBox("past3ViewMessage", "पिछले 3 वर्षों का रिकॉर्ड लोड हो रहा है...", "info");
+    const res = await apiRequest("getPast3YearsResult", { sessionToken });
+    past3Records = (res && res.records) ? res.records : [];
+    past3Records.sort((a,b) => b.session.localeCompare(a.session));
+    hideBox("past3ViewMessage"); renderPast3View();
+  } catch (err) { showBox("past3ViewMessage", err.message || "डेटा लोड नहीं हो पाया।", "error"); }
+}
+function setPast3LockUI(locked) {
+  el("p3PassPercent").disabled = locked;
+  document.querySelectorAll(".p3-input").forEach(inp => inp.disabled = locked);
+  el("p3LockBanner").classList.toggle("hidden", !locked);
+  el("p3EditBtn").classList.toggle("hidden", !locked);
+  el("p3SaveLockBtn").classList.toggle("hidden", locked);
+}
+function unlockPast3ForEdit() { setPast3LockUI(false); showBox("p3SaveMessage", "अब आप पुराने डेटा में सुधार कर सकते हैं।", "info"); }
+function onPast3SessionChange() {
+  const session = el("p3SessionSelect").value, rec = past3Records.find(r => r.session === session), d = (rec && rec.data) ? rec.data : {};
+  hideBox("p3SaveMessage"); el("p3PassPercent").value = rec ? (rec.passPercent || "") : "";
+  const fillGroup = (prefix, arr, count, hasCat) => {
+    for (let i = 1; i <= count; i++) {
+      const item = (arr && arr[i-1]) ? arr[i-1] : {};
+      el(`${prefix}_name_${i}`).value = item.name || ""; el(`${prefix}_father_${i}`).value = item.father || ""; el(`${prefix}_pct_${i}`).value = item.pct || "";
+      if (hasCat && el(`${prefix}_cat_${i}`)) el(`${prefix}_cat_${i}`).value = item.cat || "ST";
+    }
+  };
+  fillGroup("p3_t10", d.top10, 3, true); fillGroup("p3_t12", d.top12, 3, true); fillGroup("p3_st10", d.st10, 3, false); fillGroup("p3_st12", d.st12, 3, false); fillGroup("p3_c2", d.classTop2, 4, true);
+  setPast3LockUI(rec && rec.isLocked === true);
+}
+async function savePast3YearsNow() {
+  const session = el("p3SessionSelect").value, passPercent = el("p3PassPercent").value.trim();
+  if (!passPercent) { showBox("p3SaveMessage", "कृपया स्कूल का कुल पास प्रतिशत (%) भरें।", "error"); return; }
+  const readGroup = (prefix, count, hasCat) => { const arr = []; for (let i = 1; i <= count; i++) arr.push({ name: el(`${prefix}_name_${i}`).value.trim(), father: el(`${prefix}_father_${i}`).value.trim(), cat: hasCat ? el(`${prefix}_cat_${i}`).value : "ST", pct: el(`${prefix}_pct_${i}`).value.trim() }); return arr; };
+  setButtonLoading("p3SaveLockBtn", true, "🔒 सेव व लॉक करें");
+  try {
+    const res = await apiRequest("savePast3YearsResult", { sessionToken, session, passPercent, data: { top10: readGroup("p3_t10",3,true), top12: readGroup("p3_t12",3,true), st10: readGroup("p3_st10",3,false), st12: readGroup("p3_st12",3,false), classTop2: readGroup("p3_c2",4,true) }, isLocked: true, updatedBy: currentUserName || "शिक्षक" });
+    showBox("p3SaveMessage", res.message || "रिकॉर्ड सुरक्षित व लॉक हो गया!", "success");
+    await loadPast3YearsData(); onPast3SessionChange();
+  } catch (err) { showBox("p3SaveMessage", err.message || "सेव करने में त्रुटि हुई।", "error"); }
+  finally { setButtonLoading("p3SaveLockBtn", false, "🔒 सेव व लॉक करें"); }
+}
+function renderPast3View() {
+  const chartBox = el("past3ChartBox"), cardsBox = el("past3CardsBox"); clear(chartBox); clear(cardsBox);
+  if (!past3Records.length) { chartBox.innerHTML = `<span style="font-size:12px;color:#64748b;">अभी कोई रिकॉर्ड दर्ज नहीं है।</span>`; addEmpty(cardsBox, "पिछले वर्षों का रिकॉर्ड जोड़ने के लिए '✏️ रिकॉर्ड भरें' टैब पर जाएँ।"); return; }
+  const barColors = ["#3b82f6", "#10b981", "#f59e0b"];
+  [...past3Records].slice(0, 3).reverse().forEach((rec, idx) => {
+    const pct = Math.min(100, Math.max(0, parseFloat(rec.passPercent) || 0));
+    const col = document.createElement("div"); col.style.cssText = "display:flex;flex-direction:column;align-items:center;flex:1;height:100%;justify-content:flex-end;";
+    col.innerHTML = `<span style="font-size:11px;font-weight:900;color:#0f172a;margin-bottom:4px;">${pct}%</span><div style="width:38px;height:${Math.max(12, pct)}%;background:${barColors[idx % 3]};border-radius:8px 8px 0 0;"></div><span style="font-size:10.5px;font-weight:800;color:#475569;margin-top:6px;">${rec.session}</span>`;
+    chartBox.appendChild(col);
+  });
+  const formatList = (arr, title, bg, border) => {
+    const valid = (arr || []).filter(x => x.name); if (!valid.length) return "";
+    return `<div style="margin-top:8px;padding:9px;background:${bg};border-left:4px solid ${border};border-radius:10px;"><div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:4px;">${title}</div>${valid.map((x,i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,.08);font-size:12px;"><div><strong>${i+1}. ${x.name}</strong> <small>(पिता: ${x.father || "—"})</small></div><strong>${x.pct ? x.pct + "%" : "—"}</strong></div>`).join("")}</div>`;
+  };
+  past3Records.forEach(rec => {
+    const d = rec.data || {}, card = document.createElement("div"); card.className = "info-card"; card.style.borderTop = "4px solid #1e3a8a";
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h4 style="margin:0;font-size:15px;color:#0c274c;">📅 सत्र ${rec.session}</h4><span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:14px;font-size:12px;font-weight:900;">कुल पास: ${rec.passPercent || 0}%</span></div>${formatList(d.top10,"🏆 कक्षा 10वीं — Top 3","#eff6ff","#3b82f6")}${formatList(d.top12,"🏆 कक्षा 12वीं — Top 3","#f0fdf4","#22c55e")}${formatList(d.st10,"🌟 कक्षा 10वीं — ST Top 3","#fffbeb","#f59e0b")}${formatList(d.st12,"🌟 कक्षा 12वीं — ST Top 3","#fff1f2","#f43f5e")}${formatList(d.classTop2,"📚 कक्षा 9वीं व 11वीं — Top 2","#faf5ff","#a855f7")}`;
+    cardsBox.appendChild(card);
+  });
+}
+
+/* ==== प्रारंभिक सेटअप ==== */
+(function initResultPage() {
+  if (!sessionToken) {
+    alert("कृपया पहले मुख्य ऐप में लॉगिन करें।");
+    window.location.href = "./index.html";
+    return;
+  }
+  el("resRoleLabel").textContent = currentRole === "teacher" ? "शिक्षक पोर्टल • परीक्षा" : "विद्यार्थी पोर्टल • परीक्षा";
+  document.querySelectorAll(".teacher-only").forEach(n => n.classList.toggle("hidden", currentRole !== "teacher"));
+  if (currentRole !== "teacher" && el("srTabRollBtn")) el("srTabRollBtn").textContent = "📄 मेरी अंकसूची";
+  el("hubSessionBadge").textContent = "सत्र: " + getCurrentAcademicSession();
+  populateAutoSessionDropdown("srSessionSelect", true);
+  populateAutoSessionDropdown("egSessionSelect", true);
+})();
+
+/* ==== नेटिव ऐप जैसा एक-एक कदम Back Navigation ==== */
+(function initResultBackNav() {
+  let resFromPop = false;
+
+  function resPush(panel, sub = "", step = 0) {
+    if (resFromPop) return;
+    const st = { panel, sub, step };
+    const cur = history.state || {};
+    if (cur.panel === st.panel && (cur.sub || "") === st.sub && (cur.step || 0) === st.step) return;
+    const hash = "#" + panel + (sub ? "-" + sub : "") + (step ? "-step" + step : "");
+    history.pushState(st, "", hash);
+  }
+
+  try {
+    if (!history.state || !history.state.panel) {
+      history.replaceState({ panel: "hub", sub: "", step: 0 }, "", "#hub");
+    }
+  } catch (e) {}
+
+  if (typeof openResultOption === "function") {
+    const _origOpenOpt = openResultOption;
+    openResultOption = function (opt) {
+      resPush(opt, "", opt === "entry" ? 1 : 0);
+      return _origOpenOpt.apply(this, arguments);
+    };
+  }
+
+  if (typeof switchSrSubTab === "function") {
+    const _origSwitchSr = switchSrSubTab;
+    switchSrSubTab = function (tab) {
+      if (!el("showResultPanel").classList.contains("hidden")) {
+        resPush("show", tab, 0);
+      }
+      return _origSwitchSr.apply(this, arguments);
+    };
+  }
+
+  if (typeof gotoWizardStep === "function") {
+    const _origGotoStep = gotoWizardStep;
+    gotoWizardStep = function (stepNum) {
+      if (!el("marksWizardContainer").classList.contains("hidden")) {
+        resPush("entry", "", Number(stepNum) || 1);
+      }
+      return _origGotoStep.apply(this, arguments);
+    };
+  }
+
+  if (typeof switchPast3Tab === "function") {
+    const _origSwitchP3 = switchPast3Tab;
+    switchPast3Tab = function (tab) {
+      if (!el("past3YearsPanel").classList.contains("hidden")) {
+        resPush("past3", tab, 0);
+      }
+      return _origSwitchP3.apply(this, arguments);
+    };
+  }
+
+  window.addEventListener("popstate", (event) => {
+    resFromPop = true;
+    try {
+      const st = event.state || { panel: "hub", sub: "", step: 0 };
+      const panel = st.panel || "hub";
+      const sub = st.sub || "";
+      const step = Number(st.step) || 0;
+
+      if (panel === "hub") {
+        backToResultHub();
+        return;
+      }
+
+      if (panel === "entry") {
+        if (el("marksWizardContainer").classList.contains("hidden")) openResultOption("entry");
+        if (step >= 1 && step <= 5) gotoWizardStep(step);
+        return;
+      }
+
+      if (panel === "show") {
+        if (el("showResultPanel").classList.contains("hidden")) openResultOption("show");
+        switchSrSubTab(sub || "roll");
+        return;
+      }
+
+      if (panel === "past3") {
+        if (el("past3YearsPanel").classList.contains("hidden")) openResultOption("past3");
+        switchPast3Tab(sub || "view");
+        return;
+      }
+
+      if (panel === "goswara") {
+        if (el("examGoswaraPanel").classList.contains("hidden")) openResultOption("goswara");
+        return;
+      }
+    } finally {
+      resFromPop = false;
+    }
+  });
+})();
+</script>
+<script src="./bottom-nav.js"></script>
+</body>
+</html>

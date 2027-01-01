@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>विद्यार्थी गोस्वारा — SMART SCHOOL</title>
+<style>
+  :root {
+    --navy: #0b2447;
+    --navy2: #19376d;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "Segoe UI", "Noto Sans Devanagari", system-ui, Arial, sans-serif;
+  }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Compact Native App Header */
+  .app-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    color: #fff;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(11, 36, 71, 0.22);
+    flex-shrink: 0;
+  }
+  .hdr-left { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.spinning { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hdr-title { font-size: 15.5px; font-weight: 900; line-height: 1.15; }
+  .hdr-sub { font-size: 10.5px; color: #fef08a; font-weight: 700; margin-top: 1px; }
+
+  /* Main Container */
+  .screen {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  #summaryView {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: 8px !important;
+  }
+  #listView {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .hidden { display: none !important; }
+
+  /* Message Banner (Only shown during loading/error) */
+  .msg-bar {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .msg-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .msg-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  /* Class Pill Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 8px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .tab.active {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(11, 36, 71, 0.25);
+  }
+
+  /* Compact Hero Summary Card */
+  .hero {
+    background: linear-gradient(145deg, #0c2340, #16335b);
+    color: #fff;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 6px 16px rgba(12, 35, 64, 0.18);
+  }
+  .hero.class-theme {
+    background: linear-gradient(145deg, #1e3a8a, #2563eb);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fde047;
+    margin-bottom: 9px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .h-btn {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.11);
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .h-btn:active { transform: scale(0.95); }
+  .h-num { font-size: 24px; font-weight: 900; line-height: 1.05; display: block; }
+  .h-lbl { font-size: 11px; color: #e2e8f0; font-weight: 700; margin-top: 2px; display: block; }
+
+  /* Single Compact Category Table Card */
+  .cat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+  .cat-head {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--navy);
+  }
+  .cat-hint { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+  table.gos-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+  table.gos-tbl th {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 8px 4px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  table.gos-tbl th:first-child,
+  table.gos-tbl td:first-child {
+    text-align: left;
+    padding-left: 12px;
+    width: 36%;
+  }
+  table.gos-tbl td {
+    padding: 7px 4px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  table.gos-tbl tr:last-child td { border-bottom: none; }
+
+  .cat-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .cat-sub {
+    display: block;
+    font-size: 9.8px;
+    color: var(--muted);
+    font-weight: 700;
+    padding-left: 15px;
+    margin-top: 1px;
+  }
+  .num-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 0;
+    width: 60px;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .num-btn:active { transform: scale(0.92); }
+  .b-tot { background: #eff6ff; color: #1d4ed8; }
+  .b-boy { background: #ecfdf5; color: #047857; }
+  .b-girl { background: #fdf2f8; color: #be185d; }
+
+  /* Boys vs Girls Ratio Bar */
+  .ratio-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .ratio-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 7px;
+  }
+  .ratio-bar {
+    height: 11px;
+    border-radius: 999px;
+    background: #f9a8d4;
+    overflow: hidden;
+  }
+  .ratio-fill {
+    height: 100%;
+    background: #10b981;
+    transition: width 0.3s ease;
+  }
+
+  /* Student List Sub-View */
+  .list-banner {
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    color: #fff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .list-banner h3 { font-size: 14.5px; font-weight: 900; }
+  .list-banner small { font-size: 11px; color: #fde047; font-weight: 700; display: block; }
+  .list-count {
+    background: rgba(255,255,255,0.18);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .list-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .search-inp {
+    flex: 1;
+    min-height: 42px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    background: #fff;
+    color: #0f172a;
+    outline: none;
+  }
+  .search-inp:focus { border-color: #1d4ed8; }
+  .wa-btn {
+    border: none;
+    background: #16a34a;
+    color: #fff;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .stu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stu-card {
+    background: #fff;
+    border: 1px solid #dbe4f0;
+    border-left: 4px solid #0ea5e9;
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .stu-card.girl { border-left-color: #ec4899; }
+  .stu-top { display: flex; align-items: center; gap: 9px; }
+  .stu-no {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: #eff6ff; color: #1d4ed8;
+    font-size: 11.5px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stu-card.girl .stu-no { background: #fdf2f8; color: #be185d; }
+  .stu-name { font-size: 14px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+  .stu-father { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 35px; }
+  .tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+  }
+  .tag.boy { background: #dcfce7; color: #15803d; }
+  .tag.girl { background: #fce7f3; color: #be185d; }
+  .tag.st { background: #d1fae5; color: #065f46; }
+  .tag.sc { background: #ede9fe; color: #5b21b6; }
+  .tag.obc { background: #fef3c7; color: #92400e; }
+  .tag.pvtg { background: #ffe4e6; color: #9f1239; }
+
+  .empty {
+    background: #fff;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* Compact Bottom Back Note inside List View */
+  .sub-back-btn {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--navy);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+</style>
+  <meta name="theme-color" content="#ffffff">
+<style id="nvWhiteGoswaraTheme">
+  /* 1. पूरा पेज शुद्ध सफ़ेद (Navi + Airtel थीम) */
+  :root {
+    --bg: #ffffff;
+    --card: #f4f6fa;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e6ecf5;
+    --navy: #0b2447;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* 2. सीमलेस सफ़ेद हेडर */
+  .app-header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #e6ecf5 !important;
+    box-shadow: none !important;
+  }
+  .hdr-title { color: #0b2447 !important; }
+  .hdr-sub { color: #1d4ed8 !important; }
+  .icon-btn {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    color: #0f172a !important;
+    border-radius: 50% !important;
+  }
+
+  /* 3. फालतू इन-पेज बैक बटन छिपाना */
+  #hdrBackBtn,
+  .sub-back-btn {
+    display: none !important;
+  }
+
+  /* 4. क्लास टैब्स और सभी कार्ड्स एक जैसे सॉफ्ट ग्रे #f4f6fa */
+  .tabs {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 14px !important;
+  }
+  .tab.active {
+    background: #0b2447 !important;
+    color: #ffffff !important;
+  }
+  .hero,
+  .hero.class-theme {
+    background: #f4f6fa !important;
+    color: #0f172a !important;
+    border: 1px solid #e6ecf5 !important;
+    box-shadow: none !important;
+    border-radius: 18px !important;
+  }
+  .hero-top { color: #0b2447 !important; }
+  #heroSession { color: #1d4ed8 !important; }
+  .h-btn {
+    background: #ffffff !important;
+    border: 1px solid #e6ecf5 !important;
+    color: #0f172a !important;
+    border-radius: 14px !important;
+  }
+  .h-num { color: #1d4ed8 !important; }
+  #hBoy { color: #15803d !important; }
+  #hGirl { color: #be185d !important; }
+  .h-lbl { color: #64748b !important; }
+
+  .cat-card,
+  .ratio-card {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    box-shadow: none !important;
+    border-radius: 18px !important;
+  }
+  .cat-head {
+    background: transparent !important;
+    border-bottom: 1px solid #e6ecf5 !important;
+  }
+  table.gos-tbl th {
+    background: #eef2f7 !important;
+    border-bottom: 1px solid #e6ecf5 !important;
+  }
+  table.gos-tbl td {
+    border-bottom: 1px solid #e6ecf5 !important;
+  }
+
+  .list-banner {
+    background: #f4f6fa !important;
+    color: #0f172a !important;
+    border: 1px solid #e6ecf5 !important;
+  }
+  .list-banner small { color: #1d4ed8 !important; }
+  .list-count {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+  .stu-card {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-left: 4px solid #0ea5e9 !important;
+    border-radius: 16px !important;
+  }
+  .stu-card.girl { border-left-color: #ec4899 !important; }
+  .search-inp {
+    background: #ffffff !important;
+    border: 1px solid #d5deeb !important;
+  }
+</style>
+  <!-- Firebase Firestore Bridge (Auto-Connected) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-bridge.js"></script>
+</head>
+<body>
+
+  <!-- Header (Only ONE Refresh Icon — No duplicate button!) -->
+  <header class="app-header">
+    <div class="hdr-left">
+      <button type="button" class="icon-btn" id="hdrBackBtn" onclick="handleHeaderBack()" aria-label="वापस">←</button>
+      <div>
+        <div class="hdr-title" id="hdrTitle">विद्यार्थी गोस्वारा</div>
+        <div class="hdr-sub" id="hdrSub">कक्षा 9वीं से 12वीं</div>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="refreshBtn" onclick="loadGoswara(true)" aria-label="रीफ्रेश">↻</button>
+  </header>
+
+  <main class="screen">
+    <div id="msgBar" class="msg-bar hidden"></div>
+
+    <!-- MAIN SINGLE-SCREEN GOSWARA VIEW -->
+    <section id="summaryView" style="display:flex;flex-direction:column;gap:10px;">
+      <!-- Class Pill Tabs -->
+      <div class="tabs">
+        <button type="button" class="tab active" data-cls="" onclick="selectClassTab('')">स्कूल</button>
+        <button type="button" class="tab" data-cls="9" onclick="selectClassTab('9')">9वीं</button>
+        <button type="button" class="tab" data-cls="10" onclick="selectClassTab('10')">10वीं</button>
+        <button type="button" class="tab" data-cls="11" onclick="selectClassTab('11')">11वीं</button>
+        <button type="button" class="tab" data-cls="12" onclick="selectClassTab('12')">12वीं</button>
+      </div>
+
+      <!-- Compact Hero Card -->
+      <div class="hero" id="heroCard">
+        <div class="hero-top">
+          <span id="heroTitle">पूरा स्कूल (कक्षा 9वीं से 12वीं)</span>
+          <span id="heroSession" style="color:#cbd5e1;"></span>
+        </div>
+        <div class="hero-stats">
+          <button type="button" class="h-btn" onclick="openList('', '', 'कुल विद्यार्थी')">
+            <span class="h-num" id="hTotal">—</span>
+            <span class="h-lbl">कुल विद्यार्थी</span>
+          </button>
+          <button type="button" class="h-btn" onclick="openList('', 'boys', 'कुल बालक')">
+            <span class="h-num" id="hBoy" style="color:#86efac;">—</span>
+            <span class="h-lbl">कुल बालक</span>
+          </button>
+          <button type="button" class="h-btn" onclick="openList('', 'girls', 'कुल बालिका')">
+            <span class="h-num" id="hGirl" style="color:#f9a8d4;">—</span>
+            <span class="h-lbl">कुल बालिका</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single Compact Category Table -->
+      <div class="cat-card">
+        <div class="cat-head">
+          <span>वर्गवार विवरण</span>
+          <span class="cat-hint">संख्या पर टैप कर सूची देखें ›</span>
+        </div>
+        <table class="gos-tbl">
+          <thead>
+            <tr>
+              <th>वर्ग</th>
+              <th>कुल</th>
+              <th>बालक</th>
+              <th>बालिका</th>
+            </tr>
+          </thead>
+          <tbody id="catBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Boys vs Girls Ratio Bar -->
+      <div class="ratio-card">
+        <div class="ratio-top">
+          <span id="rBoyText" style="color:#047857;">बालक: —</span>
+          <span id="rGirlText" style="color:#be185d;">बालिका: —</span>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-fill" id="rBar" style="width:50%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT LIST VIEW -->
+    <section id="listView" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+      <div class="list-banner">
+        <div>
+          <small id="listScope">पूरा स्कूल</small>
+          <h3 id="listTitle">विद्यार्थी सूची</h3>
+        </div>
+        <div class="list-count" id="listCount">0</div>
+      </div>
+
+      <div class="list-actions">
+        <input type="text" class="search-inp" id="listSearch" placeholder="नाम, पिता या रोल नं. खोजें..." oninput="renderFilteredList()">
+        <button type="button" class="wa-btn" onclick="shareList()">📤 शेयर</button>
+      </div>
+
+      <div class="stu-list" id="stuList"></div>
+
+      <button type="button" class="sub-back-btn" onclick="goBackFromList()">← गोस्वारा पर वापस जाएँ</button>
+    </section>
+  </main>
+
+<script>
+  const API_URL = "https://smart-school-api.yugeshdiwan83.workers.dev";
+  const CACHE_KEY = "ss_goswara_cache_v1";
+  const sessionToken = localStorage.getItem("smartSchoolToken") || "";
+
+  let goswaraData = null;
+  let activeClass = ""; // "" = whole school, else "9" | "10" | "11" | "12"
+  let currentFilter = null;
+  let currentMatched = [];
+  let fromPop = false;
+
+  function el(id) { return document.getElementById(id); }
+
+  function showMsg(txt, isErr = false) {
+    const b = el("msgBar");
+    b.textContent = txt;
+    b.className = "msg-bar " + (isErr ? "msg-err" : "msg-info");
+    b.classList.remove("hidden");
+  }
+  function hideMsg() { el("msgBar").classList.add("hidden"); }
+
+  function currentSessionLabel() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const s = now.getMonth() >= 3 ? y : y - 1;
+    return "सत्र " + s + "-" + String(s + 1).slice(-2);
+  }
+
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function formatStream(val) {
+    const v = String(val || "").trim().toLowerCase();
+    if (!v || v === "na") return "";
+    const map = {
+      arts: "कला", art: "कला", humanities: "कला", "कला": "कला",
+      science: "विज्ञान", "विज्ञान": "विज्ञान",
+      commerce: "वाणिज्य", "वाणिज्य": "वाणिज्य",
+      general: "सामान्य", "सामान्य": "सामान्य"
+    };
+    return map[v] || val;
+  }
+
+  function pushNav(view, cls, filter) {
+    if (fromPop) return;
+    const st = { view, cls: cls || "", filter: filter || null };
+    const cur = history.state || {};
+    if (cur.view === st.view && cur.cls === st.cls && JSON.stringify(cur.filter) === JSON.stringify(st.filter)) return;
+    const hash = view === "list" ? "#list" : (cls ? "#class-" + cls : "#school");
+    history.pushState(st, "", hash);
+  }
+
+  function handleHeaderBack() {
+    if (!el("listView").classList.contains("hidden")) {
+      goBackFromList();
+      return;
+    }
+    if (activeClass) {
+      if (history.length > 1) history.back();
+      else selectClassTab("");
+      return;
+    }
+    if (history.length > 1) history.back();
+    else window.location.href = "./index.html";
+  }
+
+  function goBackFromList() {
+    if (history.length > 1 && history.state && history.state.view === "list") {
+      history.back();
+    } else {
+      showSummaryOnly();
+    }
+  }
+
+  function showSummaryOnly() {
+    el("listView").classList.add("hidden");
+    el("summaryView").classList.remove("hidden");
+    el("hdrTitle").textContent = "विद्यार्थी गोस्वारा";
+    el("hdrSub").textContent = activeClass ? ("कक्षा " + activeClass + "वीं") : "कक्षा 9वीं से 12वीं";
+    el("refreshBtn").style.visibility = "visible";
+  }
+
+  function getActiveSummary() {
+    if (!goswaraData) return { total: 0, boys: 0, girls: 0, stBoys: 0, stGirls: 0, scBoys: 0, scGirls: 0, obcBoys: 0, obcGirls: 0, pvtgBoys: 0, pvtgGirls: 0, genBoys: 0, genGirls: 0 };
+    if (!activeClass) return goswaraData.summary || {};
+    const found = (goswaraData.classes || []).find(c => String(c.className) === String(activeClass));
+    return (found && found.summary) ? found.summary : {};
+  }
+
+  function renderSummary() {
+    const s = getActiveSummary();
+    const boys = Number(s.boys) || 0;
+    const girls = Number(s.girls) || 0;
+    const total = Number(s.total) || (boys + girls);
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cls === activeClass);
+    });
+
+    const hero = el("heroCard");
+    hero.classList.toggle("class-theme", Boolean(activeClass));
+    el("heroTitle").textContent = activeClass ? ("कक्षा " + activeClass + "वीं का सारांश") : "पूरा स्कूल (कक्षा 9वीं से 12वीं)";
+    el("heroSession").textContent = currentSessionLabel();
+    el("hdrSub").textContent = activeClass ? ("कक्षा " + activeClass + "वीं") : "कक्षा 9वीं से 12वीं";
+
+    el("hTotal").textContent = total;
+    el("hBoy").textContent = boys;
+    el("hGirl").textContent = girls;
+
+    const bPct = total > 0 ? ((boys / total) * 100).toFixed(1) : "0.0";
+    const gPct = total > 0 ? ((girls / total) * 100).toFixed(1) : "0.0";
+    el("rBoyText").textContent = "बालक: " + bPct + "%";
+    el("rGirlText").textContent = "बालिका: " + gPct + "%";
+    el("rBar").style.width = bPct + "%";
+
+    const groups = [
+      { key: "ST", sub: "अनुसूचित जनजाति", color: "#10b981", b: Number(s.stBoys) || 0, g: Number(s.stGirls) || 0 },
+      { key: "SC", sub: "अनुसूचित जाति", color: "#8b5cf6", b: Number(s.scBoys) || 0, g: Number(s.scGirls) || 0 },
+      { key: "OBC", sub: "अन्य पिछड़ा वर्ग", color: "#f59e0b", b: Number(s.obcBoys) || 0, g: Number(s.obcGirls) || 0 },
+      { key: "PVTG", sub: "विशेष पिछड़ी जनजाति", color: "#f43f5e", b: Number(s.pvtgBoys) || 0, g: Number(s.pvtgGirls) || 0 }
+    ];
+    const genB = Number(s.genBoys) || 0;
+    const genG = Number(s.genGirls) || 0;
+    if (genB + genG > 0) {
+      groups.push({ key: "GEN", sub: "सामान्य वर्ग", color: "#64748b", b: genB, g: genG });
+    }
+
+    el("catBody").innerHTML = groups.map(grp => {
+      const tot = grp.b + grp.g;
+      return `
+        <tr>
+          <td>
+            <div class="cat-name"><span class="dot" style="background:${grp.color};"></span>${grp.key}</div>
+            <span class="cat-sub">${grp.sub}</span>
+          </td>
+          <td><button type="button" class="num-btn b-tot" onclick="openList('${grp.key}','','${grp.key} कुल विद्यार्थी')">${tot}</button></td>
+          <td><button type="button" class="num-btn b-boy" onclick="openList('${grp.key}','boys','${grp.key} बालक')">${grp.b}</button></td>
+          <td><button type="button" class="num-btn b-girl" onclick="openList('${grp.key}','girls','${grp.key} बालिका')">${grp.g}</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function selectClassTab(cls, skipPush = false) {
+    activeClass = String(cls || "");
+    showSummaryOnly();
+    renderSummary();
+    if (!skipPush) pushNav("summary", activeClass, null);
+  }
+
+  function openList(category, gender, title, skipPush = false) {
+    if (!goswaraData) return;
+    currentFilter = { className: activeClass, category: category || "", gender: gender || "", title: title || "विद्यार्थी सूची" };
+    currentMatched = (goswaraData.students || []).filter(st => {
+      if (currentFilter.className && String(st.className) !== String(currentFilter.className)) return false;
+      if (currentFilter.category && String(st.category) !== String(currentFilter.category)) return false;
+      if (currentFilter.gender && String(st.gender) !== String(currentFilter.gender)) return false;
+      return true;
+    }).sort((a, b) => {
+      const c = Number(a.className || 0) - Number(b.className || 0);
+      if (c !== 0) return c;
+      return String(a.name || "").localeCompare(String(b.name || ""), "hi");
+    });
+
+    const scopeText = activeClass ? ("कक्षा " + activeClass + "वीं") : "पूरा स्कूल";
+    el("listScope").textContent = scopeText;
+    el("listTitle").textContent = currentFilter.title;
+    el("listSearch").value = "";
+    el("hdrTitle").textContent = currentFilter.title;
+    el("hdrSub").textContent = scopeText;
+    el("refreshBtn").style.visibility = "hidden";
+
+    el("summaryView").classList.add("hidden");
+    el("listView").classList.remove("hidden");
+    renderFilteredList();
+    window.scrollTo(0, 0);
+    if (!skipPush) pushNav("list", activeClass, currentFilter);
+  }
+
+  function getVisibleStudents() {
+    const q = String(el("listSearch").value || "").trim().toLowerCase();
+    if (!q) return currentMatched;
+    return currentMatched.filter(st =>
+      `${st.name || ""} ${st.father || ""} ${st.roll || ""} ${st.className || ""} ${st.academic || ""}`.toLowerCase().includes(q)
+    );
+  }
+
+  function renderFilteredList() {
+    const visible = getVisibleStudents();
+    el("listCount").textContent = visible.length + " विद्यार्थी";
+    const box = el("stuList");
+    if (!visible.length) {
+      box.innerHTML = '<div class="empty">इस सूची में कोई विद्यार्थी नहीं मिला।</div>';
+      return;
+    }
+    box.innerHTML = visible.map((st, idx) => {
+      const isGirl = st.gender === "girls";
+      const cat = String(st.category || "सामान्य").toUpperCase();
+      const catCls = ["ST", "SC", "OBC", "PVTG"].includes(cat) ? " " + cat.toLowerCase() : "";
+      const stream = formatStream(st.academic);
+      return `
+        <div class="stu-card ${isGirl ? "girl" : ""}">
+          <div class="stu-top">
+            <div class="stu-no">${idx + 1}</div>
+            <div>
+              <div class="stu-name">${esc(st.name || "विद्यार्थी")}</div>
+              <div class="stu-father">पिता: ${esc(st.father || "—")}</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag">कक्षा ${esc(st.className || "—")}वीं</span>
+            <span class="tag">रोल: ${esc(st.roll || "—")}</span>
+            ${(st.gender === "boys" || st.gender === "girls") ? `<span class="tag ${isGirl ? "girl" : "boy"}">${isGirl ? "बालिका" : "बालक"}</span>` : ""}
+            <span class="tag${catCls}">${esc(cat)}</span>
+            ${stream ? `<span class="tag">संकाय: ${esc(stream)}</span>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function shareList() {
+    const list = getVisibleStudents();
+    if (!list.length) return alert("शेयर करने के लिए कोई विद्यार्थी नहीं है।");
+    const scopeText = activeClass ? ("कक्षा " + activeClass + "वीं") : "पूरा स्कूल";
+    let text = `📚 *SMART SCHOOL • विद्यार्थी सूची*\n`;
+    text += `📌 *${scopeText} • ${(currentFilter && currentFilter.title) || "सूची"}*\n`;
+    text += `👥 कुल विद्यार्थी: ${list.length}\n`;
+    text += `------------------------\n`;
+    list.forEach((st, idx) => {
+      text += `${idx + 1}. *${st.name || "विद्यार्थी"}* (पिता: ${st.father || "—"}) - कक्षा ${st.className || "—"}वीं, रोल: ${st.roll || "—"}\n`;
+    });
+
+    if (navigator.share) {
+      try { await navigator.share({ title: scopeText, text }); return; } catch (e) {}
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("पूरी सूची कॉपी हो गई है! अब WhatsApp पर पेस्ट कर सकते हैं।");
+    } catch (e) {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+  }
+
+  async function loadGoswara(forceFresh = false) {
+    if (!forceFresh && !goswaraData) {
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.data) {
+            goswaraData = parsed.data;
+            renderSummary();
+          }
+        }
+      } catch (e) {}
+    }
+
+    const rBtn = el("refreshBtn");
+    rBtn.classList.add("spinning");
+    if (!goswaraData) showMsg("गोस्वारा लोड हो रहा है...", false);
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "getGoswaraData", sessionToken })
+      });
+      if (!res.ok) throw new Error("सर्वर से संपर्क नहीं हो पाया (HTTP " + res.status + ")");
+      const json = await res.json();
+      if (json.success === false) throw new Error(json.message || "गोस्वारा प्राप्त नहीं हुआ।");
+      const result = json.data !== undefined ? json.data : json;
+      if (!result || result.success === false) throw new Error((result && result.message) || "गोस्वारा प्राप्त नहीं हुआ।");
+
+      goswaraData = result;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data: result })); } catch (e) {}
+      hideMsg();
+      renderSummary();
+    } catch (err) {
+      showMsg(err.message || "गोस्वारा लोड नहीं हो सका।", true);
+    } finally {
+      rBtn.classList.remove("spinning");
+    }
+  }
+
+  window.addEventListener("popstate", (event) => {
+    fromPop = true;
+    try {
+      const st = event.state || { view: "summary", cls: "", filter: null };
+      activeClass = st.cls || "";
+      if (st.view === "list" && st.filter) {
+        openList(st.filter.category, st.filter.gender, st.filter.title, true);
+      } else {
+        selectClassTab(activeClass, true);
+      }
+    } finally {
+      fromPop = false;
+    }
+  });
+
+  (function init() {
+    if (!sessionToken) {
+      alert("कृपया पहले मुख्य ऐप में लॉगिन करें।");
+      window.location.href = "./index.html";
+      return;
+    }
+    try {
+      if (!history.state || !history.state.view) {
+        history.replaceState({ view: "summary", cls: "", filter: null }, "", "#school");
+      }
+    } catch (e) {}
+    el("heroSession").textContent = currentSessionLabel();
+    renderSummary();
+    loadGoswara(false);
+  })();
+</script>
+<script src="./bottom-nav.js"></script>
+</body>
+</html>

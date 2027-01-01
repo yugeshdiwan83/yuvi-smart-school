@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>विश्व मानचित्र 3D ग्लोब — सभी 13 श्रेणियाँ (CGBSE कक्षा 12वीं भूगोल)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Devanagari for crisp Hindi text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- D3.js v7 & TopoJSON Client v3 -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020617;
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    #globeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+    #globeCanvas:active {
+      cursor: grabbing;
+    }
+
+    .glass {
+      background: rgba(10, 18, 36, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .drawer-closed {
+      transform: translateX(-110%);
+    }
+    @media (max-width: 767px) {
+      .drawer-closed {
+        transform: translateY(110%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- High-DPI 3D Globe Canvas -->
+  <canvas id="globeCanvas"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 transition-opacity duration-500">
+    <div class="w-14 h-14 border-4 border-sky-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p class="text-lg font-bold text-sky-300">3D पृथ्वी ग्लोब लोड हो रहा है...</p>
+    <p class="text-xs text-slate-400 mt-1">सभी 13 श्रेणियाँ • पर्वत, नदी, रेलमार्ग, बंदरगाह, देश व नहरें</p>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="fixed top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="glass rounded-2xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto shadow-xl max-w-[74%] sm:max-w-md">
+      <span class="text-2xl leading-none">🌍</span>
+      <div class="min-w-0">
+        <h1 class="text-xs sm:text-base font-extrabold text-white truncate leading-tight">विश्व मानचित्र 3D ग्लोब</h1>
+        <p class="text-[11px] text-sky-300 truncate">
+          CGBSE कक्षा 12 • <span id="activeCatBadge" class="text-amber-300 font-bold">1. पर्वत (5)</span>
+        </p>
+      </div>
+    </div>
+
+    <button id="toggleDrawerBtn" class="glass hover:bg-slate-800/90 active:scale-95 text-white px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5 pointer-events-auto shadow-xl transition">
+      <span>🧭</span>
+      <span class="hidden sm:inline">सभी 13 श्रेणियाँ</span>
+      <span class="sm:hidden">श्रेणियाँ</span>
+    </button>
+  </header>
+
+  <!-- Right-Side Floating Globe Controls -->
+  <div class="fixed right-2.5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2 pointer-events-auto">
+    <button id="btnZoomIn" title="ज़ूम इन (+)" class="glass hover:bg-sky-600/80 active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-xl font-bold text-white shadow-lg transition">+</button>
+    <button id="btnZoomOut" title="ज़ूम आउट (−)" class="glass hover:bg-sky-600/80 active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-xl font-bold text-white shadow-lg transition">−</button>
+    <button id="btnAutoRotate" title="पृथ्वी घुमाएँ / रोकें" class="glass bg-sky-600/70 hover:bg-sky-500 active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-lg transition">🔄</button>
+    <button id="btnToggleLabels" title="नाम दिखाएँ / छिपाएँ" class="glass bg-emerald-600/70 hover:bg-emerald-500 active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-lg transition">🏷️</button>
+    <button id="btnResetView" title="पूरी पृथ्वी देखें (Reset)" class="glass hover:bg-sky-600/80 active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-lg transition">↺</button>
+  </div>
+
+  <!-- Collapsible Side (Desktop) / Bottom (Mobile) Drawer -->
+  <aside id="navDrawer" class="drawer-panel fixed z-30 glass shadow-2xl flex flex-col
+    bottom-0 left-0 right-0 h-[66vh] rounded-t-3xl
+    md:top-16 md:bottom-16 md:left-2.5 md:right-auto md:w-80 md:h-auto md:rounded-2xl">
+
+    <!-- Drawer Header -->
+    <div class="px-3.5 py-2.5 border-b border-slate-700/60 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-base">📚</span>
+        <h2 class="text-sm font-bold text-white">सभी 13 श्रेणियाँ व स्थान</h2>
+      </div>
+      <button id="closeDrawerBtn" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold transition">✕</button>
+    </div>
+
+    <!-- Category Buttons Grid (Scrollable) -->
+    <div class="p-2.5 border-b border-slate-700/60 shrink-0 max-h-[38%] overflow-y-auto custom-scroll">
+      <div id="categoryGrid" class="flex flex-wrap gap-1.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Active Category Items List -->
+    <div class="px-3 py-1.5 bg-slate-900/60 border-b border-slate-700/50 flex items-center justify-between text-[11px] text-slate-300 shrink-0">
+      <span id="listHeaderTitle" class="font-bold text-sky-300">1. पर्वत</span>
+      <span id="listHeaderCount">कुल: 5</span>
+    </div>
+
+    <div id="itemsList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1.5">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- Floating Info Card (When a place is selected) -->
+  <div id="infoCard" class="hidden fixed bottom-16 left-2.5 right-2.5 md:left-auto md:right-16 md:w-96 z-25 glass rounded-2xl p-3.5 shadow-2xl border border-sky-400/35">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="infoIcon" class="text-lg">🏔️</span>
+          <h3 id="infoName" class="text-base font-extrabold text-white leading-snug">स्थान का नाम</h3>
+          <span id="infoAllRounderBadge" class="hidden bg-amber-400/20 text-amber-300 border border-amber-400/50 text-[10px] font-bold px-2 py-0.5 rounded-full">⭐ ऑल-राउंडर</span>
+        </div>
+        <div id="infoBadges" class="flex flex-wrap gap-1 mt-1"></div>
+      </div>
+      <button id="closeInfoBtn" class="w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs shrink-0">✕</button>
+    </div>
+
+    <div class="mt-2.5 space-y-1.5 text-xs">
+      <div class="bg-slate-900/75 rounded-xl p-2 border border-slate-700/50">
+        <span class="text-sky-400 font-bold text-[11px]">📍 मानचित्र पर स्थिति: </span>
+        <span id="infoLocation" class="text-slate-100"></span>
+      </div>
+      <div class="bg-amber-950/35 rounded-xl p-2 border border-amber-500/30">
+        <span class="text-amber-300 font-bold text-[11px]">💡 परीक्षा ट्रिक: </span>
+        <span id="infoTip" class="text-amber-100/95"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Classroom Tour Bar -->
+  <footer class="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-20 glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shadow-xl pointer-events-auto max-w-[95vw]">
+    <button id="btnPrevItem" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 shrink-0">
+      ◀ पिछला
+    </button>
+    <div class="text-center px-2 min-w-[110px] max-w-[180px] truncate">
+      <div id="tourItemName" class="text-xs font-bold text-white truncate">टूर शुरू करें</div>
+      <div id="tourCounter" class="text-[10px] text-sky-300 font-semibold">0 / 5</div>
+    </div>
+    <button id="btnNextItem" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 shrink-0">
+      अगला ▶
+    </button>
+  </footer>
+
+  <!-- Toast Message Box (No alert()) -->
+  <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 glass px-4 py-2 rounded-full text-xs font-bold text-sky-200 shadow-xl border border-sky-400/40 whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ALL 13 CATEGORIES + SEA ROUTES + ALL-ROUNDER + ALL TOGETHER
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'mountain',   num: '1.',  name: 'पर्वत',                 icon: '🏔️', color: '#d97706' },
+      { id: 'river',      num: '2.',  name: 'नदी',                   icon: '🌊', color: '#06b6d4' },
+      { id: 'railway',    num: '3.',  name: 'रेलमार्ग',               icon: '🚆', color: '#f97316' },
+      { id: 'port',       num: '4.',  name: 'बंदरगाह / पत्तन',        icon: '⚓', color: '#3b82f6' },
+      { id: 'grassland',  num: '5.',  name: 'घास का मैदान',          icon: '🌾', color: '#22c55e' },
+      { id: 'capital',    num: '6.',  name: 'राजधानी',               icon: '🏛️', color: '#eab308' },
+      { id: 'megacity',   num: '7.',  name: 'मेगा सिटी',             icon: '🏙️', color: '#ec4899' },
+      { id: 'pastoral',   num: '8.',  name: 'पशुपालन क्षेत्र',        icon: '🐄', color: '#14b8a6' },
+      { id: 'airport',    num: '9.',  name: 'हवाई अड्डा',            icon: '✈️', color: '#38bdf8' },
+      { id: 'country',    num: '10.', name: 'बड़ा क्षेत्रफल वाला देश', icon: '🌍', color: '#10b981' },
+      { id: 'desert',     num: '11.', name: 'मरुस्थल',               icon: '🏜️', color: '#f59e0b' },
+      { id: 'canal',      num: '12.', name: 'नहर',                   icon: '🚢', color: '#2dd4bf' },
+      { id: 'industry',   num: '13.', name: 'उद्योग क्षेत्र',         icon: '🏭', color: '#a855f7' },
+      { id: 'searoute',   num: '14.', name: 'समुद्री मार्ग व विशेष',  icon: '🧭', color: '#facc15' },
+      { id: 'allrounder', num: '⭐',  name: 'ऑल-राउंडर स्थान',       icon: '⭐', color: '#fbbf24' },
+      { id: 'all',        num: '🌐',  name: 'सभी एक साथ',            icon: '🌐', color: '#60a5fa' }
+    ];
+
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    // =========================================================================
+    // 2. COMPLETE GEOGRAPHIC DATASET (EVERY SINGLE ITEM REQUESTED)
+    // =========================================================================
+    const ITEMS = [
+      // --- 1. पर्वत (5) with ridge paths ---
+      {
+        id: 'm_himalaya', name: 'हिमालय पर्वत', lat: 28.0, lng: 86.9,
+        cat: 'mountain', allCats: ['mountain'],
+        type: 'mountain_range',
+        path: [[74.0, 35.0], [79.0, 31.0], [84.0, 28.5], [88.0, 27.7], [94.5, 28.5]],
+        location: 'भारत के उत्तर में (एशिया महाद्वीप)',
+        tip: 'विश्व की सबसे ऊँची पर्वत श्रृंखला (माउंट एवरेस्ट यहीं है)।'
+      },
+      {
+        id: 'm_rockies', name: 'रॉकी पर्वत', lat: 44.0, lng: -110.0,
+        cat: 'mountain', allCats: ['mountain'],
+        type: 'mountain_range',
+        path: [[-128.0, 58.0], [-118.0, 52.0], [-112.0, 46.0], [-108.0, 41.0], [-105.5, 35.0]],
+        location: 'उत्तरी अमेरिका का पश्चिमी भाग (कनाडा से USA)',
+        tip: 'उत्तरी अमेरिका के बाएँ (पश्चिमी) किनारे पर लंबी पर्वत श्रेणी।'
+      },
+      {
+        id: 'm_andes', name: 'एंडीज पर्वत', lat: -18.0, lng: -69.0,
+        cat: 'mountain', allCats: ['mountain'],
+        type: 'mountain_range',
+        path: [[-75.5, 6.0], [-78.5, -2.0], [-75.0, -12.0], [-68.5, -22.0], [-70.0, -35.0], [-72.5, -48.0]],
+        location: 'दक्षिणी अमेरिका का संपूर्ण पश्चिमी तट',
+        tip: 'विश्व की सबसे लंबी पर्वत श्रृंखला — दक्षिण अमेरिका के बाएँ किनारे पर।'
+      },
+      {
+        id: 'm_alps', name: 'आल्प्स पर्वत', lat: 46.5, lng: 9.5,
+        cat: 'mountain', allCats: ['mountain'],
+        type: 'mountain_range',
+        path: [[6.0, 44.5], [8.5, 46.5], [11.5, 47.0], [15.0, 47.2]],
+        location: 'मध्य और पश्चिमी यूरोप (स्विट्जरलैंड, फ्रांस, इटली)',
+        tip: 'यूरोप की प्रमुख नवीन वलित पर्वत श्रृंखला।'
+      },
+      {
+        id: 'm_ural', name: 'यूराल पर्वत', lat: 60.0, lng: 60.0,
+        cat: 'mountain', allCats: ['mountain'],
+        type: 'mountain_range',
+        path: [[65.0, 67.5], [60.0, 62.5], [59.5, 57.5], [58.5, 52.0]],
+        location: 'रूस (यूरोप और एशिया की प्राकृतिक सीमा पर)',
+        tip: 'ट्रिक: यूरोप और एशिया को अलग करने वाली दीवार = यूराल पर्वत।'
+      },
+
+      // --- 2. नदी (5) with flowing river paths ---
+      {
+        id: 'r_nile', name: 'नील नदी', lat: 18.0, lng: 32.5,
+        cat: 'river', allCats: ['river'],
+        type: 'river_path',
+        path: [[33.0, 0.0], [31.6, 5.0], [32.5, 15.6], [32.7, 25.5], [31.2, 30.0]],
+        location: 'विक्टोरिया झील से खार्तूम होते हुए काहिरा (मिस्र) तक',
+        tip: 'विश्व की सबसे लंबी नदी — भूमध्य सागर में गिरती है।'
+      },
+      {
+        id: 'r_amazon', name: 'अमेज़न नदी', lat: -3.0, lng: -62.0,
+        cat: 'river', allCats: ['river'],
+        type: 'river_path',
+        path: [[-74.0, -4.0], [-68.0, -3.5], [-60.0, -3.1], [-55.0, -2.2], [-50.0, -1.0]],
+        location: 'ब्राज़ील (दक्षिणी अमेरिका का उत्तरी-मध्य भाग)',
+        tip: 'विश्व की सबसे बड़ी (अपवाह क्षेत्र में) नदी और घना वर्षावन।'
+      },
+      {
+        id: 'r_rhine', name: 'राइन नदी जलमार्ग', lat: 50.0, lng: 7.0,
+        cat: 'river', allCats: ['river'],
+        type: 'river_path',
+        path: [[7.6, 47.5], [8.3, 49.5], [7.0, 51.0], [4.5, 51.9]],
+        location: 'जर्मनी से नीदरलैंड (रॉटरडैम) तक, पश्चिमी यूरोप',
+        tip: 'विश्व का सबसे व्यस्त अंतःस्थलीय जलमार्ग — रूर कोयला क्षेत्र से बहती है।'
+      },
+      {
+        id: 'r_danube', name: 'डेन्यूब नदी', lat: 47.0, lng: 19.0,
+        cat: 'river', allCats: ['river'],
+        type: 'river_path',
+        path: [[8.5, 48.0], [16.4, 48.2], [19.0, 47.5], [20.5, 44.8], [29.6, 45.2]],
+        location: 'मध्य और पूर्वी यूरोप (काला सागर में गिरती है)',
+        tip: 'पूर्वी यूरोप का महत्वपूर्ण अंतर्राष्ट्रीय जलमार्ग।'
+      },
+      {
+        id: 'r_mississippi', name: 'मिसीसिपी नदी', lat: 38.0, lng: -90.5,
+        cat: 'river', allCats: ['river'],
+        type: 'river_path',
+        path: [[-95.2, 47.2], [-91.0, 41.5], [-90.2, 38.6], [-90.0, 35.1], [-89.2, 29.1]],
+        location: 'संयुक्त राज्य अमेरिका (मेक्सिको की खाड़ी में गिरती है)',
+        tip: 'उत्तरी अमेरिका की सबसे प्रमुख नदी प्रणाली।'
+      },
+
+      // --- 3. रेलमार्ग (3) with multi-station glowing dashed routes ---
+      {
+        id: 'rw_siberian', name: 'पार-साइबेरियन रेलमार्ग', lat: 55.5, lng: 83.0,
+        cat: 'railway', allCats: ['railway'],
+        type: 'railway_route',
+        path: [[30.3, 59.9], [37.6, 55.7], [82.9, 55.0], [104.3, 52.3], [131.9, 43.1]],
+        stations: [
+          { name: 'सेंट पीटर्सबर्ग', lng: 30.3, lat: 59.9 },
+          { name: 'व्लादिवोस्तोक', lng: 131.9, lat: 43.1 }
+        ],
+        location: 'रूस: सेंट पीटर्सबर्ग → मॉस्को → नोवोसिबिर्स्क → इरकुत्स्क → व्लादिवोस्तोक',
+        tip: 'विश्व का सबसे लंबा रेलमार्ग (9,332 किमी) — रूस में पश्चिम से पूर्व।'
+      },
+      {
+        id: 'rw_canadian', name: 'पार-कैनेडियन रेलमार्ग', lat: 49.9, lng: -97.1,
+        cat: 'railway', allCats: ['railway'],
+        type: 'railway_route',
+        path: [[-63.6, 44.6], [-73.6, 45.5], [-97.1, 49.9], [-123.1, 49.3]],
+        stations: [
+          { name: 'हैलिफ़ैक्स', lng: -63.6, lat: 44.6 },
+          { name: 'वैंकूवर', lng: -123.1, lat: 49.3 }
+        ],
+        location: 'कनाडा: हैलिफ़ैक्स → मॉन्ट्रियल → विनीपेग → वैंकूवर',
+        tip: 'कनाडा की "आर्थिक धमनी" — गेहूँ और कोयला परिवहन के लिए प्रसिद्ध।'
+      },
+      {
+        id: 'rw_australian', name: 'ऑस्ट्रेलियाई पार-महाद्वीपीय रेलमार्ग', lat: -32.5, lng: 134.0,
+        cat: 'railway', allCats: ['railway'],
+        type: 'railway_route',
+        path: [[115.9, -31.9], [121.5, -30.7], [138.6, -34.9], [151.2, -33.9]],
+        stations: [
+          { name: 'पर्थ', lng: 115.9, lat: -31.9 },
+          { name: 'सिडनी', lng: 151.2, lat: -33.9 }
+        ],
+        location: 'ऑस्ट्रेलिया: पर्थ → कालगुर्ली → एडिलेड → सिडनी',
+        tip: 'ऑस्ट्रेलिया के पश्चिमी तट (पर्थ) को पूर्वी तट (सिडनी) से जोड़ता है।'
+      },
+
+      // --- 4. बंदरगाह / पत्तन (16) ---
+      { id: 'p_singapore', name: 'सिंगापुर', lat: 1.35, lng: 103.8, cat: 'port', allCats: ['port'], location: 'मलेशिया के दक्षिण में (दक्षिण-पूर्व एशिया)', tip: 'प्रसिद्ध आंत्रपो (Entrepot) और मार्ग पत्तन।' },
+      { id: 'p_shanghai', name: 'शंघाई', lat: 31.2, lng: 121.5, cat: 'port', allCats: ['port', 'megacity', 'industry', 'allrounder'], location: 'चीन का पूर्वी तट', tip: 'ऑल-राउंडर: बंदरगाह + मेगा सिटी + शंघाई-वुहान उद्योग क्षेत्र।' },
+      { id: 'p_hongkong', name: 'हांगकांग', lat: 22.3, lng: 114.2, cat: 'port', allCats: ['port'], location: 'चीन का दक्षिणी तट', tip: 'पूर्वी एशिया का प्रमुख व्यापारिक पत्तन।' },
+      { id: 'p_aden', name: 'अदन', lat: 12.8, lng: 45.0, cat: 'port', allCats: ['port'], location: 'यमन (लाल सागर के मुहाने पर)', tip: 'स्वेज नहर मार्ग पर स्थित प्रमुख मार्ग पत्तन।' },
+      { id: 'p_london', name: 'लंदन', lat: 51.5, lng: -0.1, cat: 'port', allCats: ['port', 'capital', 'megacity', 'airport', 'allrounder'], location: 'ब्रिटेन (पश्चिमी यूरोप)', tip: 'ऑल-राउंडर: राजधानी + मेगा सिटी + बंदरगाह + हवाई अड्डा।' },
+      { id: 'p_hamburg', name: 'हैम्बर्ग', lat: 53.5, lng: 10.0, cat: 'port', allCats: ['port'], location: 'जर्मनी का उत्तरी तट (एल्बे नदी)', tip: 'यूरोप का प्रमुख आंतरिक नदी पत्तन।' },
+      { id: 'p_rotterdam', name: 'रॉटरडैम', lat: 51.9, lng: 4.5, cat: 'port', allCats: ['port'], location: 'नीदरलैंड (राइन नदी का मुहाना)', tip: 'यूरोप का सबसे व्यस्त आंत्रपो पत्तन।' },
+      { id: 'p_newyork', name: 'न्यूयॉर्क', lat: 40.7, lng: -74.0, cat: 'port', allCats: ['port', 'megacity', 'airport', 'allrounder'], location: 'USA का पूर्वी तट (अटलांटिक महासागर)', tip: 'ऑल-राउंडर: मेगा सिटी + बंदरगाह + हवाई अड्डा।' },
+      { id: 'p_sanfrancisco', name: 'सैन फ्रांसिस्को', lat: 37.8, lng: -122.4, cat: 'port', allCats: ['port'], location: 'USA का पश्चिमी तट (प्रशांत महासागर)', tip: 'संयुक्त राज्य अमेरिका का प्रमुख पश्चिमी बंदरगाह।' },
+      { id: 'p_rio', name: 'रियो डी जेनेरियो', lat: -22.9, lng: -43.2, cat: 'port', allCats: ['port', 'megacity', 'allrounder'], location: 'ब्राज़ील का पूर्वी तट (दक्षिणी अमेरिका)', tip: 'ऑल-राउंडर: प्रसिद्ध मेगा सिटी + समुद्री बंदरगाह।' },
+      { id: 'p_capetown', name: 'केपटाउन', lat: -33.9, lng: 18.4, cat: 'port', allCats: ['port'], location: 'दक्षिण अफ्रीका का दक्षिणी छोर', tip: 'अंतरीप (केप ऑफ गुड होप) समुद्री मार्ग का मुख्य पत्तन।' },
+      { id: 'p_sydney', name: 'सिडनी', lat: -33.9, lng: 151.2, cat: 'port', allCats: ['port', 'airport', 'allrounder'], location: 'ऑस्ट्रेलिया का पूर्वी तट', tip: 'ऑल-राउंडर: बंदरगाह + हवाई अड्डा + रेलमार्ग का पूर्वी छोर।' },
+      { id: 'p_perth', name: 'पर्थ', lat: -31.9, lng: 115.9, cat: 'port', allCats: ['port'], location: 'ऑस्ट्रेलिया का पश्चिमी तट', tip: 'ऑस्ट्रेलियाई रेलमार्ग का पश्चिमी छोर और प्रमुख पत्तन।' },
+      { id: 'p_mumbai', name: 'मुंबई', lat: 19.0, lng: 72.8, cat: 'port', allCats: ['port', 'megacity', 'airport', 'allrounder'], location: 'भारत का पश्चिमी तट (महाराष्ट्र)', tip: 'ऑल-राउंडर: मेगा सिटी + बंदरगाह + अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'p_buenosaires', name: 'ब्यूनस आयर्स', lat: -34.6, lng: -58.4, cat: 'port', allCats: ['port', 'capital', 'allrounder'], location: 'अर्जेंटीना का पूर्वी तट', tip: 'ऑल-राउंडर: राजधानी + बंदरगाह + पंपास घास मैदान के पास।' },
+      { id: 'p_tokyo', name: 'टोक्यो', lat: 35.7, lng: 139.7, cat: 'port', allCats: ['port', 'capital', 'megacity', 'airport', 'industry', 'allrounder'], location: 'जापान (पूर्वी एशिया)', tip: 'सबसे बड़ा ऑल-राउंडर! 5 श्रेणियों (राजधानी, मेगा सिटी, पत्तन, हवाई अड्डा, उद्योग) में काम आता है।' },
+
+      // --- 5. घास का मैदान (6) with glowing green zones ---
+      { id: 'g_prairie', name: 'प्रेयरी', lat: 45.0, lng: -100.0, cat: 'grassland', allCats: ['grassland'], type: 'zone', zoneRadius: 22, location: 'उत्तरी अमेरिका (USA व कनाडा)', tip: 'ट्रिक: अमेरिका के लोग "प्रेयर" करते हैं = प्रेयरी।' },
+      { id: 'g_pampas', name: 'पंपास', lat: -35.5, lng: -62.0, cat: 'grassland', allCats: ['grassland'], type: 'zone', zoneRadius: 18, location: 'अर्जेंटीना (दक्षिणी अमेरिका)', tip: 'ट्रिक: दक्षिण अमेरिका का आकार "पंप" जैसा = पंपास।' },
+      { id: 'g_steppes', name: 'स्टेपीज़', lat: 49.0, lng: 45.0, cat: 'grassland', allCats: ['grassland'], type: 'zone', zoneRadius: 22, location: 'यूरेशिया (रूस व यूक्रेन)', tip: 'ट्रिक: यूरोप-एशिया को जोड़ने वाला "स्टेप" = स्टेपीज़।' },
+      { id: 'g_velds', name: 'वेल्ड्स', lat: -27.0, lng: 26.0, cat: 'grassland', allCats: ['grassland'], type: 'zone', zoneRadius: 16, location: 'दक्षिण अफ्रीका', tip: 'ट्रिक: सबसे नीचे जमीन में "वेल्डिंग" = वेल्ड्स।' },
+      { id: 'g_downs', name: 'डाउन्स', lat: -32.0, lng: 146.0, cat: 'grassland', allCats: ['grassland'], type: 'zone', zoneRadius: 16, location: 'ऑस्ट्रेलिया का दक्षिण-पूर्वी भाग', tip: 'ट्रिक: ऑस्ट्रेलिया नक्शे में सबसे नीचे यानी "डाउन" में है।' },
+      { id: 'g_canterbury', name: 'कैंटरबरी', lat: -43.5, lng: 172.0, cat: 'grassland', allCats: ['grassland'], type: 'zone', zoneRadius: 13, location: 'न्यूज़ीलैंड (ऑस्ट्रेलिया के दक्षिण-पूर्व में)', tip: 'न्यूज़ीलैंड का प्रसिद्ध शीतोष्ण घास का मैदान।' },
+
+      // --- 6. राजधानी (9) ---
+      { id: 'c_tokyo', name: 'टोक्यो', lat: 35.7, lng: 139.7, cat: 'capital', allCats: ['capital', 'port', 'megacity', 'airport', 'industry', 'allrounder'], location: 'जापान की राजधानी', tip: 'एशिया का सबसे बड़ा ऑल-राउंडर शहर।' },
+      { id: 'c_beijing', name: 'बीजिंग', lat: 39.9, lng: 116.4, cat: 'capital', allCats: ['capital', 'airport'], location: 'चीन की राजधानी (पूर्वी एशिया)', tip: 'चीन की राजधानी और प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'c_delhi', name: 'नई दिल्ली', lat: 28.6, lng: 77.2, cat: 'capital', allCats: ['capital', 'megacity'], location: 'भारत की राजधानी (दक्षिण एशिया)', tip: 'भारत की राजधानी और प्रमुख मेगा सिटी।' },
+      { id: 'c_london', name: 'लंदन', lat: 51.5, lng: -0.1, cat: 'capital', allCats: ['capital', 'port', 'megacity', 'airport', 'allrounder'], location: 'ब्रिटेन की राजधानी (यूरोप)', tip: 'यूरोप का सबसे प्रमुख ऑल-राउंडर शहर।' },
+      { id: 'c_paris', name: 'पेरिस', lat: 48.8, lng: 2.3, cat: 'capital', allCats: ['capital', 'airport'], location: 'फ्रांस की राजधानी (लंदन के ठीक नीचे)', tip: 'राजधानी और यूरोप का प्रमुख हवाई अड्डा।' },
+      { id: 'c_moscow', name: 'मॉस्को', lat: 55.7, lng: 37.6, cat: 'capital', allCats: ['capital', 'airport'], location: 'रूस की राजधानी (पश्चिमी रूस)', tip: 'राजधानी, हवाई अड्डा व पार-साइबेरियन रेल जंक्शन।' },
+      { id: 'c_washington', name: 'वाशिंगटन डी.सी.', lat: 38.9, lng: -77.0, cat: 'capital', allCats: ['capital'], location: 'USA का पूर्वी भाग', tip: 'संयुक्त राज्य अमेरिका की राजधानी।' },
+      { id: 'c_canberra', name: 'कैनबरा', lat: -35.3, lng: 149.1, cat: 'capital', allCats: ['capital'], location: 'दक्षिण-पूर्वी ऑस्ट्रेलिया', tip: 'ऑस्ट्रेलिया की नियोजित राजधानी।' },
+      { id: 'c_buenosaires', name: 'ब्यूनस आयर्स', lat: -34.6, lng: -58.4, cat: 'capital', allCats: ['capital', 'port', 'allrounder'], location: 'अर्जेंटीना की राजधानी', tip: 'दक्षिण अमेरिका की प्रमुख राजधानी व बंदरगाह।' },
+
+      // --- 7. मेगा सिटी (10) ---
+      { id: 'mc_tokyo', name: 'टोक्यो', lat: 35.7, lng: 139.7, cat: 'megacity', allCats: ['megacity', 'capital', 'port', 'airport', 'industry', 'allrounder'], location: 'जापान (पूर्वी एशिया)', tip: 'विश्व का सबसे बड़ा मेगा सिटी।' },
+      { id: 'mc_shanghai', name: 'शंघाई', lat: 31.2, lng: 121.5, cat: 'megacity', allCats: ['megacity', 'port', 'industry', 'allrounder'], location: 'चीन का पूर्वी तट', tip: 'चीन का प्रमुख मेगा सिटी व बंदरगाह।' },
+      { id: 'mc_delhi', name: 'नई दिल्ली', lat: 28.6, lng: 77.2, cat: 'megacity', allCats: ['megacity', 'capital'], location: 'उत्तरी भारत', tip: 'भारत का प्रमुख मेगा सिटी।' },
+      { id: 'mc_mumbai', name: 'मुंबई', lat: 19.0, lng: 72.8, cat: 'megacity', allCats: ['megacity', 'port', 'airport', 'allrounder'], location: 'भारत का पश्चिमी तट', tip: 'भारत की आर्थिक राजधानी व मेगा सिटी।' },
+      { id: 'mc_newyork', name: 'न्यूयॉर्क', lat: 40.7, lng: -74.0, cat: 'megacity', allCats: ['megacity', 'port', 'airport', 'allrounder'], location: 'USA का पूर्वी तट', tip: 'उत्तरी अमेरिका का प्रसिद्ध मेगा सिटी।' },
+      { id: 'mc_mexico', name: 'मेक्सिको सिटी', lat: 19.4, lng: -99.1, cat: 'megacity', allCats: ['megacity'], location: 'मेक्सिको (USA के ठीक नीचे)', tip: 'लैटिन अमेरिका के सबसे बड़े शहरों में से एक।' },
+      { id: 'mc_saopaulo', name: 'साओ पाउलो', lat: -23.5, lng: -46.6, cat: 'megacity', allCats: ['megacity'], location: 'दक्षिण-पूर्वी ब्राज़ील', tip: 'दक्षिणी अमेरिका का सबसे बड़ा मेगा सिटी।' },
+      { id: 'mc_rio', name: 'रियो डी जेनेरियो', lat: -22.9, lng: -43.2, cat: 'megacity', allCats: ['megacity', 'port', 'allrounder'], location: 'ब्राज़ील का पूर्वी तट', tip: 'ब्राज़ील का प्रमुख मेगा सिटी व बंदरगाह।' },
+      { id: 'mc_london', name: 'लंदन', lat: 51.5, lng: -0.1, cat: 'megacity', allCats: ['megacity', 'capital', 'port', 'airport', 'allrounder'], location: 'ब्रिटेन (यूरोप)', tip: 'यूरोप का सबसे प्रमुख मेगा सिटी।' },
+      { id: 'mc_cairo', name: 'काहिरा', lat: 30.0, lng: 31.2, cat: 'megacity', allCats: ['megacity'], location: 'मिस्र (नील नदी के डेल्टा पर)', tip: 'अफ्रीका का सबसे प्रमुख मेगा सिटी।' },
+
+      // --- 8. पशुपालन क्षेत्र (8) ---
+      { id: 'pa_sahara', name: 'सहारा (चलवासी पशुचारण)', lat: 23.0, lng: 12.0, cat: 'pastoral', allCats: ['pastoral', 'desert', 'allrounder'], location: 'उत्तरी अफ्रीका', tip: 'चलवासी पशुचारण और विश्व का सबसे बड़ा मरुस्थल।' },
+      { id: 'pa_arabia', name: 'अरब प्रायद्वीप (चलवासी)', lat: 24.0, lng: 45.0, cat: 'pastoral', allCats: ['pastoral', 'desert'], location: 'सऊदी अरब (पश्चिम एशिया)', tip: 'बद्दू जनजाति द्वारा ऊँट व भेड़ का चलवासी पशुचारण।' },
+      { id: 'pa_mongolia', name: 'मंगोलिया (चलवासी)', lat: 46.8, lng: 103.8, cat: 'pastoral', allCats: ['pastoral'], location: 'रूस और चीन के बीच (मध्य एशिया)', tip: 'एशिया में चलवासी पशुचारण के लिए बार-बार पूछा जाता है।' },
+      { id: 'pa_tundra', name: 'टुंड्रा प्रदेश (चलवासी)', lat: 68.0, lng: 90.0, cat: 'pastoral', allCats: ['pastoral'], location: 'उत्तरी रूस (साइबेरिया)', tip: 'ध्रुवीय क्षेत्र में रेन्डियर पशुपालन।' },
+      { id: 'pa_nz', name: 'न्यूज़ीलैंड (वाणिज्यिक)', lat: -41.5, lng: 173.0, cat: 'pastoral', allCats: ['pastoral'], location: 'ऑस्ट्रेलिया के दक्षिण-पूर्व में द्वीप', tip: 'विश्व प्रसिद्ध वाणिज्यिक डेयरी व भेड़ पालन।' },
+      { id: 'pa_aus', name: 'ऑस्ट्रेलिया (वाणिज्यिक)', lat: -28.0, lng: 140.0, cat: 'pastoral', allCats: ['pastoral'], location: 'ऑस्ट्रेलिया महाद्वीप', tip: 'ऊन और मांस उत्पादन हेतु वाणिज्यिक पशुपालन।' },
+      { id: 'pa_arg', name: 'अर्जेंटीना (वाणिज्यिक)', lat: -36.0, lng: -64.0, cat: 'pastoral', allCats: ['pastoral'], location: 'दक्षिणी अमेरिका (पंपास क्षेत्र)', tip: 'विशाल रैंच (Estancias) में वाणिज्यिक पशुधन पालन।' },
+      { id: 'pa_usa', name: 'USA (वाणिज्यिक)', lat: 41.0, lng: -102.0, cat: 'pastoral', allCats: ['pastoral'], location: 'संयुक्त राज्य अमेरिका (प्रेयरी क्षेत्र)', tip: 'उत्तरी अमेरिका का प्रमुख वाणिज्यिक पशुपालन क्षेत्र।' },
+
+      // --- 9. हवाई अड्डा (13) ---
+      { id: 'a_tokyo', name: 'टोक्यो', lat: 35.7, lng: 139.7, cat: 'airport', allCats: ['airport', 'capital', 'megacity', 'port', 'industry', 'allrounder'], location: 'जापान (पूर्वी एशिया)', tip: 'पूर्वी एशिया का प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_beijing', name: 'बीजिंग', lat: 39.9, lng: 116.4, cat: 'airport', allCats: ['airport', 'capital'], location: 'चीन (पूर्वी एशिया)', tip: 'चीन का प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_mumbai', name: 'मुंबई', lat: 19.0, lng: 72.8, cat: 'airport', allCats: ['airport', 'megacity', 'port', 'allrounder'], location: 'भारत का पश्चिमी तट', tip: 'दक्षिण एशिया का प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_dubai', name: 'दुबई', lat: 25.2, lng: 55.3, cat: 'airport', allCats: ['airport'], location: 'संयुक्त अरब अमीरात (फारस की खाड़ी)', tip: 'पश्चिम एशिया का सबसे व्यस्त अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_london', name: 'लंदन', lat: 51.5, lng: -0.1, cat: 'airport', allCats: ['airport', 'capital', 'megacity', 'port', 'allrounder'], location: 'ब्रिटेन (यूरोप)', tip: 'हीथ्रो हवाई अड्डा — यूरोप का सबसे व्यस्त केंद्र।' },
+      { id: 'a_paris', name: 'पेरिस', lat: 48.8, lng: 2.3, cat: 'airport', allCats: ['airport', 'capital'], location: 'फ्रांस (पश्चिमी यूरोप)', tip: 'पश्चिमी यूरोप का प्रमुख हवाई अड्डा।' },
+      { id: 'a_rome', name: 'रोम', lat: 41.9, lng: 12.5, cat: 'airport', allCats: ['airport'], location: 'इटली (दक्षिणी यूरोप)', tip: 'दक्षिणी यूरोप का प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_moscow', name: 'मॉस्को', lat: 55.7, lng: 37.6, cat: 'airport', allCats: ['airport', 'capital'], location: 'पश्चिमी रूस', tip: 'पूर्वी यूरोप व रूस का प्रमुख हवाई अड्डा।' },
+      { id: 'a_newyork', name: 'न्यूयॉर्क', lat: 40.7, lng: -74.0, cat: 'airport', allCats: ['airport', 'megacity', 'port', 'allrounder'], location: 'USA का पूर्वी तट', tip: 'उत्तरी अमेरिका का सबसे व्यस्त हवाई अड्डा।' },
+      { id: 'a_chicago', name: 'शिकागो', lat: 41.8, lng: -87.6, cat: 'airport', allCats: ['airport', 'industry', 'allrounder'], location: 'USA (मिशिगन झील के किनारे)', tip: 'ऑल-राउंडर: प्रमुख हवाई अड्डा + ग्रेट लेक्स उद्योग क्षेत्र।' },
+      { id: 'a_johannesburg', name: 'जोहान्सबर्ग', lat: -26.2, lng: 28.0, cat: 'airport', allCats: ['airport'], location: 'दक्षिण अफ्रीका का आंतरिक शहर', tip: 'दक्षिणी अफ्रीका का सबसे व्यस्त अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_nairobi', name: 'नैरोबी', lat: -1.3, lng: 36.8, cat: 'airport', allCats: ['airport'], location: 'केन्या (पूर्वी अफ्रीका)', tip: 'पूर्वी अफ्रीका का प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+      { id: 'a_sydney', name: 'सिडनी', lat: -33.9, lng: 151.2, cat: 'airport', allCats: ['airport', 'port', 'allrounder'], location: 'ऑस्ट्रेलिया का पूर्वी तट', tip: 'ऑस्ट्रेलिया का सबसे प्रमुख अंतर्राष्ट्रीय हवाई अड्डा।' },
+
+      // --- 10. बड़ा क्षेत्रफल वाला देश (8) with ISO numeric codes for polygon highlight ---
+      { id: 'co_russia', name: 'रूस (1st)', lat: 61.5, lng: 95.0, iso: '643', cat: 'country', allCats: ['country', 'allrounder'], location: 'उत्तरी यूरेशिया (एशिया व यूरोप)', tip: 'विश्व का सबसे बड़ा देश (नंबर 1) — पार-साइबेरियन रेलमार्ग यहीं है।' },
+      { id: 'co_canada', name: 'कनाडा (2nd)', lat: 56.1, lng: -106.3, iso: '124', cat: 'country', allCats: ['country'], location: 'उत्तरी अमेरिका का ऊपरी भाग', tip: 'विश्व का दूसरा और उत्तरी अमेरिका का सबसे बड़ा देश।' },
+      { id: 'co_china', name: 'चीन (3rd)', lat: 35.8, lng: 104.2, iso: '156', cat: 'country', allCats: ['country'], location: 'पूर्वी एशिया', tip: 'क्षेत्रफल में विश्व का तीसरा सबसे बड़ा देश।' },
+      { id: 'co_usa', name: 'संयुक्त राज्य अमेरिका (4th)', lat: 39.8, lng: -98.5, iso: '840', cat: 'country', allCats: ['country'], location: 'उत्तरी अमेरिका (कनाडा के नीचे)', tip: 'क्षेत्रफल में विश्व का चौथा सबसे बड़ा देश।' },
+      { id: 'co_brazil', name: 'ब्राज़ील (5th)', lat: -14.2, lng: -51.9, iso: '076', cat: 'country', allCats: ['country', 'allrounder'], location: 'दक्षिणी अमेरिका का पूर्वी-मध्य भाग', tip: 'दक्षिणी अमेरिका का सबसे बड़ा देश (विश्व में 5वाँ) + अमेज़न नदी।' },
+      { id: 'co_australia', name: 'ऑस्ट्रेलिया (6th)', lat: -25.2, lng: 133.7, iso: '036', cat: 'country', allCats: ['country'], location: 'नक्शे के नीचे दाईं ओर', tip: 'विश्व का 6ठा सबसे बड़ा देश — पूरा महाद्वीप ही एक देश है।' },
+      { id: 'co_india', name: 'भारत (7th)', lat: 22.5, lng: 79.0, iso: '356', cat: 'country', allCats: ['country'], location: 'दक्षिणी एशिया', tip: 'क्षेत्रफल में विश्व का 7वाँ बड़ा देश व सर्वाधिक जनसंख्या।' },
+      { id: 'co_algeria', name: 'अल्जीरिया (अफ्रीका 1st)', lat: 28.0, lng: 2.6, iso: '012', cat: 'country', allCats: ['country'], location: 'उत्तरी अफ्रीका (सहारा क्षेत्र)', tip: 'अफ्रीका महाद्वीप का क्षेत्रफल में सबसे बड़ा देश।' },
+
+      // --- 11. मरुस्थल (6) with sandy orange glowing zones ---
+      { id: 'd_sahara', name: 'सहारा मरुस्थल', lat: 23.4, lng: 13.0, cat: 'desert', allCats: ['desert', 'pastoral', 'allrounder'], type: 'zone', zoneRadius: 28, location: 'उत्तरी अफ्रीका', tip: 'विश्व का सबसे बड़ा गर्म मरुस्थल।' },
+      { id: 'd_arab', name: 'अरब मरुस्थल', lat: 23.0, lng: 46.0, cat: 'desert', allCats: ['desert', 'pastoral'], type: 'zone', zoneRadius: 19, location: 'सऊदी अरब (पश्चिम एशिया)', tip: 'पश्चिम एशिया का विशाल मरुस्थलीय प्रायद्वीप।' },
+      { id: 'd_gobi', name: 'गोबी मरुस्थल', lat: 42.5, lng: 103.5, cat: 'desert', allCats: ['desert'], type: 'zone', zoneRadius: 18, location: 'मंगोलिया व उत्तरी चीन', tip: 'एशिया का सबसे बड़ा शीत मरुस्थल।' },
+      { id: 'd_kalahari', name: 'कालाहारी मरुस्थल', lat: -23.0, lng: 22.0, cat: 'desert', allCats: ['desert'], type: 'zone', zoneRadius: 15, location: 'दक्षिणी अफ्रीका (बोत्सवाना/नामीबिया)', tip: 'दक्षिणी अफ्रीका का प्रमुख मरुस्थल (बुशमैन जनजाति)।' },
+      { id: 'd_atacama', name: 'अटाकामा मरुस्थल', lat: -23.5, lng: -69.5, cat: 'desert', allCats: ['desert'], type: 'zone', zoneRadius: 14, location: 'चिली (दक्षिणी अमेरिका का पश्चिमी तट)', tip: 'विश्व का सबसे शुष्कतम (सूखा) मरुस्थल।' },
+      { id: 'd_victoria', name: 'ग्रेट विक्टोरिया मरुस्थल', lat: -29.0, lng: 129.0, cat: 'desert', allCats: ['desert'], type: 'zone', zoneRadius: 17, location: 'ऑस्ट्रेलिया का मध्य-पश्चिमी भाग', tip: 'ऑस्ट्रेलिया का सबसे बड़ा मरुस्थल।' },
+
+      // --- 12. नहर (3) ---
+      { id: 'cn_suez', name: 'स्वेज नहर', lat: 30.5, lng: 32.3, cat: 'canal', allCats: ['canal'], location: 'मिस्र (भूमध्य सागर और लाल सागर के बीच)', tip: 'सबसे महत्वपूर्ण! यूरोप से भारत की दूरी 7,000 किमी कम हुई।' },
+      { id: 'cn_panama', name: 'पनामा नहर', lat: 9.1, lng: -79.7, cat: 'canal', allCats: ['canal'], location: 'मध्य अमेरिका (अटलांटिक और प्रशांत महासागर के बीच)', tip: 'उत्तरी व दक्षिणी अमेरिका को जोड़ने वाली पतली पट्टी पर स्थित।' },
+      { id: 'cn_kiel', name: 'कील नहर', lat: 54.1, lng: 9.6, cat: 'canal', allCats: ['canal'], location: 'उत्तरी जर्मनी (उत्तरी सागर और बाल्टिक सागर के बीच)', tip: 'यूरोप की प्रमुख व्यापारिक नहर।' },
+
+      // --- 13. उद्योग क्षेत्र (5) ---
+      { id: 'in_ruhr', name: 'रूर औद्योगिक प्रदेश', lat: 51.4, lng: 7.2, cat: 'industry', allCats: ['industry'], type: 'zone', zoneRadius: 15, location: 'जर्मनी (पश्चिमी यूरोप)', tip: 'जर्मनी का "काला प्रदेश" — कोयला व लौह-इस्पात का विश्व प्रसिद्ध केंद्र।' },
+      { id: 'in_greatlakes', name: 'ग्रेट लेक्स औद्योगिक क्षेत्र', lat: 43.5, lng: -83.5, cat: 'industry', allCats: ['industry'], type: 'zone', zoneRadius: 18, location: 'USA और कनाडा की सीमा पर (पाँच झीलें)', tip: 'शिकागो-पिट्सबर्ग-डेट्रॉइट लौह-इस्पात व मोटरगाड़ी उद्योग।' },
+      { id: 'in_tokyo', name: 'टोक्यो-योकोहामा क्षेत्र', lat: 35.5, lng: 139.6, cat: 'industry', allCats: ['industry', 'allrounder'], type: 'zone', zoneRadius: 15, location: 'जापान (कांटो मैदान)', tip: 'एशिया का सबसे उन्नत औद्योगिक प्रदेश।' },
+      { id: 'in_shanghai', name: 'शंघाई-वुहान क्षेत्र', lat: 30.8, lng: 117.5, cat: 'industry', allCats: ['industry', 'allrounder'], type: 'zone', zoneRadius: 17, location: 'पूर्वी चीन (यांग्त्ज़ी घाटी)', tip: 'चीन का सबसे बड़ा औद्योगिक व व्यापारिक क्षेत्र।' },
+      { id: 'in_lancashire', name: 'लंकाशायर / मिडलैंड्स', lat: 53.2, lng: -2.2, cat: 'industry', allCats: ['industry'], type: 'zone', zoneRadius: 14, location: 'ब्रिटेन (पश्चिमी यूरोप)', tip: 'औद्योगिक क्रांति और सूती वस्त्र उद्योग का ऐतिहासिक केंद्र।' },
+
+      // --- 14. समुद्री मार्ग व विशेष (3) ---
+      {
+        id: 'sr_north_atlantic', name: 'उत्तरी अटलांटिक समुद्री मार्ग', lat: 46.0, lng: -40.0,
+        cat: 'searoute', allCats: ['searoute'],
+        type: 'sea_route',
+        path: [[-74.0, 40.7], [-55.0, 44.5], [-40.0, 46.0], [-20.0, 49.5], [-0.1, 51.5]],
+        location: 'उत्तरी अमेरिका (न्यूयॉर्क) से पश्चिमी यूरोप (लंदन) तक',
+        tip: 'विश्व का सबसे व्यस्ततम समुद्री मार्ग — इसे "बृहत् ट्रंक मार्ग" कहते हैं।'
+      },
+      {
+        id: 'sr_cape', name: 'अंतरीप (केप ऑफ गुड होप) मार्ग', lat: -35.0, lng: 18.0,
+        cat: 'searoute', allCats: ['searoute'],
+        type: 'sea_route',
+        path: [[-0.1, 51.5], [-12.0, 36.0], [-18.0, 14.0], [-5.0, -10.0], [18.0, -35.0], [38.0, -25.0], [58.0, -2.0], [72.8, 19.0]],
+        location: 'लंदन → पश्चिम अफ्रीका → केपटाउन → मुंबई',
+        tip: 'स्वेज नहर से पहले यूरोप व एशिया के बीच का प्राचीन समुद्री मार्ग।'
+      },
+      {
+        id: 'sr_greenland', name: 'ग्रीनलैंड (न्यूनतम घनत्व)', lat: 72.0, lng: -42.0, iso: '304',
+        cat: 'searoute', allCats: ['searoute'],
+        location: 'उत्तरी अमेरिका के उत्तर-पूर्व में स्थित विशाल द्वीप',
+        tip: 'विश्व का सबसे बड़ा द्वीप और न्यूनतम जनसंख्या घनत्व वाला क्षेत्र।'
+      }
+    ];
+
+    // Special All-Rounder deduplicated list (12 items)
+    const ALL_ROUNDER_IDS = [
+      'p_tokyo', 'p_london', 'p_newyork', 'p_shanghai', 'p_mumbai',
+      'p_sydney', 'p_buenosaires', 'p_rio', 'a_chicago',
+      'd_sahara', 'co_russia', 'co_brazil'
+    ];
+
+    // =========================================================================
+    // 3. STATE & GLOBALS
+    // =========================================================================
+    let activeCategory = 'mountain'; // Start with Category 1 (पर्वत) so visual ridges show immediately
+    let selectedItem = null;
+    let hoveredItem = null;
+    let showLabels = true;
+    let autoRotate = true;
+    let isDrawerOpen = window.innerWidth >= 768;
+
+    let countriesGeo = null;
+    let landGeo = null;
+    let stars = [];
+
+    // D3 Projection & Canvas
+    const canvas = document.getElementById('globeCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const projection = d3.geoOrthographic().clipAngle(90).precision(0.5);
+    const pathGen = d3.geoPath(projection, ctx);
+    const graticule = d3.geoGraticule10();
+
+    let currentRotate = [-80, -22, 0]; // Initial focus on Asia/India/Himalayas
+    let baseScale = 260;
+    let currentScale = 260;
+    let animFrame = null;
+    let flyAnim = null;
+    let pulsePhase = 0;
+
+    // =========================================================================
+    // 4. DATA HELPERS
+    // =========================================================================
+    function getItemsForCategory(catId) {
+      if (catId === 'allrounder') {
+        return ALL_ROUNDER_IDS.map(id => ITEMS.find(it => it.id === id)).filter(Boolean);
+      }
+      if (catId === 'all') {
+        // Deduplicate overlapping city coordinates for clean "All Together" view
+        const seen = new Set();
+        return ITEMS.filter(it => {
+          const key = `${it.name}_${Math.round(it.lat)}_${Math.round(it.lng)}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+      return ITEMS.filter(it => it.cat === catId);
+    }
+
+    function getCategoryCount(catId) {
+      return getItemsForCategory(catId).length;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+    }
+
+    // Check if [lng, lat] is on the front visible hemisphere of the globe
+    function isVisible(lng, lat) {
+      const center = [-currentRotate[0], -currentRotate[1]];
+      return d3.geoDistance([lng, lat], center) < Math.PI / 2 - 0.04;
+    }
+
+    // =========================================================================
+    // 5. CANVAS RESIZE & STARS
+    // =========================================================================
+    function generateStars() {
+      stars = [];
+      for (let i = 0; i < 160; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: Math.random() * 1.4 + 0.3,
+          a: Math.random() * 0.65 + 0.25
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+
+      const prevBase = baseScale;
+      baseScale = Math.min(width, height) * (width < 768 ? 0.41 : 0.40);
+      if (prevBase > 0) {
+        currentScale = (currentScale / prevBase) * baseScale;
+      } else {
+        currentScale = baseScale;
+      }
+
+      // Shift globe slightly right on desktop when drawer is open
+      const cx = (width >= 768 && isDrawerOpen) ? width * 0.57 : width * 0.5;
+      const cy = height * 0.49;
+      projection.translate([cx, cy]).scale(currentScale).rotate(currentRotate);
+      renderGlobe();
+    }
+
+    // =========================================================================
+    // 6. MAIN 3D GLOBE RENDERING
+    // =========================================================================
+    function renderGlobe() {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. Deep Space Background
+      const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.5, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.8);
+      bgGrad.addColorStop(0, '#0b1936');
+      bgGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Twinkling Stars
+      stars.forEach(s => {
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const [cx, cy] = projection.translate();
+      const r = projection.scale();
+
+      // 3. Outer Blue Atmosphere Glow
+      const atmoGrad = ctx.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.15);
+      atmoGrad.addColorStop(0, 'rgba(56, 189, 248, 0.38)');
+      atmoGrad.addColorStop(0.55, 'rgba(14, 165, 233, 0.14)');
+      atmoGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = atmoGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. 3D Ocean Sphere
+      const oceanGrad = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.1, cx, cy, r);
+      oceanGrad.addColorStop(0, '#1e6091');
+      oceanGrad.addColorStop(0.6, '#0d3b66');
+      oceanGrad.addColorStop(1, '#061a33');
+      ctx.beginPath();
+      pathGen({ type: 'Sphere' });
+      ctx.fillStyle = oceanGrad;
+      ctx.fill();
+
+      // 5. Graticule (Lat/Lng Grid)
+      ctx.beginPath();
+      pathGen(graticule);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
+      const activeItems = getItemsForCategory(activeCategory);
+
+      // 6. Landmasses & Country Borders + Highlighted Countries (Category 10 & Greenland)
+      if (countriesGeo) {
+        // Base natural green/tan landmasses
+        ctx.beginPath();
+        pathGen(countriesGeo);
+        ctx.fillStyle = '#2d5a3c';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.28)';
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+
+        // Highlight specific country polygons for Category 10 (बड़ा क्षेत्रफल वाला देश), 14 (ग्रीनलैंड), or All-Rounder
+        const isoHighlights = activeItems.filter(it => it.iso);
+        if (isoHighlights.length > 0) {
+          const isoMap = new Map(isoHighlights.map(it => [String(it.iso).padStart(3, '0'), it]));
+          countriesGeo.features.forEach(feat => {
+            const fId = String(feat.id).padStart(3, '0');
+            if (isoMap.has(fId)) {
+              const item = isoMap.get(fId);
+              const isSel = selectedItem && selectedItem.id === item.id;
+              ctx.beginPath();
+              pathGen(feat);
+              ctx.fillStyle = isSel ? 'rgba(250, 204, 21, 0.65)' : 'rgba(16, 185, 129, 0.55)';
+              ctx.fill();
+              ctx.strokeStyle = isSel ? '#fef08a' : '#6ee7b7';
+              ctx.lineWidth = isSel ? 2.2 : 1.4;
+              ctx.stroke();
+            }
+          });
+        }
+      }
+
+      // 7. Draw Geographic Features: Zones (Grasslands, Deserts, Industries)
+      activeItems.forEach(item => {
+        if (item.type === 'zone' && isVisible(item.lng, item.lat)) {
+          const pt = projection([item.lng, item.lat]);
+          if (!pt) return;
+          const catColor = CAT_MAP[item.cat]?.color || '#22c55e';
+          const zr = (item.zoneRadius || 18) * (currentScale / baseScale);
+          const isSel = selectedItem && selectedItem.id === item.id;
+
+          const zGrad = ctx.createRadialGradient(pt[0], pt[1], 2, pt[0], pt[1], zr * (isSel ? 1.35 : 1.0));
+          zGrad.addColorStop(0, catColor + '99');
+          zGrad.addColorStop(0.65, catColor + '44');
+          zGrad.addColorStop(1, catColor + '00');
+          ctx.fillStyle = zGrad;
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], zr * (isSel ? 1.35 : 1.0), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 8. Draw Geographic Paths: Mountain Ranges, Rivers, Railways, Sea Routes
+      activeItems.forEach(item => {
+        if (!item.path) return;
+        const lineObj = { type: 'LineString', coordinates: item.path };
+        const isSel = selectedItem && selectedItem.id === item.id;
+
+        if (item.type === 'mountain_range') {
+          // Thick amber/brown jagged ridge glow
+          ctx.save();
+          ctx.beginPath();
+          pathGen(lineObj);
+          ctx.strokeStyle = isSel ? '#fef08a' : '#f59e0b';
+          ctx.lineWidth = isSel ? 6 : 4.2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.setLineDash([7, 4]);
+          ctx.stroke();
+          ctx.restore();
+        } else if (item.type === 'river_path') {
+          // Glowing cyan flowing river
+          ctx.save();
+          ctx.beginPath();
+          pathGen(lineObj);
+          ctx.strokeStyle = isSel ? '#ffffff' : '#22d3ee';
+          ctx.lineWidth = isSel ? 4.8 : 3.2;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = '#06b6d4';
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+          ctx.restore();
+        } else if (item.type === 'railway_route') {
+          // Bright red/orange dashed glowing railway line + start/end stations
+          ctx.save();
+          ctx.beginPath();
+          pathGen(lineObj);
+          ctx.strokeStyle = isSel ? '#fef08a' : '#fb923c';
+          ctx.lineWidth = isSel ? 4.8 : 3.5;
+          ctx.setLineDash([8, 5]);
+          ctx.lineDashOffset = -pulsePhase * 12;
+          ctx.shadowColor = '#f97316';
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+          ctx.restore();
+
+          // Draw start & end station dots
+          if (item.stations) {
+            item.stations.forEach(st => {
+              if (isVisible(st.lng, st.lat)) {
+                const spt = projection([st.lng, st.lat]);
+                if (spt) {
+                  ctx.beginPath();
+                  ctx.arc(spt[0], spt[1], 4.5, 0, Math.PI * 2);
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fill();
+                  ctx.strokeStyle = '#ea580c';
+                  ctx.lineWidth = 2;
+                  ctx.stroke();
+                }
+              }
+            });
+          }
+        } else if (item.type === 'sea_route') {
+          // Bright yellow curved sea route arc
+          ctx.save();
+          ctx.beginPath();
+          pathGen(lineObj);
+          ctx.strokeStyle = isSel ? '#ffffff' : '#facc15';
+          ctx.lineWidth = isSel ? 4.2 : 3.0;
+          ctx.setLineDash([10, 6]);
+          ctx.lineDashOffset = -pulsePhase * 14;
+          ctx.shadowColor = '#eab308';
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // 9. Draw Glowing Pins & Crisp Hindi Labels
+      const isAllMode = activeCategory === 'all';
+      const zoomFactor = currentScale / baseScale;
+      const drawnLabelBoxes = [];
+
+      activeItems.forEach(item => {
+        if (!isVisible(item.lng, item.lat)) return;
+        const pt = projection([item.lng, item.lat]);
+        if (!pt) return;
+
+        const [x, y] = pt;
+        const catInfo = CAT_MAP[item.cat] || CAT_MAP.allrounder;
+        const color = activeCategory === 'allrounder' ? '#fbbf24' : catInfo.color;
+        const isSel = selectedItem && selectedItem.id === item.id;
+        const isHov = hoveredItem && hoveredItem.id === item.id;
+
+        // Pulsing halo for selected item
+        if (isSel) {
+          const pulseR = 10 + (Math.sin(pulsePhase * 4) * 0.5 + 0.5) * 10;
+          ctx.beginPath();
+          ctx.arc(x, y, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Pin Circle
+        const dotR = isSel ? 6.5 : (isHov ? 5.5 : (isAllMode ? 3.8 : 4.8));
+        ctx.beginPath();
+        ctx.arc(x, y, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? '#ffffff' : color;
+        ctx.fill();
+        ctx.strokeStyle = isSel ? color : '#ffffff';
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.stroke();
+
+        // Decide whether to draw Hindi label
+        const shouldDrawLabel = isSel || isHov || (showLabels && (!isAllMode || zoomFactor > 1.55));
+        if (shouldDrawLabel) {
+          const labelText = `${catInfo.icon} ${item.name}`;
+          ctx.font = `${isSel ? '800 12.5px' : '700 11px'} "Noto Sans Devanagari", sans-serif`;
+          const textW = ctx.measureText(labelText).width;
+          const padX = 6;
+          const boxW = textW + padX * 2;
+          const boxH = isSel ? 22 : 19;
+          const bx = x - boxW / 2;
+          const by = y - dotR - boxH - 5;
+
+          // Prevent overlap clutter in "All" mode unless selected/hovered
+          let overlaps = false;
+          if (isAllMode && !isSel && !isHov) {
+            for (const b of drawnLabelBoxes) {
+              if (bx < b.x + b.w + 4 && bx + boxW + 4 > b.x && by < b.y + b.h + 4 && by + boxH + 4 > b.y) {
+                overlaps = true;
+                break;
+              }
+            }
+          }
+
+          if (!overlaps) {
+            drawnLabelBoxes.push({ x: bx, y: by, w: boxW, h: boxH });
+
+            // Rounded label pill
+            ctx.fillStyle = isSel ? color : 'rgba(2, 6, 23, 0.86)';
+            ctx.strokeStyle = isSel ? '#ffffff' : color;
+            ctx.lineWidth = isSel ? 1.8 : 1.2;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Label text
+            ctx.fillStyle = isSel ? '#020617' : '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelText, x, by + boxH / 2 + 0.5);
+          }
+        }
+      });
+
+      // 10. Subtle 3D Sphere Rim Highlight
+      ctx.beginPath();
+      pathGen({ type: 'Sphere' });
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. ANIMATION LOOP (AUTO-ROTATE & PULSE)
+    // =========================================================================
+    function startAnimationLoop() {
+      let lastTime = performance.now();
+      function tick(now) {
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        pulsePhase += dt;
+
+        if (autoRotate && !flyAnim) {
+          currentRotate[0] = (currentRotate[0] + dt * 7.5) % 360;
+          projection.rotate(currentRotate);
+        }
+
+        renderGlobe();
+        animFrame = requestAnimationFrame(tick);
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    // Smooth animated rotation & zoom to target [lng, lat]
+    function flyTo(lng, lat, targetZoomMult = 1.65) {
+      autoRotate = false;
+      updateControlButtons();
+
+      const startRot = [...currentRotate];
+      const endRot = [-lng, -lat, 0];
+      const startScale = currentScale;
+      const endScale = Math.max(baseScale * 0.8, Math.min(baseScale * 3.4, baseScale * targetZoomMult));
+
+      const rotInterp = d3.interpolate(startRot, endRot);
+      const scaleInterp = d3.interpolate(startScale, endScale);
+
+      const startTime = performance.now();
+      const duration = 900;
+
+      if (flyAnim) cancelAnimationFrame(flyAnim);
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3); // Cubic ease-out
+        currentRotate = rotInterp(ease);
+        currentScale = scaleInterp(ease);
+        projection.rotate(currentRotate).scale(currentScale);
+
+        if (t < 1) {
+          flyAnim = requestAnimationFrame(step);
+        } else {
+          flyAnim = null;
+        }
+      }
+      flyAnim = requestAnimationFrame(step);
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING & INTERACTIONS
+    // =========================================================================
+    function updateDrawerUI() {
+      const drawer = document.getElementById('navDrawer');
+      if (isDrawerOpen) drawer.classList.remove('drawer-closed');
+      else drawer.classList.add('drawer-closed');
+      resizeCanvas();
+    }
+
+    function updateControlButtons() {
+      const rotBtn = document.getElementById('btnAutoRotate');
+      rotBtn.className = `glass active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-lg transition ${
+        autoRotate ? 'bg-sky-600/75 hover:bg-sky-500' : 'hover:bg-slate-800/90'
+      }`;
+
+      const lblBtn = document.getElementById('btnToggleLabels');
+      lblBtn.className = `glass active:scale-95 w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-lg transition ${
+        showLabels ? 'bg-emerald-600/75 hover:bg-emerald-500' : 'hover:bg-slate-800/90'
+      }`;
+    }
+
+    function renderCategoryGrid() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const count = getCategoryCount(cat.id);
+        const isActive = activeCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition border ${
+          isActive
+            ? 'bg-sky-500 text-slate-950 border-sky-200 shadow-md'
+            : 'bg-slate-900/75 text-slate-200 border-slate-700/80 hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `<span>${cat.icon}</span><span>${cat.num} ${cat.name} (${count})</span>`;
+        btn.onclick = () => selectCategory(cat.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      selectedItem = null;
+      document.getElementById('infoCard').classList.add('hidden');
+
+      const cat = CAT_MAP[catId];
+      const items = getItemsForCategory(catId);
+      document.getElementById('activeCatBadge').textContent = `${cat.num} ${cat.name} (${items.length})`;
+      document.getElementById('listHeaderTitle').textContent = `${cat.icon} ${cat.num} ${cat.name}`;
+      document.getElementById('listHeaderCount').textContent = `कुल: ${items.length}`;
+
+      document.getElementById('tourItemName').textContent = `${cat.name} टूर`;
+      document.getElementById('tourCounter').textContent = `0 / ${items.length}`;
+
+      renderCategoryGrid();
+      renderItemsList();
+
+      // Zoom out slightly to view full category on globe
+      if (items.length > 0) {
+        flyTo(items[0].lng, items[0].lat, 1.05);
+      }
+      showToast(`${cat.icon} ${cat.num} ${cat.name} (${items.length} स्थान)`);
+    }
+
+    function renderItemsList() {
+      const list = document.getElementById('itemsList');
+      const items = getItemsForCategory(activeCategory);
+      list.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const isSel = selectedItem && selectedItem.id === item.id;
+        const catInfo = CAT_MAP[item.cat] || CAT_MAP.allrounder;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
+          isSel
+            ? 'bg-sky-900/70 border-sky-400 shadow-md'
+            : 'bg-slate-900/60 border-slate-800 hover:bg-slate-800/80'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0">${catInfo.icon}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${idx + 1}. ${item.name}</div>
+              <div class="text-[10.5px] text-slate-400 truncate">${item.location}</div>
+            </div>
+          </div>
+          <span class="text-sky-400 text-xs shrink-0">→</span>
+        `;
+        btn.onclick = () => selectItem(item, true);
+        list.appendChild(btn);
+      });
+    }
+
+    function selectItem(item, closeMobileDrawer = false) {
+      selectedItem = item;
+      const items = getItemsForCategory(activeCategory);
+      const idx = items.findIndex(it => it.id === item.id);
+
+      // Fly & zoom in appropriately (countries need less zoom than cities)
+      const zoomLevel = item.iso ? 1.35 : (item.path ? 1.45 : 1.85);
+      flyTo(item.lng, item.lat, zoomLevel);
+
+      if (closeMobileDrawer && window.innerWidth < 768) {
+        isDrawerOpen = false;
+        updateDrawerUI();
+      }
+
+      // Update Info Card
+      const catInfo = CAT_MAP[item.cat] || CAT_MAP.allrounder;
+      document.getElementById('infoIcon').textContent = catInfo.icon;
+      document.getElementById('infoName').textContent = item.name;
+      document.getElementById('infoLocation').textContent = item.location;
+      document.getElementById('infoTip').textContent = item.tip;
+
+      const arBadge = document.getElementById('infoAllRounderBadge');
+      if (item.allCats && item.allCats.includes('allrounder')) {
+        arBadge.classList.remove('hidden');
+      } else {
+        arBadge.classList.add('hidden');
+      }
+
+      const badgesEl = document.getElementById('infoBadges');
+      badgesEl.innerHTML = '';
+      (item.allCats || [item.cat]).filter(c => c !== 'allrounder').forEach(cId => {
+        const c = CAT_MAP[cId];
+        if (!c) return;
+        const span = document.createElement('span');
+        span.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-200';
+        span.textContent = `${c.icon} ${c.name}`;
+        badgesEl.appendChild(span);
+      });
+
+      document.getElementById('infoCard').classList.remove('hidden');
+
+      // Update Bottom Tour Bar
+      document.getElementById('tourItemName').textContent = item.name;
+      document.getElementById('tourCounter').textContent = `${idx + 1} / ${items.length}`;
+
+      renderItemsList();
+    }
+
+    function stepTour(dir) {
+      const items = getItemsForCategory(activeCategory);
+      if (items.length === 0) return;
+      let idx = selectedItem ? items.findIndex(it => it.id === selectedItem.id) : -1;
+      if (idx === -1) idx = dir > 0 ? 0 : items.length - 1;
+      else idx = (idx + dir + items.length) % items.length;
+      selectItem(items[idx], false);
+    }
+
+    // =========================================================================
+    // 9. POINTER, TOUCH (DRAG + PINCH-TO-ZOOM) & CLICK DETECTION
+    // =========================================================================
+    function findNearestItem(mx, my) {
+      const items = getItemsForCategory(activeCategory);
+      let best = null;
+      let bestDist = 26; // px hit radius
+      for (const item of items) {
+        if (!isVisible(item.lng, item.lat)) continue;
+        const pt = projection([item.lng, item.lat]);
+        if (!pt) continue;
+        const dist = Math.hypot(pt[0] - mx, pt[1] - my);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = item;
+        }
+      }
+      return best;
+    }
+
+    function bindGlobePointerEvents() {
+      let isDragging = false;
+      let dragMoved = false;
+      let lastX = 0, lastY = 0;
+      let pinchStartDist = null;
+      let pinchStartScale = null;
+
+      // Mouse events
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (flyAnim) { cancelAnimationFrame(flyAnim); flyAnim = null; }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.hypot(dx, dy) > 3) dragMoved = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          autoRotate = false;
+          updateControlButtons();
+
+          const sensitivity = 75 / currentScale;
+          currentRotate[0] += dx * sensitivity;
+          currentRotate[1] = Math.max(-82, Math.min(82, currentRotate[1] - dy * sensitivity));
+          projection.rotate(currentRotate);
+        } else {
+          // Hover detection
+          const rect = canvas.getBoundingClientRect();
+          hoveredItem = findNearestItem(e.clientX - rect.left, e.clientY - rect.top);
+          canvas.style.cursor = hoveredItem ? 'pointer' : 'grab';
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (isDragging && !dragMoved) {
+          const rect = canvas.getBoundingClientRect();
+          const hit = findNearestItem(e.clientX - rect.left, e.clientY - rect.top);
+          if (hit) selectItem(hit, true);
+        }
+        isDragging = false;
+      });
+
+      // Mouse wheel zoom
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        currentScale = Math.max(baseScale * 0.65, Math.min(baseScale * 4.5, currentScale * factor));
+        projection.scale(currentScale);
+      }, { passive: false });
+
+      // Touch events (Single finger drag + Two-finger pinch zoom)
+      canvas.addEventListener('touchstart', (e) => {
+        if (flyAnim) { cancelAnimationFrame(flyAnim); flyAnim = null; }
+        if (e.touches.length === 1) {
+          isDragging = true;
+          dragMoved = false;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartScale = currentScale;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          if (Math.hypot(dx, dy) > 4) dragMoved = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+
+          autoRotate = false;
+          updateControlButtons();
+
+          const sensitivity = 80 / currentScale;
+          currentRotate[0] += dx * sensitivity;
+          currentRotate[1] = Math.max(-82, Math.min(82, currentRotate[1] - dy * sensitivity));
+          projection.rotate(currentRotate);
+        } else if (e.touches.length === 2 && pinchStartDist) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const ratio = dist / pinchStartDist;
+          currentScale = Math.max(baseScale * 0.65, Math.min(baseScale * 4.5, pinchStartScale * ratio));
+          projection.scale(currentScale);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (isDragging && !dragMoved && e.changedTouches.length === 1) {
+          const rect = canvas.getBoundingClientRect();
+          const t = e.changedTouches[0];
+          const hit = findNearestItem(t.clientX - rect.left, t.clientY - rect.top);
+          if (hit) selectItem(hit, true);
+        }
+        if (e.touches.length < 2) pinchStartDist = null;
+        if (e.touches.length === 0) isDragging = false;
+      });
+    }
+
+    function bindUIButtons() {
+      document.getElementById('toggleDrawerBtn').onclick = () => {
+        isDrawerOpen = !isDrawerOpen;
+        updateDrawerUI();
+      };
+      document.getElementById('closeDrawerBtn').onclick = () => {
+        isDrawerOpen = false;
+        updateDrawerUI();
+      };
+      document.getElementById('closeInfoBtn').onclick = () => {
+        document.getElementById('infoCard').classList.add('hidden');
+        selectedItem = null;
+        renderItemsList();
+      };
+
+      document.getElementById('btnNextItem').onclick = () => stepTour(1);
+      document.getElementById('btnPrevItem').onclick = () => stepTour(-1);
+
+      document.getElementById('btnZoomIn').onclick = () => {
+        currentScale = Math.min(baseScale * 4.5, currentScale * 1.28);
+        projection.scale(currentScale);
+      };
+      document.getElementById('btnZoomOut').onclick = () => {
+        currentScale = Math.max(baseScale * 0.65, currentScale * 0.78);
+        projection.scale(currentScale);
+      };
+      document.getElementById('btnAutoRotate').onclick = () => {
+        autoRotate = !autoRotate;
+        updateControlButtons();
+        showToast(autoRotate ? '🔄 पृथ्वी घूमना शुरू' : '⏸️ पृथ्वी घुमाना रोका गया');
+      };
+      document.getElementById('btnToggleLabels').onclick = () => {
+        showLabels = !showLabels;
+        updateControlButtons();
+        showToast(showLabels ? '🏷️ सभी हिंदी नाम चालू' : '🏷️ नाम छिपाए गए');
+      };
+      document.getElementById('btnResetView').onclick = () => {
+        selectedItem = null;
+        document.getElementById('infoCard').classList.add('hidden');
+        flyTo(75, 22, 1.0);
+        renderItemsList();
+        showToast('↺ पूरी पृथ्वी का दृश्य रीसेट');
+      };
+
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    // =========================================================================
+    // 10. LOAD WORLD ATLAS TOPOJSON (WITH FALLBACK) & BOOTSTRAP
+    // =========================================================================
+    async function loadWorldMap() {
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
+        'https://unpkg.com/world-atlas@2/countries-110m.json'
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const world = await res.json();
+          countriesGeo = topojson.feature(world, world.objects.countries);
+          return true;
+        } catch (err) {
+          console.warn('CDN fallback:', url, err);
+        }
+      }
+      return false;
+    }
+
+    window.onload = async function () {
+      generateStars();
+      updateDrawerUI();
+      updateControlButtons();
+      bindUIButtons();
+      bindGlobePointerEvents();
+      renderCategoryGrid();
+      renderItemsList();
+      resizeCanvas();
+
+      const loaded = await loadWorldMap();
+      if (!loaded) {
+        showToast('ऑफ़लाइन मोड: ग्लोब ग्रिड व सभी 13 श्रेणियाँ तैयार हैं');
+      }
+
+      // Fade out loading overlay
+      const loader = document.getElementById('loadingOverlay');
+      loader.style.opacity = '0';
+      setTimeout(() => loader.classList.add('hidden'), 500);
+
+      startAnimationLoop();
+    };
+  </script>
+</body>
+</html>

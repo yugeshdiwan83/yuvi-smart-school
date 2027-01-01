@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>शिक्षक एवं शाला फॉर्म | SMART SCHOOL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 44px;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      padding: 14px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.22);
+    }
+    .topbar-row {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.28);
+      white-space: nowrap;
+    }
+    .back-btn:active { transform: scale(0.96); }
+    .brand-title { font-size: 18px; font-weight: 800; }
+    .brand-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+    .mode-btn.builder-mode.active { color: var(--accent); }
+    .search-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: transparent;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .stats-bar {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .badge.leave { background: #fef3c7; color: #b45309; }
+    .badge.gpf { background: #ecfdf5; color: #047857; }
+    .badge.school { background: #f3e8ff; color: #7e22ce; }
+    .size-pill {
+      font-size: 11px;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 6px; line-height: 1.4; }
+    .card-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-view { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .btn-dl { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; }
+    .btn-teal { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+    }
+
+    /* Online Letter Builder */
+    .builder-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(15,23,42,0.06);
+    }
+    .builder-title { font-size: 17px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+    .builder-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .letter-select-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .letter-select-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f766e;
+      margin-bottom: 6px;
+    }
+    .letter-select-box select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #14b8a6;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 11px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .full-col { grid-column: 1 / -1; }
+    .preview-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: #111;
+    }
+    .preview-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* Official Letter Layout */
+    .ps-head {
+      text-align: center;
+      font-weight: 800;
+      font-size: 15pt;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .ps-row { margin-bottom: 8px; }
+    .ps-addr-block { margin-bottom: 12px; line-height: 1.6; }
+    .ps-addr-indent { padding-left: 60px; margin-top: 2px; }
+    .ps-body { text-indent: 60px; text-align: justify; margin-bottom: 10px; }
+    .ps-encl { margin-top: 10px; font-size: 0.96em; }
+    .ps-sign {
+      margin-top: 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .ps-office {
+      margin-top: 26px;
+      border-top: 1.5px dashed #333;
+      padding-top: 10px;
+      font-size: 0.96em;
+    }
+    .ps-principal-sign {
+      text-align: center;
+      float: right;
+      margin-top: 22px;
+      line-height: 1.45;
+    }
+    .ps-copy {
+      margin-top: 14px;
+      font-size: 0.93em;
+      line-height: 1.6;
+      border-top: 1px solid #bbb;
+      padding-top: 8px;
+    }
+    .ps-copy ol { padding-left: 20px; margin-top: 4px; }
+    .ps-clear { clear: both; }
+
+    .print-sheet { display: none; }
+
+    @page {
+      size: A4 portrait;
+      margin: 0mm;
+    }
+    @media print {
+      html, body {
+        background: #fff;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .print-sheet {
+        display: block !important;
+        padding: 20mm 20mm 16mm 22mm;
+        font-size: 12.2pt;
+        line-height: 1.68;
+        color: #000;
+      }
+      .ps-addr-indent { padding-left: 64px; }
+      .ps-body { text-indent: 64px; }
+    }
+  </style>
+  <meta name="theme-color" content="#ffffff">
+<style id="nvWhiteFormsTheme">
+  @media screen {
+    :root { --bg: #ffffff; --card: #f4f6fa; --border: #e6ecf5; --text: #0f172a; }
+    body { background: #ffffff !important; color: #0f172a !important; }
+    .topbar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(12px) !important;
+      color: #0f172a !important;
+      border-bottom: 1px solid #e6ecf5 !important;
+      box-shadow: none !important;
+    }
+    .brand-title { color: #0b2447 !important; }
+    .brand-sub { color: #1d4ed8 !important; }
+    .back-btn { display: none !important; }
+    .mode-switch {
+      background: #f4f6fa !important;
+      border: 1px solid #e6ecf5 !important;
+    }
+    .card, .builder-card {
+      background: #f4f6fa !important;
+      border: 1px solid #e6ecf5 !important;
+      border-radius: 18px !important;
+      box-shadow: none !important;
+    }
+    .search-box, .tab-btn:not(.active), .field input, .field select, .field textarea {
+      background: #ffffff !important;
+      border: 1px solid #d5deeb !important;
+    }
+    .tab-btn.active {
+      background: #0b2447 !important;
+      border-color: #0b2447 !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <div class="topbar-row">
+      <div>
+        <div class="brand-title">📂 शिक्षक एवं शाला फॉर्म</div>
+        <div class="brand-sub">शासकीय उच्चतर माध्यमिक विद्यालय बोरिद • SMART SCHOOL</div>
+      </div>
+      <a href="index.html" class="back-btn">⬅ मुख्य पृष्ठ</a>
+    </div>
+  </div>
+
+  <div class="container no-print">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModePdf" onclick="switchMode('pdf')">📥 तैयार PDF (59)</button>
+      <button class="mode-btn builder-mode" id="btnModeBuilder" onclick="switchMode('builder')">✍️ ऑनलाइन आवेदन (16)</button>
+      <button class="mode-btn" style="background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e;" onclick="window.location.href='incometax.html'">🧾 आयकर व फॉर्म-16</button>
+    </div>
+
+    <!-- MODE 1: 59 PDFs -->
+    <div id="pdfModeWrap">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="फॉर्म खोजें (जैसे: अवकाश, GPF, ACR, UDISE, नोट-शीट, APAAR)..." oninput="renderForms()" />
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setTab('all', this)">सभी फॉर्म (59)</button>
+        <button class="tab-btn" onclick="setTab('service', this)">🏢 सेवा व कार्यालयीन (21)</button>
+        <button class="tab-btn" onclick="setTab('leave', this)">🏥 अवकाश व चिकित्सा (9)</button>
+        <button class="tab-btn" onclick="setTab('gpf', this)">💰 GPF / OPS व पेंशन (11)</button>
+        <button class="tab-btn" onclick="setTab('school', this)">🏫 शाला / UDISE / नोट-शीट (18)</button>
+      </div>
+
+      <div class="stats-bar">
+        <span id="countText">कुल 59 आधिकारिक PDF फॉर्म उपलब्ध</span>
+        <span>📥 1 क्लिक में सीधे शुद्ध हिंदी नाम से डाउनलोड</span>
+      </div>
+      <div class="grid" id="formsGrid"></div>
+    </div>
+
+    <!-- MODE 2: 16 Official Online Applications -->
+    <div id="builderModeWrap" style="display:none;">
+      <div class="builder-card">
+        <div class="builder-title">✍️ ऑनलाइन आवेदन भरें और तुरंत साफ़ A4 PDF निकालें</div>
+        <div class="builder-sub">अपना नाम व पद एक बार भरते ही अगली बार अपने आप (Auto-fill) भरा मिलेगा। आवश्यक संलग्नक (संलग्न :-) और अधिकार अनुसार कार्यालयीन टिप स्वतः जुड़ जाएँगी।</div>
+
+        <div class="letter-select-box">
+          <label for="letterType">कौन-सा आवेदन तैयार करना है? (प्राचार्य महोदय के नाम)</label>
+          <select id="letterType" onchange="renderBuilderFields()">
+            <optgroup label="अवकाश संबंधी आवेदन">
+              <option value="cl">1. आकस्मिक अवकाश (CL) आवेदन पत्र</option>
+              <option value="ol">2. ऐच्छिक अवकाश (OL) आवेदन पत्र</option>
+              <option value="el">3. अर्जित अवकाश (EL) आवेदन पत्र</option>
+              <option value="medical">4. चिकित्सा / लघुकृत अवकाश (Medical / Commuted Leave)</option>
+              <option value="hpl">5. अर्धवेतन अवकाश (HPL) आवेदन पत्र</option>
+              <option value="eol">6. असाधारण / बिना वेतन अवकाश (EOL) आवेदन पत्र</option>
+              <option value="family_leave">7. मातृत्व / पितृत्व / संतान पालन अवकाश (CCL) आवेदन</option>
+              <option value="halfday">8. अर्धदिवसीय अवकाश / शाला अवधि में प्रस्थान अनुमति</option>
+              <option value="hq">9. मुख्यालय छोड़ने की अनुमति पत्र</option>
+            </optgroup>
+            <optgroup label="कार्यालयीन व सेवा संबंधी आवेदन">
+              <option value="joining">10. कार्यभार ग्रहण प्रतिवेदन (Joining Report)</option>
+              <option value="relieving">11. कार्यमुक्ति प्रतिवेदन (Relieving Report)</option>
+              <option value="noc">12. परीक्षा अनुमति / अनापत्ति प्रमाण-पत्र (NOC) आवेदन</option>
+              <option value="salary_cert">13. वेतन / अनुभव प्रमाण-पत्र हेतु आवेदन</option>
+              <option value="bank_update">14. बैंक खाता / मोबाइल / सेवा विवरण सुधार आवेदन</option>
+              <option value="tc_cc">15. TC एवं चरित्र प्रमाण-पत्र (CC) आवेदन पत्र</option>
+              <option value="custom">16. अन्य सामान्य आवेदन (प्राचार्य महोदय के नाम)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-grid" id="builderFields"></div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-teal" style="max-width:260px;" onclick="printCurrentLetter()">🖨️ प्रिंट / PDF सेव करें</button>
+          <button class="btn btn-view" style="max-width:190px;" onclick="updateLivePreview()">👁️ प्रीव्यू अपडेट करें</button>
+        </div>
+
+        <div class="preview-box" id="livePreviewWrap">
+          <span class="preview-badge">A4 आवेदन पत्र का प्रीव्यू</span>
+          <div id="livePreview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 Print Sheet -->
+  <div class="print-sheet" id="printSheet"></div>
+
+  <script>
+    const FORMS = [
+  {
+    "file": "joining-report.pdf",
+    "title": "कार्यभार ग्रहण प्रतिवेदन",
+    "dl": "कार्यभार_ग्रहण_प्रतिवेदन.pdf",
+    "cat": "service",
+    "desc": "नई पदस्थापना या अवकाश के बाद कार्यभार ग्रहण हेतु",
+    "size": "245 KB"
+  },
+  {
+    "file": "relieving-report.pdf",
+    "title": "कार्यमुक्ति प्रतिवेदन",
+    "dl": "कार्यमुक्ति_प्रतिवेदन.pdf",
+    "cat": "service",
+    "desc": "स्थानांतरण, प्रशिक्षण या अन्य संस्था हेतु कार्यमुक्ति",
+    "size": "243 KB"
+  },
+  {
+    "file": "acr-confidential-report.pdf",
+    "title": "वार्षिक गोपनीय प्रतिवेदन (ACR)",
+    "dl": "वार्षिक_गोपनीय_प्रतिवेदन_ACR.pdf",
+    "cat": "service",
+    "desc": "प्रथम/द्वितीय/तृतीय श्रेणी अधिकारी-कर्मचारी हेतु (10 पृष्ठ)",
+    "size": "1.9 MB"
+  },
+  {
+    "file": "immovable-property-return.pdf",
+    "title": "वार्षिक अचल संपत्ति विवरण प्रपत्र",
+    "dl": "अचल_संपत्ति_विवरण_प्रपत्र.pdf",
+    "cat": "service",
+    "desc": "प्रतिवर्ष जमा किया जाने वाला अचल संपत्ति विवरण",
+    "size": "70 KB"
+  },
+  {
+    "file": "transfer-application.pdf",
+    "title": "स्थानांतरण आवेदन प्रपत्र",
+    "dl": "स्थानांतरण_आवेदन_प्रपत्र.pdf",
+    "cat": "service",
+    "desc": "सामान्य स्थानांतरण आवेदन प्रारूप",
+    "size": "61 KB"
+  },
+  {
+    "file": "mutual-transfer-application.pdf",
+    "title": "आपसी स्थानांतरण आवेदन पत्र",
+    "dl": "आपसी_स्थानांतरण_आवेदन_पत्र.pdf",
+    "cat": "service",
+    "desc": "दो कर्मचारियों के मध्य आपसी स्थानांतरण हेतु",
+    "size": "17 KB"
+  },
+  {
+    "file": "exam-permission-blank.pdf",
+    "title": "परीक्षा अनुमति आवेदन पत्र (साफ़ प्रारूप)",
+    "dl": "परीक्षा_अनुमति_आवेदन_पत्र.pdf",
+    "cat": "service",
+    "desc": "विश्वविद्यालय/बोर्ड परीक्षा में सम्मिलित होने हेतु अनुमति",
+    "size": "508 KB"
+  },
+  {
+    "file": "compassionate-appointment.pdf",
+    "title": "अनुकंपा नियुक्ति आवेदन प्रपत्र",
+    "dl": "अनुकंपा_नियुक्ति_आवेदन_प्रपत्र.pdf",
+    "cat": "service",
+    "desc": "अनुकंपा नियुक्ति हेतु संपूर्ण प्रारूप (8 पृष्ठ)",
+    "size": "2.5 MB"
+  },
+  {
+    "file": "karmik-sampada-form.pdf",
+    "title": "कार्मिक संपदा प्रपत्र",
+    "dl": "कार्मिक_संपदा_प्रपत्र.pdf",
+    "cat": "service",
+    "desc": "शासकीय सेवक व्यक्तिगत एवं सेवा विवरण (10 पृष्ठ)",
+    "size": "77 KB"
+  },
+  {
+    "file": "employee-database-form.pdf",
+    "title": "कर्मचारी डाटाबेस प्रपत्र",
+    "dl": "कर्मचारी_डाटाबेस_प्रपत्र.pdf",
+    "cat": "service",
+    "desc": "कर्मचारी की संपूर्ण जानकारी का संक्षिप्त प्रपत्र",
+    "size": "38 KB"
+  },
+  {
+    "file": "lpc-last-pay-certificate.pdf",
+    "title": "अंतिम वेतन प्रमाण-पत्र (LPC) प्रपत्र",
+    "dl": "अंतिम_वेतन_प्रमाण_पत्र_LPC.pdf",
+    "cat": "service",
+    "desc": "स्थानांतरण पर वेतन आहरण हेतु LPC प्रारूप",
+    "size": "737 KB"
+  },
+  {
+    "file": "festival-advance-form.pdf",
+    "title": "त्योहार अग्रिम (Festival Advance) प्रपत्र",
+    "dl": "त्योहार_अग्रिम_प्रपत्र.pdf",
+    "cat": "service",
+    "desc": "त्योहार अग्रिम स्वीकृति हेतु आवेदन",
+    "size": "243 KB"
+  },
+  {
+    "file": "two-subject-graduation-consent.pdf",
+    "title": "दो विषय में स्नातक सहमति पत्र",
+    "dl": "दो_विषय_स्नातक_सहमति_पत्र.pdf",
+    "cat": "service",
+    "desc": "पदोन्नति/वरिष्ठता हेतु दो विषय स्नातक सहमति पत्र",
+    "size": "90 KB"
+  },
+  {
+    "file": "service-verification-form-24.pdf",
+    "title": "सेवा सत्यापन प्रमाण-पत्र (Form-24)",
+    "dl": "सेवा_सत्यापन_प्रमाण_पत्र_Form24.pdf",
+    "cat": "service",
+    "desc": "नियम 32 के अंतर्गत सेवा सत्यापन प्रपत्र",
+    "size": "24 KB"
+  },
+  {
+    "file": "teacher-attendance-sheet-2026-27.pdf",
+    "title": "शिक्षक उपस्थिति पत्रक (सत्र 2026-27)",
+    "dl": "शिक्षक_उपस्थिति_पत्रक_2026_27.pdf",
+    "cat": "service",
+    "desc": "मासिक शिक्षक उपस्थिति विवरण प्रपत्र",
+    "size": "24 KB"
+  },
+  {
+    "file": "employee-aadhaar-consent.pdf",
+    "title": "कर्मचारी आधार सहमति पत्र (वेतन/पेंशन)",
+    "dl": "कर्मचारी_आधार_सहमति_पत्र.pdf",
+    "cat": "service",
+    "desc": "वित्त विभाग छ.ग. वेतन भत्तों हेतु आधार सत्यापन सहमति",
+    "size": "124 KB"
+  },
+  {
+    "file": "recovery-certificate-3viic.pdf",
+    "title": "वसूली प्रमाण-पत्र (प्रपत्र 3-VII-C)",
+    "dl": "वसूली_प्रमाण_पत्र_3VIIC.pdf",
+    "cat": "service",
+    "desc": "अग्रिम/वसूली किश्तों का विवरण प्रपत्र",
+    "size": "103 KB"
+  },
+  {
+    "file": "optional-leave-ol.pdf",
+    "title": "ऐच्छिक अवकाश (OL) आवेदन पत्र",
+    "dl": "ऐच्छिक_अवकाश_OL_आवेदन.pdf",
+    "cat": "leave",
+    "desc": "ऐच्छिक अवकाश स्वीकृति हेतु आवेदन प्रारूप",
+    "size": "570 KB"
+  },
+  {
+    "file": "maternity-leave-form.pdf",
+    "title": "मातृत्व अवकाश आवेदन प्रारूप",
+    "dl": "मातृत्व_अवकाश_आवेदन_प्रारूप.pdf",
+    "cat": "leave",
+    "desc": "महिला कर्मचारियों हेतु मातृत्व अवकाश (4 पृष्ठ)",
+    "size": "905 KB"
+  },
+  {
+    "file": "paternity-leave-form.pdf",
+    "title": "पितृत्व अवकाश आवेदन प्रपत्र",
+    "dl": "पितृत्व_अवकाश_आवेदन_प्रपत्र.pdf",
+    "cat": "leave",
+    "desc": "पुरुष कर्मचारियों हेतु पितृत्व अवकाश आवेदन",
+    "size": "78 KB"
+  },
+  {
+    "file": "child-care-leave-ccl.pdf",
+    "title": "संतान पालन अवकाश (CCL) प्रपत्र-1अ",
+    "dl": "संतान_पालन_अवकाश_CCL_प्रपत्र.pdf",
+    "cat": "leave",
+    "desc": "नियम 13 के अंतर्गत आधिकारिक हिंदी आवेदन पत्र",
+    "size": "39 KB"
+  },
+  {
+    "file": "medical-leave-fitness-form3-4.pdf",
+    "title": "चिकित्सा अवकाश व फिटनेस प्रमाण-पत्र (Form 3 & 4)",
+    "dl": "चिकित्सा_अवकाश_फिटनेस_Form3_4.pdf",
+    "cat": "leave",
+    "desc": "अराजपत्रित शासकीय सेवकों हेतु चिकित्सक व फिटनेस प्रमाण-पत्र",
+    "size": "251 KB"
+  },
+  {
+    "file": "gazetted-medical-fitness-form3.pdf",
+    "title": "राजपत्रित अधिकारी चिकित्सा व फिटनेस प्रमाण-पत्र",
+    "dl": "राजपत्रित_अधिकारी_चिकित्सा_प्रमाण_पत्र.pdf",
+    "cat": "leave",
+    "desc": "व्याख्याता/प्राचार्य (राजपत्रित) हेतु Form-3 व फिटनेस",
+    "size": "420 KB"
+  },
+  {
+    "file": "medical-reimbursement-hindi.pdf",
+    "title": "चिकित्सा प्रतिपूर्ति दावा प्रपत्र (हिंदी - संपूर्ण सेट)",
+    "dl": "चिकित्सा_प्रतिपूर्ति_प्रपत्र_हिंदी.pdf",
+    "cat": "leave",
+    "desc": "चिकित्सा व्यय प्रतिपूर्ति हेतु संपूर्ण हिंदी प्रपत्र (11 पृष्ठ)",
+    "size": "8.6 MB"
+  },
+  {
+    "file": "medical-reimbursement-english.pdf",
+    "title": "चिकित्सा प्रतिपूर्ति दावा प्रपत्र (अंग्रेज़ी - Form 1)",
+    "dl": "चिकित्सा_प्रतिपूर्ति_प्रपत्र_अंग्रेजी.pdf",
+    "cat": "leave",
+    "desc": "Medical Reimbursement हेतु अंग्रेज़ी प्रपत्र (4 पृष्ठ)",
+    "size": "767 KB"
+  },
+  {
+    "file": "gpf-account-opening.pdf",
+    "title": "GPF खाता खोलने का प्रपत्र (Appendix-I)",
+    "dl": "GPF_खाता_खोलने_का_प्रपत्र.pdf",
+    "cat": "gpf",
+    "desc": "नया भविष्य निधि खाता क्रमांक आवंटन हेतु",
+    "size": "50 KB"
+  },
+  {
+    "file": "gpf-temporary-advance.pdf",
+    "title": "GPF अस्थायी अग्रिम / आहरण आवेदन",
+    "dl": "GPF_अस्थायी_अग्रिम_आहरण_प्रपत्र.pdf",
+    "cat": "gpf",
+    "desc": "GPF से अस्थायी अग्रिम या आंशिक आहरण हेतु",
+    "size": "11 KB"
+  },
+  {
+    "file": "gpf-advance-to-final-conversion.pdf",
+    "title": "GPF अग्रिम को अंतिम आहरण में बदलने का प्रपत्र",
+    "dl": "GPF_अग्रिम_अंतिम_परिवर्तन_प्रपत्र.pdf",
+    "cat": "gpf",
+    "desc": "अस्थायी अग्रिम को अंतिम आहरण में परिवर्तित करने हेतु",
+    "size": "51 KB"
+  },
+  {
+    "file": "gpf-sanction-form.pdf",
+    "title": "GPF स्वीकृति आदेश प्रपत्र (Sanction Form)",
+    "dl": "GPF_स्वीकृति_प्रपत्र.pdf",
+    "cat": "gpf",
+    "desc": "कार्यालय द्वारा GPF अग्रिम/आहरण स्वीकृति हेतु",
+    "size": "12 KB"
+  },
+  {
+    "file": "gpf-final-withdrawal.pdf",
+    "title": "GPF अंतिम आहरण आवेदन प्रपत्र",
+    "dl": "GPF_अंतिम_आहरण_आवेदन.pdf",
+    "cat": "gpf",
+    "desc": "सेवानिवृत्ति पर GPF अंतिम भुगतान आवेदन",
+    "size": "575 KB"
+  },
+  {
+    "file": "gpf-final-office-form1.pdf",
+    "title": "GPF अंतिम भुगतान कार्यालयीन प्रपत्र (Form-1)",
+    "dl": "GPF_अंतिम_भुगतान_कार्यालयीन_Form1.pdf",
+    "cat": "gpf",
+    "desc": "कार्यालय प्रमुख द्वारा अंतिम भुगतान/स्थानांतरण हेतु",
+    "size": "209 KB"
+  },
+  {
+    "file": "cg-ops-affidavit-form.pdf",
+    "title": "छत्तीसगढ़ पुरानी पेंशन योजना (OPS) शपथ-पत्र",
+    "dl": "छग_पुरानी_पेंशन_OPS_शपथ_पत्र.pdf",
+    "cat": "gpf",
+    "desc": "पुरानी पेंशन योजना स्वीकार करने हेतु प्रपत्र-दो",
+    "size": "38 KB"
+  },
+  {
+    "file": "nomination-form-a-pension.pdf",
+    "title": "पेंशन बकाया एवं संराशिकरण नामांकन (Form-A)",
+    "dl": "नामांकन_प्रपत्र_FormA_पेंशन.pdf",
+    "cat": "gpf",
+    "desc": "पेंशन एरियर्स एवं कम्यूटेशन हेतु नामांकन",
+    "size": "82 KB"
+  },
+  {
+    "file": "nomination-form-1-gratuity-gpf.pdf",
+    "title": "ग्रेच्युटी, GPF व GIS सामान्य नामांकन (Form-1)",
+    "dl": "नामांकन_प्रपत्र_Form1_ग्रेच्युटी_GPF.pdf",
+    "cat": "gpf",
+    "desc": "नियम 53 के अंतर्गत ग्रेच्युटी/GPF/GIS नामांकन",
+    "size": "176 KB"
+  },
+  {
+    "file": "family-details-form-3.pdf",
+    "title": "परिवार विवरण प्रपत्र (Form-3)",
+    "dl": "परिवार_विवरण_प्रपत्र_Form3.pdf",
+    "cat": "gpf",
+    "desc": "नियम 54(12) के अंतर्गत परिवार के सदस्यों का विवरण",
+    "size": "82 KB"
+  },
+  {
+    "file": "family-pension-form.pdf",
+    "title": "परिवार पेंशन आवेदन प्रपत्र",
+    "dl": "परिवार_पेंशन_आवेदन_प्रपत्र.pdf",
+    "cat": "gpf",
+    "desc": "पारिवारिक पेंशन स्वीकृति हेतु आवेदन",
+    "size": "302 KB"
+  },
+  {
+    "file": "udise-form-a01-school-profile.pdf",
+    "title": "UDISE+ शाला प्रोफ़ाइल अपडेट (Form-A01)",
+    "dl": "UDISE_शाला_प्रोफाइल_FormA01.pdf",
+    "cat": "school",
+    "desc": "UDISE पोर्टल पर शाला जानकारी संशोधन हेतु",
+    "size": "686 KB"
+  },
+  {
+    "file": "udise-form-s02-student-add.pdf",
+    "title": "UDISE+ विद्यार्थी जोड़ने का प्रपत्र (Form-S02)",
+    "dl": "UDISE_विद्यार्थी_जोड़ने_FormS02.pdf",
+    "cat": "school",
+    "desc": "छूटे हुए विद्यार्थी को UDISE में जोड़ने हेतु",
+    "size": "543 KB"
+  },
+  {
+    "file": "udise-form-s03-student-correction.pdf",
+    "title": "UDISE+ विद्यार्थी विवरण सुधार (Form-S03)",
+    "dl": "UDISE_विद्यार्थी_सुधार_FormS03.pdf",
+    "cat": "school",
+    "desc": "नाम, जन्मतिथि व लिंग सुधार हेतु UDISE प्रपत्र",
+    "size": "527 KB"
+  },
+  {
+    "file": "apaar-id-parent-consent.pdf",
+    "title": "APAAR ID अभिभावक सहमति पत्र (अनुलग्नक-1)",
+    "dl": "APAAR_ID_अभिभावक_सहमति_पत्र.pdf",
+    "cat": "school",
+    "desc": "अपार आईडी निर्माण हेतु माता-पिता/अभिभावक सहमति",
+    "size": "375 KB"
+  },
+  {
+    "file": "scholarship-format-a-student.pdf",
+    "title": "छात्रवृत्ति विद्यार्थी पंजीयन प्रारूप (Format-A)",
+    "dl": "छात्रवृत्ति_विद्यार्थी_पंजीयन_FormatA.pdf",
+    "cat": "school",
+    "desc": "छात्रवृत्ति पोर्टल हेतु विद्यार्थी पंजीयन प्रपत्र",
+    "size": "883 KB"
+  },
+  {
+    "file": "scholarship-format-b-school.pdf",
+    "title": "छात्रवृत्ति शाला एवं प्रभारी विवरण (Format-B)",
+    "dl": "छात्रवृत्ति_शाला_प्रभारी_FormatB.pdf",
+    "cat": "school",
+    "desc": "शाला एवं छात्रवृत्ति प्रभारी विवरण प्रारूप",
+    "size": "273 KB"
+  },
+  {
+    "file": "scholarship-norms-2024-25.pdf",
+    "title": "छात्रवृत्ति योजना पात्रता एवं दर तालिका",
+    "dl": "छात्रवृत्ति_योजना_पात्रता_तालिका.pdf",
+    "cat": "school",
+    "desc": "कक्षा 1 से 12 तक देय छात्रवृत्ति योजनाओं की जानकारी",
+    "size": "42 KB"
+  },
+  {
+    "file": "folic-acid-class-register.pdf",
+    "title": "आयरन-फोलिक एसिड कक्षावार मासिक पंजी",
+    "dl": "फोलिक_एसिड_कक्षावार_पंजी.pdf",
+    "cat": "school",
+    "desc": "Annexure-2: कक्षावार साप्ताहिक गोली वितरण पंजी",
+    "size": "385 KB"
+  },
+  {
+    "file": "folic-acid-school-report.pdf",
+    "title": "आयरन-फोलिक एसिड शाला मासिक प्रतिवेदन",
+    "dl": "फोलिक_एसिड_शाला_प्रतिवेदन.pdf",
+    "cat": "school",
+    "desc": "Annexure-3: विद्यालय स्तरीय मासिक रिपोर्ट",
+    "size": "501 KB"
+  },
+  {
+    "file": "school-health-data-entry.pdf",
+    "title": "शाला स्वास्थ्य डाटा एंट्री प्रपत्र",
+    "dl": "शाला_स्वास्थ्य_डाटा_एंट्री.pdf",
+    "cat": "school",
+    "desc": "स्कूल हेल्थ प्रोग्राम हेतु डाटा संकलन प्रपत्र",
+    "size": "95 KB"
+  },
+  {
+    "file": "notesheet-raa-secondary.pdf",
+    "title": "नोट-शीट: राष्ट्रीय आविष्कार अभियान (RAA - HS/HSS)",
+    "dl": "नोटशीट_RAA_हाई_हायर_सेकेंडरी.pdf",
+    "cat": "school",
+    "desc": "हाई/हायर सेकेंडरी स्कूल हेतु RAA अनुदान नोट-शीट",
+    "size": "167 KB"
+  },
+  {
+    "file": "notesheet-shala-anudan-2026-27.pdf",
+    "title": "नोट-शीट: शाला अनुदान 2026-27 (HS/HSS)",
+    "dl": "नोटशीट_शाला_अनुदान_2026_27.pdf",
+    "cat": "school",
+    "desc": "हाई/हायर सेकेंडरी शाला अनुदान व्यय नोट-शीट",
+    "size": "41 KB"
+  },
+  {
+    "file": "notesheet-smc-2026-27.pdf",
+    "title": "नोट-शीट: शाला प्रबंधन समिति SMC 2026-27",
+    "dl": "नोटशीट_SMC_2026_27.pdf",
+    "cat": "school",
+    "desc": "SMC/SMDC बैठक एवं व्यय अनुमोदन नोट-शीट",
+    "size": "43 KB"
+  },
+  {
+    "file": "notesheet-community-mobilization.pdf",
+    "title": "नोट-शीट: कम्युनिटी मोबिलाइजेशन (HS/HSS)",
+    "dl": "नोटशीट_कम्युनिटी_मोबिलाइजेशन.pdf",
+    "cat": "school",
+    "desc": "समुदाय सहभागिता गतिविधि नोट-शीट",
+    "size": "43 KB"
+  },
+  {
+    "file": "notesheet-youth-eco-club-2026-27.pdf",
+    "title": "नोट-शीट: यूथ एवं इको क्लब 2026-27 (HS/HSS)",
+    "dl": "नोटशीट_यूथ_इको_क्लब_2026_27.pdf",
+    "cat": "school",
+    "desc": "यूथ एवं इको क्लब गतिविधि अनुदान नोट-शीट",
+    "size": "45 KB"
+  },
+  {
+    "file": "earned-leave-el-hpl.pdf",
+    "title": "अर्जित / अर्धवेतन / लघुकृत अवकाश (EL/HPL) आवेदन पत्र",
+    "dl": "अर्जित_अवकाश_EL_HPL_आवेदन.pdf",
+    "cat": "leave",
+    "desc": "छ.ग. सिविल सेवा अवकाश नियम 2010 — प्रपत्र-1",
+    "size": "91 KB"
+  },
+  {
+    "file": "ta-da-bill-form.pdf",
+    "title": "शासकीय यात्रा भत्ता एवं दैनिक भत्ता देयक (TA/DA Bill)",
+    "dl": "यात्रा_भत्ता_देयक_TA_DA_Bill.pdf",
+    "cat": "service",
+    "desc": "प्रशिक्षण, परीक्षा ड्यूटी व शासकीय यात्रा हेतु टी.आर. प्रपत्र",
+    "size": "94 KB"
+  },
+  {
+    "file": "noc-application-form.pdf",
+    "title": "अनापत्ति प्रमाण-पत्र (NOC) आवेदन पत्र",
+    "dl": "अनापत्ति_प्रमाण_पत्र_NOC_आवेदन.pdf",
+    "cat": "service",
+    "desc": "पासपोर्ट, उच्च पद या अन्य भर्ती परीक्षा हेतु NOC",
+    "size": "99 KB"
+  },
+  {
+    "file": "pay-fixation-option-form.pdf",
+    "title": "वेतन निर्धारण / समयमान / क्रमोन्नति विकल्प प्रपत्र",
+    "dl": "वेतन_निर्धारण_विकल्प_प्रपत्र_Option.pdf",
+    "cat": "service",
+    "desc": "पदोन्नति/समयमान वेतनमान हेतु Option Form",
+    "size": "123 KB"
+  },
+  {
+    "file": "hometown-declaration-form.pdf",
+    "title": "गृह नगर घोषणा पत्र (Home Town Declaration)",
+    "dl": "गृह_नगर_घोषणा_पत्र.pdf",
+    "cat": "service",
+    "desc": "सेवा पुस्तिका एवं LTC हेतु स्थायी गृह नगर घोषणा",
+    "size": "109 KB"
+  },
+  {
+    "file": "quotation-comparative-statement.pdf",
+    "title": "कोटेशन तुलनात्मक पत्रक (Comparative Statement)",
+    "dl": "कोटेशन_तुलनात्मक_पत्रक.pdf",
+    "cat": "school",
+    "desc": "शाला अनुदान / SMC / RAA / यूथ क्लब क्रय समिति प्रपत्र",
+    "size": "113 KB"
+  },
+  {
+    "file": "student-admission-form-9-11.pdf",
+    "title": "नवीन प्रवेश आवेदन पत्र (कक्षा 9वीं व 11वीं)",
+    "dl": "प्रवेश_आवेदन_पत्र_कक्षा_9_11.pdf",
+    "cat": "school",
+    "desc": "संकाय चयन, APAAR/आधार, बैंक व दस्तावेज़ सूची सहित",
+    "size": "100 KB"
+  },
+  {
+    "file": "tc-cc-application-form.pdf",
+    "title": "शाला स्थानांतरण (TC) व चरित्र प्रमाण-पत्र आवेदन",
+    "dl": "TC_एवं_चरित्र_प्रमाण_पत्र_आवेदन.pdf",
+    "cat": "school",
+    "desc": "अभिभावक आवेदन एवं कार्यालयीन 'अदेय' (No Dues) सहित",
+    "size": "121 KB"
+  }
+];
+
+    const CAT_LABELS = {
+      service: "सेवा व कार्यालयीन",
+      leave: "अवकाश व चिकित्सा",
+      gpf: "GPF / OPS / पेंशन",
+      school: "शाला / UDISE / नोट-शीट"
+    };
+
+    let currentCat = "all";
+
+    function switchMode(mode) {
+      const isPdf = mode === 'pdf';
+      document.getElementById('pdfModeWrap').style.display = isPdf ? 'block' : 'none';
+      document.getElementById('builderModeWrap').style.display = isPdf ? 'none' : 'block';
+      document.getElementById('btnModePdf').classList.toggle('active', isPdf);
+      document.getElementById('btnModeBuilder').classList.toggle('active', !isPdf);
+      if (!isPdf) renderBuilderFields();
+    }
+
+    function setTab(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderForms();
+    }
+
+    function renderForms() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = FORMS.filter(f => {
+        const matchCat = currentCat === 'all' || f.cat === currentCat;
+        const matchQ = !q ||
+          f.title.toLowerCase().includes(q) ||
+          f.desc.toLowerCase().includes(q) ||
+          f.file.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('countText').textContent = `कुल ${filtered.length} आधिकारिक PDF फॉर्म उपलब्ध`;
+      const grid = document.getElementById('formsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">कोई मिलता-जुलता फॉर्म नहीं मिला। कृपया दूसरा शब्द खोजें।</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(f => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <span class="badge ${f.cat}">${CAT_LABELS[f.cat] || ''}</span>
+              <span class="size-pill">PDF • ${f.size}</span>
+            </div>
+            <div class="card-title">${f.title}</div>
+            <div class="card-desc">${f.desc}</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-view" href="./forms/${f.file}" target="_blank" rel="noopener">👁️ देखें</a>
+            <a class="btn btn-dl" href="./forms/${f.file}" download="${f.dl}">⬇️ डाउनलोड</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getSavedProfile() {
+      let name = "", post = "", empCode = "";
+      try {
+        const p = JSON.parse(localStorage.getItem('smart_school_form_profile') || '{}');
+        name = p.name || ""; post = p.post || ""; empCode = p.empCode || "";
+      } catch(e) {}
+      if (!name) {
+        try {
+          const t = JSON.parse(localStorage.getItem('smart_school_tax_teacher') || '{}');
+          name = t.name || t["शिक्षक का नाम"] || t["Name"] || "";
+          post = t.post || t["पद"] || t["Designation"] || "";
+          empCode = t.empCode || t["कर्मचारी कोड"] || "";
+        } catch(e) {}
+      }
+      return { name, post, empCode };
+    }
+
+    function saveProfileFromInputs() {
+      const nameEl = document.getElementById('f_name');
+      const postEl = document.getElementById('f_post');
+      const codeEl = document.getElementById('f_empCode');
+      const cur = getSavedProfile();
+      if (nameEl && nameEl.value.trim()) cur.name = nameEl.value.trim();
+      if (postEl && postEl.value.trim()) cur.post = postEl.value.trim();
+      if (codeEl && codeEl.value.trim()) cur.empCode = codeEl.value.trim();
+      try { localStorage.setItem('smart_school_form_profile', JSON.stringify(cur)); } catch(e) {}
+    }
+
+    function todayISO() { return new Date().toISOString().split('T')[0]; }
+
+    function fmtDate(val) {
+      if (!val) return "____/____/2026";
+      const p = val.split('-');
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function v(id, fallback = "______________________") {
+      const el = document.getElementById(id);
+      return (el && el.value.trim()) ? el.value.trim() : fallback;
+    }
+
+    // Natural Hindi reason connector (adds "के कारण" if missing)
+    function formatReason(raw, fallback) {
+      const txt = (raw || "").trim() || fallback;
+      if (/(के कारण|हेतु|से|वजह से|अस्वस्थता)$/.test(txt)) return txt;
+      return `${txt} के कारण`;
+    }
+
+    function fieldHTML(id, label, type, val = "", placeholder = "", full = false, options = null) {
+      const cls = full ? 'field full-col' : 'field';
+      if (type === 'select') {
+        const opts = options.map(o => `<option value="${o}">${o}</option>`).join('');
+        return `<div class="${cls}"><label>${label}</label><select id="${id}" onchange="updateLivePreview()">${opts}</select></div>`;
+      }
+      if (type === 'textarea') {
+        return `<div class="${cls}"><label>${label}</label><textarea id="${id}" placeholder="${placeholder}" oninput="updateLivePreview()">${val}</textarea></div>`;
+      }
+      return `<div class="${cls}"><label>${label}</label><input type="${type}" id="${id}" value="${val}" placeholder="${placeholder}" oninput="updateLivePreview()" /></div>`;
+    }
+
+    function renderBuilderFields() {
+      const type = document.getElementById('letterType').value;
+      const p = getSavedProfile();
+      const t = todayISO();
+      let html = "";
+
+      if (type !== 'tc_cc') {
+        html += fieldHTML('f_name', 'आवेदक / शिक्षक का नाम', 'text', p.name, 'जैसे: श्री योगेश दीवान');
+        html += fieldHTML('f_post', 'पदनाम', 'text', p.post, 'जैसे: व्याख्याता / शिक्षक');
+      }
+
+      if (type === 'cl' || type === 'ol' || type === 'el' || type === 'hpl' || type === 'eol') {
+        if (type === 'el' || type === 'hpl' || type === 'eol') {
+          html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'जैसे: 12345678');
+        }
+        html += fieldHTML('f_days', 'कुल अवकाश दिवस', 'number', type === 'el' ? '5' : '1', '1');
+        html += fieldHTML('f_from', 'प्रारंभ दिनांक', 'date', t);
+        html += fieldHTML('f_to', 'समाप्ति दिनांक', 'date', t);
+        html += fieldHTML('f_reason', 'अवकाश का कारण', 'text', '', 'जैसे: आवश्यक पारिवारिक कार्य', true);
+      } else if (type === 'medical') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_subtype', 'अवकाश का प्रकार', 'select', '', '', false, ['चिकित्सा अवकाश (Medical Leave)', 'लघुकृत अवकाश (Commuted Leave)']);
+        html += fieldHTML('f_days', 'कुल अवकाश दिवस', 'number', '7', '7');
+        html += fieldHTML('f_from', 'प्रारंभ दिनांक', 'date', t);
+        html += fieldHTML('f_to', 'समाप्ति दिनांक', 'date', t);
+        html += fieldHTML('f_reason', 'बीमारी / स्वास्थ्य कारण', 'text', '', 'जैसे: अस्वस्थता एवं चिकित्सकीय परामर्श', true);
+      } else if (type === 'family_leave') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_subtype', 'अवकाश का प्रकार', 'select', '', '', false, ['संतान पालन अवकाश (CCL)', 'मातृत्व अवकाश (Maternity Leave)', 'पितृत्व अवकाश (Paternity Leave)']);
+        html += fieldHTML('f_days', 'कुल अवकाश दिवस', 'number', '15', '15');
+        html += fieldHTML('f_from', 'प्रारंभ दिनांक', 'date', t);
+        html += fieldHTML('f_to', 'समाप्ति दिनांक', 'date', t);
+        html += fieldHTML('f_reason', 'संतान / कारण का विवरण', 'text', '', 'जैसे: संतान की देखभाल / परीक्षा हेतु', true);
+      } else if (type === 'halfday') {
+        html += fieldHTML('f_from', 'दिनांक', 'date', t);
+        html += fieldHTML('f_time', 'प्रस्थान समय', 'text', 'दोपहर 01:30 बजे के पश्चात्', 'जैसे: दोपहर 01:30 बजे के बाद');
+        html += fieldHTML('f_reason', 'प्रस्थान का कारण', 'text', '', 'जैसे: आकस्मिक स्वास्थ्य / बैंक कार्य', true);
+      } else if (type === 'hq') {
+        html += fieldHTML('f_from', 'प्रस्थान दिनांक', 'date', t);
+        html += fieldHTML('f_to', 'वापसी दिनांक', 'date', t);
+        html += fieldHTML('f_reason', 'मुख्यालय छोड़ने का कारण', 'text', '', 'जैसे: आवश्यक पारिवारिक कार्य', true);
+      } else if (type === 'joining') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_orderNo', 'आदेश क्रमांक एवं दिनांक', 'text', '', 'आदेश क्र. ... दिनांक ...', true);
+        html += fieldHTML('f_from', 'कार्यभार ग्रहण दिनांक', 'date', t);
+        html += fieldHTML('f_session', 'समय (पूर्वाह्न / अपराह्न)', 'select', '', '', false, ['पूर्वाह्न', 'अपराह्न']);
+        html += fieldHTML('f_prev', 'पूर्व संस्था / अवकाश से वापसी विवरण', 'text', '', 'जैसे: अर्जित/चिकित्सा अवकाश से वापसी / स्थानांतरण उपरांत', true);
+      } else if (type === 'relieving') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_orderNo', 'आदेश क्रमांक एवं दिनांक', 'text', '', 'आदेश क्र. ... दिनांक ...', true);
+        html += fieldHTML('f_from', 'कार्यमुक्ति दिनांक', 'date', t);
+        html += fieldHTML('f_session', 'समय (पूर्वाह्न / अपराह्न)', 'select', '', '', false, ['अपराह्न', 'पूर्वाह्न']);
+        html += fieldHTML('f_dest', 'नवीन संस्था / प्रशिक्षण / कार्य स्थल का नाम', 'text', '', 'जहाँ के लिए कार्यमुक्त होना है', true);
+      } else if (type === 'noc') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_purpose', 'प्रयोजन', 'select', '', '', false, ['उच्च शिक्षा / विश्वविद्यालय परीक्षा अनुमति', 'पासपोर्ट बनवाने हेतु NOC', 'अन्य शासकीय भर्ती / उच्च पद आवेदन हेतु NOC']);
+        html += fieldHTML('f_detail', 'परीक्षा / संस्था / विज्ञापन का विवरण', 'text', '', 'जैसे: एम.ए. हिंदी (स्वाध्यायी) / CGPSC विज्ञापन क्र. ...', true);
+      } else if (type === 'salary_cert') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_certType', 'प्रमाण-पत्र का प्रकार', 'select', '', '', false, ['वेतन प्रमाण-पत्र (Salary Certificate)', 'सेवा / अनुभव प्रमाण-पत्र (Experience Certificate)']);
+        html += fieldHTML('f_reason', 'आवश्यकता का प्रयोजन', 'text', '', 'जैसे: बैंक ऋण / कार्यालयीन कार्य हेतु', true);
+      } else if (type === 'bank_update') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_fieldType', 'क्या सुधार/अपडेट कराना है?', 'select', '', '', false, ['वेतन बैंक खाता संख्या व IFSC', 'पंजीकृत मोबाइल नंबर', 'आधार / पैन / सेवा विवरण']);
+        html += fieldHTML('f_oldVal', 'पुराना विवरण', 'text', '', 'पुराना खाता / मोबाइल नंबर');
+        html += fieldHTML('f_newVal', 'नया सही विवरण', 'text', '', 'नया खाता नंबर व IFSC / नया मोबाइल नंबर');
+      } else if (type === 'tc_cc') {
+        html += fieldHTML('f_stuName', 'विद्यार्थी का पूरा नाम', 'text', '', 'विद्यार्थी का नाम');
+        html += fieldHTML('f_father', 'पिता / माता का नाम', 'text', '', 'पिता का नाम');
+        html += fieldHTML('f_cls', 'कक्षा व संकाय', 'text', '', 'जैसे: कक्षा 12वीं (विज्ञान)');
+        html += fieldHTML('f_admNo', 'दाखिल-खारिज क्रमांक (यदि ज्ञात हो)', 'text', '', 'Admission No.');
+        html += fieldHTML('f_reason', 'TC लेने का कारण', 'text', 'उच्च शिक्षा / अन्यत्र प्रवेश हेतु', 'कारण', true);
+      } else if (type === 'custom') {
+        html += fieldHTML('f_empCode', 'कर्मचारी कोड (ऐच्छिक)', 'text', p.empCode, 'कर्मचारी कोड');
+        html += fieldHTML('f_subject', 'आवेदन का विषय', 'text', '', 'जैसे: प्रयोगशाला सामग्री क्रय / अवकाश संशोधन बाबत्', true);
+        html += fieldHTML('f_body', 'आवेदन का मुख्य विवरण', 'textarea', '', 'अपना निवेदन स्पष्ट शब्दों में लिखें...', true);
+        html += fieldHTML('f_encl_custom', 'संलग्न दस्तावेज़ (ऐच्छिक)', 'text', '', 'जैसे: संबंधित आदेश / बिल की छायाप्रति', true);
+      }
+
+      document.getElementById('builderFields').innerHTML = html;
+      updateLivePreview();
+    }
+
+    function buildLetterHTML() {
+      saveProfileFromInputs();
+      const type = document.getElementById('letterType').value;
+      const today = new Date().toLocaleDateString('hi-IN');
+      const name = v('f_name');
+      const post = v('f_post');
+
+      // Consistent Principal header for ALL 16 applications (NO द्वारा anywhere)
+      const addrPrincipal = `
+        <div class="ps-addr-block">
+          <div>प्रति,</div>
+          <div class="ps-addr-indent">
+            प्राचार्य महोदय,<br/>
+            शास. उच्च. मा. वि. बोरिद<br/>
+            विकासखंड फिंगेश्वर, जिला गरियाबंद (छ.ग.)
+          </div>
+        </div>`;
+
+      const enclBlock = (txt) => txt ? `<div class="ps-encl"><strong>संलग्न :-</strong> ${txt}</div>` : '';
+
+      const officeBlock = (noteText) => `
+        <div class="ps-office">
+          <strong>कार्यालयीन टिप / आदेश :-</strong> ${noteText}
+          <div class="ps-principal-sign">
+            <strong>प्राचार्य</strong><br/>
+            शा.उ.मा.वि. बोरिद
+          </div>
+          <div class="ps-clear"></div>
+        </div>`;
+
+      const signTeacher = `
+        <div class="ps-sign">
+          <div>दिनांक : ${today}</div>
+          <div style="text-align:center;">
+            प्रार्थी<br/><br/>
+            हस्ताक्षर : ___________________<br/>
+            नाम : ${name}<br/>
+            पद : ${post}
+          </div>
+        </div>`;
+
+      const rawReason = document.getElementById('f_reason') ? document.getElementById('f_reason').value : '';
+      const codeStr = (document.getElementById('f_empCode') && document.getElementById('f_empCode').value.trim())
+        ? ` (कर्मचारी कोड : <strong>${document.getElementById('f_empCode').value.trim()}</strong>)` : '';
+
+      // 1-2. Ordinary School Leaves (Principal sanctions directly; no encl, no copy)
+      if (type === 'cl' || type === 'ol') {
+        const st = type === 'cl' ? 'आकस्मिक अवकाश (CL)' : 'ऐच्छिक अवकाश (OL)';
+        const reason = formatReason(rawReason, 'आवश्यक पारिवारिक कार्य के कारण');
+        return `
+          <div class="ps-head">${st} हेतु आवेदन पत्र</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> ${v('f_days','1')} दिवस का ${st} स्वीकृत करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>, पद <strong>${post}</strong>, आपके विद्यालय में कार्यरत हूँ। मुझे <strong>${reason}</strong> दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> से <strong>${fmtDate(document.getElementById('f_to').value)}</strong> तक (कुल <strong>${v('f_days','1')}</strong> दिवस) का ${st} आवश्यक है। अतः उक्त अवधि का अवकाश स्वीकृत करने की कृपा करें।
+          </div>
+          ${signTeacher}
+          ${officeBlock('अवकाश स्वीकृत / अस्वीकृत किया जाता है।', null)}`;
+      }
+
+      // 3, 5, 6. Non-ordinary Leaves (EL, HPL, EOL -> Encl + Forwarded + DDO/BEO/DEO Copy)
+      if (type === 'el' || type === 'hpl' || type === 'eol') {
+        const map = {
+          el: { title: 'अर्जित अवकाश (EL)', encl: 'निर्धारित अवकाश आवेदन प्रपत्र-1 (भरा हुआ) एवं अवकाश लेखा विवरण।' },
+          hpl: { title: 'अर्धवेतन अवकाश (HPL)', encl: 'निर्धारित अवकाश आवेदन प्रपत्र-1 (भरा हुआ)।' },
+          eol: { title: 'असाधारण / बिना वेतन अवकाश (EOL)', encl: 'निर्धारित अवकाश आवेदन प्रपत्र-1 (भरा हुआ) एवं कारण संबंधी साक्ष्य।' }
+        };
+        const info = map[type];
+        const reason = formatReason(rawReason, 'आवश्यक व्यक्तिगत कार्य के कारण');
+        return `
+          <div class="ps-head">${info.title} हेतु आवेदन पत्र</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> ${v('f_days','5')} दिवस का ${info.title} स्वीकृत करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, आपके विद्यालय में कार्यरत हूँ। मुझे <strong>${reason}</strong> दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> से <strong>${fmtDate(document.getElementById('f_to').value)}</strong> तक (कुल <strong>${v('f_days','5')}</strong> दिवस) का ${info.title} आवश्यक है। अतः आवेदन एवं संलग्न प्रपत्र सक्षम अधिकारी को स्वीकृति हेतु अग्रेषित करने की कृपा करें।
+          </div>
+          ${enclBlock(info.encl)}
+          ${signTeacher}
+          ${officeBlock('आवेदन एवं संलग्न प्रपत्र का विवरण सही है। सक्षम अधिकारी की स्वीकृति हेतु सादर अग्रेषित।', 'full')}`;
+      }
+
+      // 4. Medical / Commuted Leave
+      if (type === 'medical') {
+        const st = v('f_subtype', 'चिकित्सा अवकाश (Medical Leave)');
+        const reason = formatReason(rawReason, 'अस्वस्थता एवं चिकित्सकीय परामर्श के कारण');
+        return `
+          <div class="ps-head">${st} हेतु आवेदन पत्र</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> ${v('f_days','7')} दिवस का ${st} स्वीकृत करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, आपके विद्यालय में कार्यरत हूँ। मुझे <strong>${reason}</strong> दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> से <strong>${fmtDate(document.getElementById('f_to').value)}</strong> तक (कुल <strong>${v('f_days','7')}</strong> दिवस) का ${st} आवश्यक है। अतः आवेदन सक्षम अधिकारी को स्वीकृति हेतु अग्रेषित करने की कृपा करें।
+          </div>
+          ${enclBlock('निर्धारित अवकाश प्रपत्र, चिकित्सकीय प्रमाण-पत्र (Form-3) एवं कार्यभार ग्रहण हेतु फिटनेस प्रमाण-पत्र (Form-4)।')}
+          ${signTeacher}
+          ${officeBlock('आवेदन एवं चिकित्सकीय प्रमाण-पत्र सही पाए गए। सक्षम अधिकारी की स्वीकृति हेतु सादर अग्रेषित।', 'full')}`;
+      }
+
+      // 7. Maternity / Paternity / CCL
+      if (type === 'family_leave') {
+        const st = v('f_subtype', 'संतान पालन अवकाश (CCL)');
+        const reason = formatReason(rawReason, 'संतान की देखभाल हेतु');
+        return `
+          <div class="ps-head">${st} हेतु आवेदन पत्र</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> ${v('f_days','15')} दिवस का ${st} स्वीकृत करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, आपके विद्यालय में कार्यरत हूँ। मुझे <strong>${reason}</strong> दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> से <strong>${fmtDate(document.getElementById('f_to').value)}</strong> तक (कुल <strong>${v('f_days','15')}</strong> दिवस) का ${st} आवश्यक है। अतः आवेदन सक्षम अधिकारी को स्वीकृति हेतु अग्रेषित करने की कृपा करें।
+          </div>
+          ${enclBlock('निर्धारित आवेदन प्रपत्र एवं जन्म / चिकित्सकीय प्रमाण-पत्र की प्रति।')}
+          ${signTeacher}
+          ${officeBlock('निर्धारित प्रपत्र एवं दस्तावेज़ संलग्न हैं। सक्षम अधिकारी की स्वीकृति हेतु सादर अग्रेषित।', 'full')}`;
+      }
+
+      // 8. Half-day (Principal approves locally)
+      if (type === 'halfday') {
+        const reason = formatReason(rawReason, 'आकस्मिक आवश्यक कार्य के कारण');
+        return `
+          <div class="ps-head">अर्धदिवसीय अवकाश / शाला अवधि में प्रस्थान अनुमति</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> दिनांक ${fmtDate(document.getElementById('f_from').value)} को अर्धदिवसीय प्रस्थान अनुमति बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>, पद <strong>${post}</strong>, को आज दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> को <strong>${reason}</strong> <strong>${v('f_time','दोपहर के पश्चात्')}</strong> शाला से प्रस्थान करने की आवश्यकता है। मेरे कक्षाध्यापन की वैकल्पिक व्यवस्था कर दी गई है। कृपया अनुमति प्रदान करें।
+          </div>
+          ${signTeacher}
+          ${officeBlock('प्रस्थान की अनुमति दी जाती है।', null)}`;
+      }
+
+      // 9. HQ Leave (Principal approves locally)
+      if (type === 'hq') {
+        const reason = formatReason(rawReason, 'आवश्यक पारिवारिक कार्य के कारण');
+        return `
+          <div class="ps-head">मुख्यालय छोड़ने की अनुमति हेतु आवेदन पत्र</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> मुख्यालय छोड़ने की अनुमति प्रदान करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>, पद <strong>${post}</strong>, को <strong>${reason}</strong> दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> से <strong>${fmtDate(document.getElementById('f_to').value)}</strong> तक मुख्यालय से बाहर जाना आवश्यक है। कृपया उक्त अवधि हेतु मुख्यालय छोड़ने की अनुमति प्रदान करने की कृपा करें।
+          </div>
+          ${signTeacher}
+          ${officeBlock('मुख्यालय छोड़ने की अनुमति दी जाती है।', null)}`;
+      }
+
+      // 10. Joining Report (Encl + DDO/BEO/DEO Copy)
+      if (type === 'joining') {
+        return `
+          <div class="ps-head">कार्यभार ग्रहण प्रतिवेदन (Joining Report)</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> कार्यभार ग्रहण करने के संबंध में प्रतिवेदन।</div>
+          <div class="ps-row"><strong>संदर्भ :-</strong> ${v('f_orderNo','कार्यालयीन आदेश / अवकाश स्वीकृति अनुसार')}</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            उपरोक्त विषयांतर्गत एवं संदर्भानुसार लेख है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, <strong>${v('f_prev','निर्धारित कार्य/अवकाश उपरांत')}</strong> आज दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> को <strong>${v('f_session','पूर्वाह्न')}</strong> में शास. उच्च. मा. वि. बोरिद में अपना कार्यभार ग्रहण करता/करती हूँ। कृपया कार्यभार ग्रहण प्रतिवेदन स्वीकार करने की कृपा करें।
+          </div>
+          ${enclBlock('सक्षम अधिकारी के आदेश की छायाप्रति (चिकित्सा अवकाश से वापसी पर फिटनेस प्रमाण-पत्र सहित)।')}
+          ${signTeacher}
+          ${officeBlock(`दिनांक ${fmtDate(document.getElementById('f_from').value)} (${v('f_session','पूर्वाह्न')}) को कार्यभार ग्रहण सत्यापित।`, 'full')}`;
+      }
+
+      // 11. Relieving Report (Encl + DDO/BEO/DEO Copy)
+      if (type === 'relieving') {
+        return `
+          <div class="ps-head">कार्यमुक्ति प्रतिवेदन (Relieving Report)</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> कार्यमुक्त करने के संबंध में निवेदन।</div>
+          <div class="ps-row"><strong>संदर्भ :-</strong> ${v('f_orderNo')}</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            उपरोक्त संदर्भित आदेश के परिपालन में मुझे <strong>${v('f_dest')}</strong> में उपस्थित होना है। अतः मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, आज दिनांक <strong>${fmtDate(document.getElementById('f_from').value)}</strong> को <strong>${v('f_session','अपराह्न')}</strong> में संस्था से कार्यमुक्त होने का निवेदन करता/करती हूँ। मेरे पास संस्था का कोई शासकीय अभिलेख/सामग्री लंबित नहीं है।
+          </div>
+          ${enclBlock('सक्षम अधिकारी के आदेश की छायाप्रति।')}
+          ${signTeacher}
+          ${officeBlock(`संबंधित को दिनांक ${fmtDate(document.getElementById('f_from').value)} (${v('f_session','अपराह्न')}) को कार्यमुक्त किया जाता है।`, 'full')}`;
+      }
+
+      // 12. NOC / Exam Permission (Addressed to Principal, Forwarded to DEO + Full Copy)
+      if (type === 'noc') {
+        return `
+          <div class="ps-head">परीक्षा अनुमति / अनापत्ति प्रमाण-पत्र (NOC) आवेदन</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> ${v('f_purpose')} प्रदान करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, शास. उच्च. मा. वि. बोरिद में कार्यरत हूँ। मैं <strong>${v('f_detail')}</strong> हेतु आवेदन/सम्मिलित होना चाहता/चाहती हूँ। इससे शाला के नियमित अध्यापन कार्य पर कोई प्रतिकूल प्रभाव नहीं पड़ेगा। अतः मेरा आवेदन उच्च कार्यालय को विभागीय अनुमति / NOC हेतु अग्रेषित करने की कृपा करें।
+          </div>
+          ${enclBlock('निर्धारित अनुमति/NOC प्रपत्र, परीक्षा/विज्ञापन सूचना एवं नियुक्ति आदेश की छायाप्रति।')}
+          ${signTeacher}
+          ${officeBlock('विवरण सही है एवं कोई विभागीय जांच लंबित नहीं है। जिला शिक्षा अधिकारी को विभागीय अनुमति हेतु सादर अग्रेषित।', 'full')}`;
+      }
+
+      // 13. Salary / Experience Cert (DDO copy only)
+      if (type === 'salary_cert') {
+        const ct = v('f_certType', 'वेतन प्रमाण-पत्र');
+        const reason = formatReason(rawReason, 'आवश्यक वित्तीय/बैंक कार्य हेतु');
+        return `
+          <div class="ps-head">${ct} प्रदान करने हेतु आवेदन पत्र</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> ${ct} प्रदान करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, आपके विद्यालय में नियमित रूप से कार्यरत हूँ। मुझे <strong>${reason}</strong> ${ct} की अत्यंत आवश्यकता है। अतः कृपया मुझे उक्त प्रमाण-पत्र जारी करने की कृपा करें।
+          </div>
+          ${signTeacher}
+          ${officeBlock('लिपिक / लेखा शाखा अभिलेखानुसार प्रमाण-पत्र तैयार कर प्रस्तुत करें।', 'ddo')}`;
+      }
+
+      // 14. Bank / Mobile / Service Update (Encl + DDO copy)
+      if (type === 'bank_update') {
+        return `
+          <div class="ps-head">सेवा अभिलेख / बैंक खाता / मोबाइल सुधार आवेदन</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> मेरे ${v('f_fieldType')} को अद्यतन (Update) करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, के कार्यालयीन / ई-कोष अभिलेख में <strong>${v('f_fieldType')}</strong> में निम्नानुसार संशोधन करने की कृपा करें :
+          </div>
+          <div class="ps-row" style="padding-left:60px;"><strong>• पुराना विवरण :</strong> ${v('f_oldVal')}</div>
+          <div class="ps-row" style="padding-left:60px;"><strong>• नया सही विवरण :</strong> ${v('f_newVal')}</div>
+          ${enclBlock('बैंक पासबुक / आधार कार्ड की स्वप्रमाणित छायाप्रति।')}
+          ${signTeacher}
+          ${officeBlock('संलग्न दस्तावेज़ों से मिलान कर अभिलेख में सुधार करें।', 'ddo')}`;
+      }
+
+      // 15. TC / CC (Student/Parent -> Principal only)
+      if (type === 'tc_cc') {
+        const reason = formatReason(rawReason, 'उच्च शिक्षा / अन्यत्र प्रवेश हेतु');
+        return `
+          <div class="ps-head">शाला स्थानांतरण (TC) एवं चरित्र प्रमाण-पत्र (CC) आवेदन</div>
+          ${addrPrincipal}
+          <div class="ps-row"><strong>विषय :-</strong> शाला स्थानांतरण प्रमाण-पत्र (TC) एवं चरित्र प्रमाण-पत्र प्रदान करने बाबत्।</div>
+          <div class="ps-row">महोदय,</div>
+          <div class="ps-body">
+            सविनय निवेदन है कि मेरा पुत्र / मेरी पुत्री <strong>${v('f_stuName')}</strong> (पिता : <strong>${v('f_father')}</strong>), कक्षा <strong>${v('f_cls')}</strong>, दाखिल-खारिज क्रमांक <strong>${v('f_admNo','________')}</strong>, आपके विद्यालय का विद्यार्थी रहा/रही है। मुझे <strong>${reason}</strong> शाला स्थानांतरण प्रमाण-पत्र (TC) एवं चरित्र प्रमाण-पत्र (CC) प्रदान करने की कृपा करें।
+          </div>
+          ${enclBlock('पिछली कक्षा की अंकसूची / आधार की प्रति (आवश्यकतानुसार)।')}
+          <div class="ps-sign">
+            <div>दिनांक : ${today}</div>
+            <div style="text-align:center;">
+              प्रार्थी (अभिभावक / विद्यार्थी)<br/><br/>
+              हस्ताक्षर : ___________________<br/>
+              नाम : ${v('f_father')}
+            </div>
+          </div>
+          ${officeBlock('अदेय (No Dues) जांच उपरांत TC एवं चरित्र प्रमाण-पत्र जारी किया जाए।', null)}`;
+      }
+
+      // 16. Custom / General Application
+      const customEncl = v('f_encl_custom', '');
+      return `
+        <div class="ps-head">आवेदन पत्र</div>
+        ${addrPrincipal}
+        <div class="ps-row"><strong>विषय :-</strong> ${v('f_subject','आवश्यक कार्यवाही हेतु निवेदन बाबत्।')}</div>
+        <div class="ps-row">महोदय,</div>
+        <div class="ps-body">
+          सविनय निवेदन है कि मैं <strong>${name}</strong>${codeStr}, पद <strong>${post}</strong>, आपके विद्यालय में कार्यरत हूँ। ${v('f_body','(यहाँ अपना मुख्य निवेदन लिखें...)').replace(/\n/g, '<br/>')}
+        </div>
+        <div class="ps-body">अतः महोदय से निवेदन है कि आवश्यक कार्यवाही करने की कृपा करें।</div>
+        ${enclBlock(customEncl)}
+        ${signTeacher}
+        ${officeBlock('आवश्यक कार्यवाही हेतु।', null)}`;
+    }
+
+    function updateLivePreview() {
+      const html = buildLetterHTML();
+      document.getElementById('livePreview').innerHTML = html;
+      document.getElementById('printSheet').innerHTML = html;
+    }
+
+    function printCurrentLetter() {
+      updateLivePreview();
+      window.print();
+    }
+
+    renderForms();
+
+    /* ==== नेटिव ऐप जैसा एक-एक कदम Back Navigation ==== */
+    (function initFormsBackNav() {
+      let formsFromPop = false;
+      function formsPush(mode, cat) {
+        if (formsFromPop) return;
+        const st = { mode: mode || 'pdf', cat: cat || 'all' };
+        const cur = history.state || {};
+        if (cur.mode === st.mode && cur.cat === st.cat) return;
+        history.pushState(st, '', '#' + st.mode + '-' + st.cat);
+      }
+      try {
+        if (!history.state || !history.state.mode) {
+          history.replaceState({ mode: 'pdf', cat: currentCat || 'all' }, '', '#pdf-all');
+        }
+      } catch (e) {}
+
+      const _origSwitchMode = switchMode;
+      switchMode = function (mode) {
+        formsPush(mode, currentCat);
+        return _origSwitchMode.apply(this, arguments);
+      };
+
+      const _origSetTab = setTab;
+      setTab = function (cat, btn) {
+        formsPush('pdf', cat);
+        return _origSetTab.apply(this, arguments);
+      };
+
+      window.addEventListener('popstate', (event) => {
+        formsFromPop = true;
+        try {
+          const st = event.state || { mode: 'pdf', cat: 'all' };
+          switchMode(st.mode || 'pdf');
+          if ((st.mode || 'pdf') === 'pdf') {
+            currentCat = st.cat || 'all';
+            document.querySelectorAll('.tab-btn').forEach(b => {
+              const oc = b.getAttribute('onclick') || '';
+              b.classList.toggle('active', oc.includes("'" + currentCat + "'"));
+            });
+            renderForms();
+          }
+        } finally {
+          formsFromPop = false;
+        }
+      });
+    })();
+  </script>
+<style id="ss3dDockInlineStyle">
+@media screen {
+  body { padding-bottom: 102px !important; }
+  .ss-dock-3d {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    max-width: 440px !important;
+    width: auto !important;
+    transform: none !important;
+    margin: 0 auto !important;
+    z-index: 99999 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 5px !important;
+    padding: 8px 8px !important;
+    border-radius: 28px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(238,243,251,0.94) 100%) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255,255,255,0.98) !important;
+    box-shadow:
+      0 22px 40px -10px rgba(15, 37, 71, 0.28),
+      0 8px 18px -6px rgba(15, 37, 71, 0.16),
+      0 0 0 1px rgba(15, 37, 71, 0.06),
+      inset 0 2.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -4px 8px rgba(15, 37, 71, 0.09) !important;
+  }
+  .ss-dock-btn {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 7px 4px 6px !important;
+    border: 0 !important;
+    border-radius: 20px !important;
+    background: transparent !important;
+    color: #5b6b82 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+  }
+  .ss-dock-btn:active { transform: translateY(2px) scale(0.92) !important; }
+  .ss-dock-ico {
+    width: 34px !important;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+  }
+  .ss-dock-btn.active {
+    color: #0f2547 !important;
+    background: linear-gradient(180deg, #ffffff 0%, #e8f0fc 100%) !important;
+    box-shadow:
+      0 8px 16px -4px rgba(29, 78, 216, 0.28),
+      0 0 0 1px rgba(255,255,255,0.9),
+      inset 0 2px 0 #ffffff,
+      inset 0 -3px 5px rgba(15, 37, 71, 0.09) !important;
+    transform: translateY(-4px) !important;
+  }
+  .ss-dock-btn.active .ss-dock-ico {
+    background: linear-gradient(145deg, #0f2547 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    box-shadow:
+      0 8px 16px -4px rgba(29, 78, 216, 0.5),
+      inset 0 1.5px 0 rgba(255,255,255,0.42),
+      inset 0 -2px 3px rgba(0,0,0,0.22) !important;
+  }
+}
+@media print {
+  .ss-dock-3d { display: none !important; }
+  body { padding-bottom: 0 !important; }
+}
+</style>
+<nav class="ss-dock-3d" aria-label="मुख्य नेविगेशन">
+  <a class="ss-dock-btn active" href="./index.html?tab=home">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg></span>
+    <span>होम</span>
+  </a>
+  <a class="ss-dock-btn" href="./index.html?tab=search">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <span>खोजें</span>
+  </a>
+  <a class="ss-dock-btn" href="./index.html?tab=notice">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+    <span>सूचनाएँ</span>
+  </a>
+  <a class="ss-dock-btn" href="./index.html?tab=profile">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <span>प्रोफ़ाइल</span>
+  </a>
+</nav>
+</body>
+</html>

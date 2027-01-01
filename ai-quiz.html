@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SMART SCHOOL • AI क्विज़ एवं ऑनलाइन परीक्षा</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f3f6fb;color:#172b45;padding:12px 12px 36px}
+  .wrap{max-width:700px;margin:0 auto}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0c274c,#174878);color:#fff;padding:14px 16px;border-radius:16px;margin-bottom:12px}
+  .top-bar h2{margin:0;font-size:17px;color:#fde047}
+  .top-bar small{display:block;font-size:11px;color:#dbeafe;margin-top:2px}
+  .back-btn{background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:bold;cursor:pointer;text-decoration:none;white-space:nowrap}
+
+  /* मुख्य 2 मोड टैब */
+  .main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .main-tab-btn{border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:13px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s}
+  .main-tab-btn.active{background:linear-gradient(135deg,#0c274c,#1d4ed8);color:#fff;border-color:#1d4ed8;box-shadow:0 4px 12px rgba(29,78,216,0.22)}
+
+  /* बुक क्विज़ के 3 सब-टैब */
+  .sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+  .sub-tab-btn{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:11px;padding:10px 4px;font-size:12px;font-weight:800;cursor:pointer}
+  .sub-tab-btn.active{background:#0f766e;color:#fff;border-color:#0f766e}
+
+  .card{background:#fff;border:1px solid #e2e8f0;border-top:4px solid #102f55;border-radius:16px;padding:15px;box-shadow:0 6px 20px rgba(16,47,85,0.06);margin-bottom:12px}
+  .field{margin:11px 0}
+  .field label{display:block;font-size:13px;font-weight:bold;color:#1e3a8a;margin-bottom:5px}
+  .field select,.field input[type="text"],.field input[type="number"],.field textarea{width:100%;min-height:43px;border:1.5px solid #cbd5e1;border-radius:11px;padding:9px 12px;background:#f8fafc;color:#0f172a;font-size:13.5px;font-weight:600;font-family:inherit}
+  .field textarea{min-height:110px;resize:vertical;line-height:1.5;font-weight:500}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .primary-btn{width:100%;border:0;border-radius:12px;padding:13px 16px;margin-top:8px;background:linear-gradient(110deg,#102f55,#286ba8);color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+  .primary-btn:disabled{opacity:0.55;cursor:not-allowed}
+  .secondary-btn{width:100%;border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 12px;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer}
+  .small-btn{border:1px solid #94a3b8;border-radius:8px;padding:5px 10px;background:#f1f5f9;color:#0f172a;font-size:11.5px;font-weight:700;cursor:pointer}
+  .wa-btn{background:linear-gradient(110deg,#15803d,#16a34a)}
+  .copy-btn{background:linear-gradient(110deg,#1d4ed8,#2563eb)}
+  .test-btn{background:linear-gradient(110deg,#b45309,#d97706)}
+  .teal-btn{background:linear-gradient(110deg,#0f766e,#0d9488)}
+
+  .chk-row{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;background:#f1f5f9;border-radius:10px;font-size:13px;font-weight:bold;color:#0f172a;cursor:pointer}
+  .chk-row input{width:18px;height:18px;cursor:pointer}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;display:none}
+  .msg.show{display:block}
+  .msg.info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+  .msg.error{background:#fef2f2;color:#b91c1c;border:1px solid #fecdd3}
+  .msg.success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+  .hidden{display:none!important}
+
+  .q-card{background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:12px;padding:11px;margin-bottom:10px}
+  .q-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+  .q-title{font-size:14px;font-weight:bold;color:#0f172a}
+  .del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:bold;cursor:pointer;flex-shrink:0}
+  .opt-item{font-size:12.5px;padding:6px 9px;margin:4px 0;border-radius:8px;color:#334155}
+  .opt-right{background:#dcfce7;color:#14532d;font-weight:bold;border:1px solid #86efac}
+  .live-score-box{display:flex;justify-content:center;gap:14px;margin-top:10px;background:rgba(255,255,255,0.16);padding:9px;border-radius:12px;font-size:14px;font-weight:bold;width:100%}
+  .stu-opt-btn{display:block;width:100%;text-align:left;padding:11px 13px;margin:7px 0;border-radius:11px;border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;font-size:13.5px;font-weight:600;cursor:pointer;transition:all 0.2s}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:800;background:#e0f2fe;color:#0369a1}
+  .pill.green{background:#dcfce7;color:#166534}
+  .divider{height:1px;background:#e2e8f0;margin:14px 0}
+  .result-hero{background:linear-gradient(135deg,#0c274c,#15803d);color:#fff;border-radius:16px;padding:18px;text-align:center}
+  .result-hero h3{margin:0 0 6px;font-size:18px;color:#fde047}
+  .result-hero p{margin:0 0 14px;font-size:13px;color:#e2e8f0}
+  .result-total{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .result-total div{background:rgba(255,255,255,0.14);border-radius:12px;padding:10px 6px}
+  .result-total strong{display:block;font-size:17px;color:#fff}
+  .result-total small{font-size:11px;color:#dbeafe}
+  .radio-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border:1.5px solid #cbd5e1;border-radius:11px;background:#f8fafc;font-size:13.5px;font-weight:600;cursor:pointer}
+  .radio-row input{width:18px;height:18px;cursor:pointer;flex-shrink:0}
+  .timer-pill{background:#ffffff;color:#0c274c;padding:6px 12px;border-radius:12px;font-weight:900;font-size:15px;border:2px solid #fde047;white-space:nowrap}
+
+  /* 🎮 विद्यार्थी मनोरंजन व गेमिफिकेशन स्टाइल */
+  #confettiCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9999; }
+  .fun-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
+  .fun-pill { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:4px 11px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px; }
+  .sound-btn { cursor:pointer; background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:4px 11px; font-size:12px; font-weight:700; }
+  .lifeline-btn { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(217,119,6,.3); }
+  .lifeline-btn:disabled { background:#cbd5e1; color:#64748b; cursor:not-allowed; box-shadow:none; }
+  .q-head-row { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px; }
+  .stu-opt-eliminated { opacity:0.25 !important; text-decoration:line-through !important; pointer-events:none !important; background:#f1f5f9 !important; }
+  .cert-box { margin-top:14px; background:linear-gradient(135deg,#fffbeb,#fef3c7); border:2px solid #f59e0b; border-radius:16px; padding:14px; text-align:center; color:#78350f; }
+  .cert-btn { background:linear-gradient(135deg,#b45309,#d97706); color:#fff; border:none; border-radius:12px; padding:11px 16px; font-size:14px; font-weight:800; cursor:pointer; width:100%; margin-top:8px; box-shadow:0 4px 12px rgba(180,83,9,.28); }
+  .badge-ribbon { display:inline-block; background:#fef08a; color:#854d0e; border:1px solid #facc15; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:800; margin-top:8px; }
+</style>
+ <meta name="theme-color" content="#ffffff">
+<style id="nvWhiteQuizTheme">
+  body { background: #ffffff !important; color: #0f172a !important; }
+  .top-bar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #0f172a !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+  .top-bar h2 { color: #0b2447 !important; }
+  .top-bar small { color: #1d4ed8 !important; }
+  .top-bar .back-btn,
+  #stuBackBtn,
+  #pubTestErrorBox a[href="./index.html"] { display: none !important; }
+  .main-tab-btn,
+  .sub-tab-btn {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    color: #334155 !important;
+  }
+  .main-tab-btn.active {
+    background: #0b2447 !important;
+    border-color: #0b2447 !important;
+    color: #ffffff !important;
+  }
+  .sub-tab-btn.active {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+  }
+  .card, .q-card {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+  }
+  .field select, .field input, .field textarea {
+    background: #ffffff !important;
+    border: 1px solid #d5deeb !important;
+  }
+</style>
+  <!-- Firebase Firestore Bridge (Auto-Connected) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-bridge.js"></script>
+</head>
+<body>
+
+<!-- ==================== 1. शिक्षक कार्य क्षेत्र (AI क्विज़ + ऑनलाइन परीक्षा बैंक) ==================== -->
+<div class="wrap" id="teacherQuizWrap">
+  <div class="top-bar">
+    <div>
+      <h2>🤖 AI क्विज़ एवं ऑनलाइन परीक्षा</h2>
+      <small>CGBSE कक्षा 9वीं से 12वीं • बिना लिमिट प्रश्न-बैंक व WhatsApp टेस्ट</small>
+    </div>
+    <a href="./index.html" class="back-btn">← मुख्य ऐप</a>
+  </div>
+
+  <!-- मुख्य 2 मोड चुनने के टैब -->
+  <div class="main-tabs">
+    <button type="button" id="mainTabAiBtn" class="main-tab-btn active" onclick="switchMainMode('ai')">🤖 AI डेली क्विज़</button>
+    <button type="button" id="mainTabBankBtn" class="main-tab-btn" onclick="switchMainMode('bank')">📝 ऑनलाइन टेस्ट व बैंक</button>
+  </div>
+
+  <!-- ========= मोड A: AI डेली क्विज़ ========= -->
+  <div id="aiQuizSection">
+    <div class="card">
+      <div class="field">
+        <label for="quizClass">1. कक्षा चुनें</label>
+        <select id="quizClass" onchange="onClassSelect()">
+          <option value="">— कक्षा चुनें (9वीं से 12वीं) —</option>
+          <option value="9">कक्षा 9वीं</option>
+          <option value="10">कक्षा 10वीं</option>
+          <option value="11">कक्षा 11वीं</option>
+          <option value="12">कक्षा 12वीं</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="streamField">
+        <label for="quizStream">2. संकाय (Stream) चुनें</label>
+        <select id="quizStream" onchange="onStreamSelect()">
+          <option value="">— संकाय चुनें —</option>
+          <option value="कला">कला (Arts)</option>
+          <option value="विज्ञान">विज्ञान (Science)</option>
+          <option value="वाणिज्य">वाणिज्य (Commerce)</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="subjectField">
+        <label for="quizSubject">विषय चुनें (मास्टर शीट से)</label>
+        <select id="quizSubject" onchange="onSubjectSelect()">
+          <option value="">— विषय चुनें —</option>
+        </select>
+      </div>
+
+      <!-- भूगोल चुने जाने पर अपने-आप दिखने वाला 3D विश्व मानचित्र शेयर बॉक्स -->
+      <div class="hidden" id="geo3dMapBoxAi" style="margin:10px 0;padding:12px;border-radius:12px;background:#ecfeff;border:1.5px solid #67e8f9;">
+        <div style="font-size:13.5px;font-weight:800;color:#0e7490;margin-bottom:4px;">🌍 विश्व मानचित्र 3D ग्लोब (भूगोल विशेष)</div>
+        <div style="font-size:11.5px;color:#155e75;margin-bottom:8px;">छात्रों को सभी 13 श्रेणियाँ 3D पृथ्वी पर ज़ूम करके दिखाने के लिए लिंक शेयर करें:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="secondary-btn" style="background:#ffffff;color:#0369a1;border-color:#7dd3fc;padding:8px 6px;font-size:12px;" onclick="openWorldMap3d()">🌍 3D ग्लोब खोलें</button>
+          <button type="button" class="primary-btn wa-btn" style="margin:0;padding:8px 6px;font-size:12px;" onclick="shareWorldMap3dWhatsApp()">🟢 WhatsApp भेजें</button>
+        </div>
+        <button type="button" class="secondary-btn" id="copyGeoMapBtnAi" style="margin-top:6px;background:#ffffff;color:#1e3a8a;border-color:#93c5fd;padding:7px 8px;font-size:12px;" onclick="copyWorldMap3dLink('copyGeoMapBtnAi')">📋 3D मानचित्र लिंक कॉपी करें</button>
+      </div>
+
+      <div class="field hidden" id="chapterField">
+        <label for="quizChapter">अध्याय चुनें (CGBSE / NCERT अनुसार)</label>
+        <select id="quizChapter">
+          <option value="">— अध्याय चुनें —</option>
+        </select>
+      </div>
+
+      <div class="hidden" id="actionArea">
+        <div class="field">
+          <label for="quizCount">प्रश्नों की संख्या (केवल बहुविकल्पीय - MCQs)</label>
+          <select id="quizCount">
+            <option value="5">5 प्रश्न</option>
+            <option value="10" selected>10 प्रश्न</option>
+            <option value="15">15 प्रश्न</option>
+          </select>
+        </div>
+
+        <button type="button" class="primary-btn" id="genPreviewBtn" onclick="generatePreviewQuiz()">
+          👀 प्रश्न बनाएं और पहले देखें (Preview)
+        </button>
+      </div>
+
+      <div id="quizMsg" class="msg"></div>
+
+      <div id="previewBox" class="hidden" style="margin-top:16px;padding-top:12px;border-top:1.5px solid #e2e8f0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <strong style="color:#0c274c;font-size:15px">📋 प्रश्न समीक्षा (भेजने से पहले जांचें)</strong>
+          <span id="previewBadge" class="pill"></span>
+        </div>
+        <div id="previewList"></div>
+
+        <label class="chk-row">
+          <input type="checkbox" id="includeAnswerKey" checked>
+          <span>सबसे नीचे उत्तर कुंजी (Answer Key) साथ में जोड़ें</span>
+        </label>
+
+        <button type="button" class="primary-btn wa-btn" onclick="shareQuizToWhatsApp()">
+          📲 सिंपल टेक्स्ट WhatsApp पर भेजें
+        </button>
+
+        <button type="button" class="primary-btn copy-btn" onclick="copyQuizText()">
+          📋 सिंपल टेक्स्ट कॉपी करें
+        </button>
+
+        <button type="button" class="primary-btn test-btn" onclick="startLocalStudentTest()">
+          📝 यहीं स्टूडेंट टेस्ट शुरू करें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= मोड B: ऑनलाइन टेस्ट व प्रश्न-बैंक ========= -->
+  <div id="bankQuizSection" class="hidden">
+    <div class="sub-tabs">
+      <button type="button" id="bqTabScanBtn" class="sub-tab-btn active" onclick="switchBookQuizTab('scan')">📋 प्रश्न जोड़ें</button>
+      <button type="button" id="bqTabTestBtn" class="sub-tab-btn" onclick="switchBookQuizTab('test')">📲 WhatsApp टेस्ट</button>
+      <button type="button" id="bqTabResBtn" class="sub-tab-btn" onclick="switchBookQuizTab('results')">📊 परिणाम देखें</button>
+    </div>
+
+    <!-- सब-टैब 1: पेस्ट से प्रश्न बनाएं (बिना API, बिना लिमिट) -->
+    <div id="bqScanSection">
+      <div class="card" style="border-top-color:#0f766e;">
+        <h3 style="margin:0 0 6px;font-size:15.5px;color:#0c274c;">📋 पेस्ट किए गए प्रश्नों को ऑनलाइन टेस्ट फॉर्मेट में बदलें</h3>
+        <p style="margin:0 0 10px;font-size:12px;color:#475569;">Gemini या किताब से कॉपी किए गए प्रश्न-उत्तर पेस्ट करें—तुरंत बिना किसी लिमिट के तैयार हो जाएंगे।</p>
+
+        <div class="grid-2">
+          <div class="field" style="margin:0;">
+            <label>कक्षा</label>
+            <select id="bqScanClass" onchange="onBqScanClassChange()">
+              <option value="">कक्षा चुनें</option>
+              <option value="9">कक्षा 9वीं</option>
+              <option value="10">कक्षा 10वीं</option>
+              <option value="11">कक्षा 11वीं</option>
+              <option value="12">कक्षा 12वीं</option>
+            </select>
+          </div>
+          <div class="field hidden" id="bqScanStreamWrap" style="margin:0;">
+            <label>संकाय</label>
+            <select id="bqScanStream" onchange="loadBqSubjects('scan')">
+              <option value="">संकाय चुनें</option>
+              <option value="कला">कला</option>
+              <option value="विज्ञान">विज्ञान</option>
+              <option value="वाणिज्य">वाणिज्य</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>विषय</label>
+          <select id="bqScanSubject" onchange="loadBqSavedChapters('scan')">
+            <option value="">पहले कक्षा चुनें</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>पाठ / अध्याय का नाम</label>
+          <select id="bqScanChapter">
+            <option value="">पहले विषय चुनें</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>कॉपी किए गए प्रश्न और उत्तर यहाँ पेस्ट करें</label>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button type="button" class="secondary-btn" style="background:#ecfdf5;color:#065f46;border-color:#6ee7b7;" onclick="pasteTextToBqBox()">📋 क्लिपबोर्ड से पेस्ट करें</button>
+            <button type="button" class="secondary-btn" style="background:#fff1f2;color:#9f1239;border-color:#fecdd3;" onclick="$('bqPasteRawText').value=''">🗑️ बॉक्स साफ़ करें</button>
+          </div>
+          <textarea id="bqPasteRawText" rows="7" placeholder="यहाँ प्रश्न, चारों विकल्प (क, ख, ग, घ या A, B, C, D) और उत्तर पेस्ट करें...&#10;&#10;उदाहरण:&#10;1. निम्नलिखित में से किस महाद्वीप में जनसंख्या वृद्धि सर्वाधिक है?&#10;(क) अफ्रीका (ख) एशिया (ग) दक्षिण अमेरिका (घ) उत्तरी अमेरिका&#10;उत्तर: (क) अफ्रीका"></textarea>
+        </div>
+
+        <button type="button" id="bqScanBtn" class="primary-btn teal-btn" onclick="extractBqFromPhotoNow()">⚡ तुरंत प्रश्न तैयार करें</button>
+        <div id="bqScanMessage" class="msg"></div>
+      </div>
+
+      <!-- निकाले गए प्रश्नों की समीक्षा और शीट में सहेजना -->
+      <div id="bqExtractedWrap" class="card hidden" style="border-top-color:#16a34a;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h4 style="margin:0;color:#166534;">✅ तैयार प्रश्न (<span id="bqExtractedCount">0</span>)</h4>
+          <button type="button" class="small-btn" onclick="toggleAllBqExtracted()">सभी चुनें / हटाएँ</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:12px;color:#475569;">ज़रूरत हो तो प्रश्न या उत्तर सुधार लें, फिर नीचे से प्रश्न-बैंक में सहेजें।</p>
+        <div id="bqExtractedList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button type="button" id="bqSaveBankBtn" class="primary-btn wa-btn" style="margin-top:14px;" onclick="saveBqToBankNow()">💾 चुने गए प्रश्न शीट में सहेजें</button>
+        <div id="bqSaveBankMessage" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- सब-टैब 2: WhatsApp असली परीक्षा लिंक बनाएँ -->
+    <div id="bqTestSection" class="hidden">
+      <div class="card" style="border-top-color:#1d4ed8;">
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:#0c274c;">📲 WhatsApp ऑनलाइन परीक्षा तैयार करें</h3>
+
+        <div class="grid-2">
+          <div class="field" style="margin:0;">
+            <label>कक्षा</label>
+            <select id="bqTestClass" onchange="onBqTestClassChange()">
+              <option value="">कक्षा चुनें</option>
+              <option value="9">कक्षा 9वीं</option>
+              <option value="10">कक्षा 10वीं</option>
+              <option value="11">कक्षा 11वीं</option>
+              <option value="12">कक्षा 12वीं</option>
+            </select>
+          </div>
+          <div class="field hidden" id="bqTestStreamWrap" style="margin:0;">
+            <label>संकाय</label>
+            <select id="bqTestStream" onchange="loadBqSubjects('test')">
+              <option value="">संकाय चुनें</option>
+              <option value="कला">कला</option>
+              <option value="विज्ञान">विज्ञान</option>
+              <option value="वाणिज्य">वाणिज्य</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>विषय</label>
+          <select id="bqTestSubject" onchange="loadBqSavedChapters('test')">
+            <option value="">पहले कक्षा चुनें</option>
+          </select>
+        </div>
+
+        <!-- भूगोल चुने जाने पर अपने-आप दिखने वाला 3D विश्व मानचित्र शेयर बॉक्स -->
+        <div class="hidden" id="geo3dMapBoxTest" style="margin:10px 0;padding:12px;border-radius:12px;background:#ecfeff;border:1.5px solid #67e8f9;">
+          <div style="font-size:13.5px;font-weight:800;color:#0e7490;margin-bottom:4px;">🌍 विश्व मानचित्र 3D ग्लोब (भूगोल विशेष)</div>
+          <div style="font-size:11.5px;color:#155e75;margin-bottom:8px;">ऑनलाइन टेस्ट के साथ छात्रों को 3D विश्व मानचित्र का सीधा लिंक भेजें:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="secondary-btn" style="background:#ffffff;color:#0369a1;border-color:#7dd3fc;padding:8px 6px;font-size:12px;" onclick="openWorldMap3d()">🌍 3D ग्लोब खोलें</button>
+            <button type="button" class="primary-btn wa-btn" style="margin:0;padding:8px 6px;font-size:12px;" onclick="shareWorldMap3dWhatsApp()">🟢 WhatsApp भेजें</button>
+          </div>
+          <button type="button" class="secondary-btn" id="copyGeoMapBtnTest" style="margin-top:6px;background:#ffffff;color:#1e3a8a;border-color:#93c5fd;padding:7px 8px;font-size:12px;" onclick="copyWorldMap3dLink('copyGeoMapBtnTest')">📋 3D मानचित्र लिंक कॉपी करें</button>
+        </div>
+
+        <div class="field">
+          <label>सहेजा गया पाठ चुनें</label>
+          <select id="bqTestChapterSelect">
+            <option value="">पहले विषय चुनें</option>
+          </select>
+        </div>
+
+        <button type="button" id="bqLoadChapterQBtn" class="secondary-btn" onclick="loadBqChapterQuestions()">📥 इस पाठ के प्रश्न लाएँ</button>
+        <div id="bqTestMessage" class="msg"></div>
+      </div>
+
+      <!-- पाठ के सहेजे गए प्रश्नों की सूची -->
+      <div id="bqTestQListWrap" class="card hidden" style="border-top-color:#2563eb;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h4 style="margin:0;color:#0c274c;">📋 परीक्षा के लिए प्रश्न चुनें (<span id="bqTestQCount">0</span>)</h4>
+          <button type="button" class="small-btn" onclick="toggleAllBqTestQ()">सभी चुनें / हटाएँ</button>
+        </div>
+
+        <div id="bqTestQList" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:2px;"></div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>परीक्षा का शीर्षक</label>
+          <input type="text" id="bqTestTitle" placeholder="जैसे: साप्ताहिक ऑनलाइन टेस्ट - पाठ 1">
+        </div>
+
+        <div class="grid-2">
+          <div class="field" style="margin:0;">
+            <label>समय (मिनट में)</label>
+            <input type="number" id="bqTestDuration" value="15" min="1" max="180">
+          </div>
+          <div class="field" style="margin:0;">
+            <label>सबमिट पर सही उत्तर</label>
+            <select id="bqTestShowAns">
+              <option value="YES">हाँ, दिखाएँ</option>
+              <option value="NO">नहीं, केवल अंक</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="bqCreateTestBtn" class="primary-btn wa-btn" style="margin-top:12px;" onclick="createBqWhatsAppTestNow()">🚀 छोटा लिंक व कोड बनाएँ</button>
+      </div>
+
+      <!-- बना हुआ लिंक और WhatsApp शेयर बॉक्स -->
+      <div id="bqShareBox" class="card hidden" style="background:#f0fdf4;border:2px solid #86efac;">
+        <h4 style="margin:0 0 6px;color:#166534;">🎉 WhatsApp परीक्षा लिंक तैयार है!</h4>
+        <div style="font-size:13px;color:#0c274c;margin-bottom:6px;">परीक्षा कोड: <strong id="bqGeneratedCode" style="background:#dcfce7;padding:3px 10px;border-radius:8px;font-size:15px;"></strong></div>
+        <input type="text" id="bqGeneratedLink" readonly style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid #86efac;background:#fff;font-size:12px;font-weight:bold;color:#1e3a8a;margin-bottom:10px;">
+        <div class="grid-2">
+          <button type="button" id="bqCopyLinkBtn" class="secondary-btn" onclick="copyBqTestLink()">📋 लिंक कॉपी करें</button>
+          <button type="button" id="bqWaShareBtn" class="primary-btn wa-btn" style="margin:0;" onclick="shareBqTestOnWhatsApp()">🟢 WhatsApp भेजें</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- सब-टैब 3: विद्यार्थियों के परीक्षा परिणाम देखें -->
+    <div id="bqResSection" class="hidden">
+      <div class="card" style="border-top-color:#d97706;">
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:#0c274c;">📊 ऑनलाइन परीक्षा परिणाम</h3>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="bqResCodeInput" placeholder="5 अक्षर का कोड लिखें (या खाली छोड़ें)" style="flex:1;min-height:43px;border:1.5px solid #cbd5e1;border-radius:11px;padding:8px 12px;text-transform:uppercase;font-weight:bold;">
+          <button type="button" id="bqLoadResBtn" class="primary-btn" style="width:auto;margin:0;padding:10px 18px;" onclick="loadBqTestResultsNow()">देखें</button>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field" style="margin:0;">
+            <label style="font-size:12px;">कक्षा फ़िल्टर</label>
+            <select id="bqResClassFilter" onchange="onBqResFilterChange('class')">
+              <option value="">सभी कक्षाएँ</option>
+              <option value="9">कक्षा 9वीं</option>
+              <option value="10">कक्षा 10वीं</option>
+              <option value="11">कक्षा 11वीं</option>
+              <option value="12">कक्षा 12वीं</option>
+            </select>
+          </div>
+          <div class="field hidden" id="bqResStreamWrap" style="margin:0;">
+            <label style="font-size:12px;">संकाय फ़िल्टर</label>
+            <select id="bqResStreamFilter" onchange="onBqResFilterChange('stream')">
+              <option value="">सभी संकाय</option>
+              <option value="कला">कला</option>
+              <option value="विज्ञान">विज्ञान</option>
+              <option value="वाणिज्य">वाणिज्य</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin:8px 0 0;">
+          <label style="font-size:12px;">विषय फ़िल्टर</label>
+          <select id="bqResSubjectFilter" onchange="renderFilteredBqResults()">
+            <option value="">सभी विषय</option>
+          </select>
+        </div>
+        <div id="bqResMessage" class="msg"></div>
+        <button type="button" id="bqShareResWaBtn" class="secondary-btn hidden" style="margin-top:10px;background:#ecfdf5;color:#166534;border-color:#86efac;" onclick="shareBqResultsWhatsApp()">📤 परिणाम सूची WhatsApp पर भेजें</button>
+      </div>
+      <div id="bqResList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. AI क्विज़ स्व-जांच स्टूडेंट मोड (?qdata=...) ==================== -->
+<div class="wrap hidden" id="studentQuizWrap">
+  <div class="top-bar" style="flex-direction:column;text-align:center">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <small style="color:#fde047;font-weight:bold">SMART SCHOOL • स्व-जांच टेस्ट</small>
+      <button type="button" id="stuBackBtn" class="back-btn hidden" onclick="backToTeacherView()">← वापस जाएं</button>
+    </div>
+    <h2 id="stuQuizTitle" style="margin:4px 0;color:#fff">अध्याय टेस्ट</h2>
+    <div class="live-score-box">
+      <span style="color:#86efac">✅ सही: <strong id="stuCorrect">0</strong></span>
+      <span style="color:#fca5a5">❌ गलत: <strong id="stuWrong">0</strong></span>
+      <span style="color:#fde047">📊 कुल: <strong id="stuTotal">0</strong></span>
+    </div>
+    <div class="fun-bar">
+      <span class="fun-pill">🔥 स्ट्रीक: <strong id="stuStreakBadge">0 दिन</strong></span>
+      <span class="fun-pill">⚡ 50-50 लाइफलाइन: <strong id="stuLifelineCount">2</strong></span>
+      <button type="button" id="stuSoundToggleBtn" class="sound-btn" onclick="toggleQuizSound()">🔊 ध्वनि चालू</button>
+    </div>
+  </div>
+  <div id="stuResultBox" class="hidden" style="margin-bottom:14px;"></div>
+  <div id="stuQuestionsList"></div>
+</div>
+
+<!-- ==================== 3. विद्यार्थी असली WhatsApp परीक्षा मोड (?test=कोड) ==================== -->
+<div class="wrap hidden" id="publicBookTestScreen">
+  <div class="top-bar">
+    <div>
+      <h2>SMART SCHOOL</h2>
+      <small style="color:#fde047;font-weight:bold;">ऑनलाइन असली परीक्षा मोड</small>
+    </div>
+    <div id="pubTestTimerBox" class="timer-pill hidden">⏱️ <span id="pubTestTimer">15:00</span></div>
+  </div>
+
+  <div id="pubTestLoading" class="card" style="text-align:center;padding:28px;">
+    <strong style="color:#0c274c;font-size:15px;">⏳ परीक्षा प्रश्न-पत्र लोड हो रहा है...</strong>
+  </div>
+
+  <div id="pubTestErrorBox" class="card hidden" style="text-align:center;border-top-color:#dc2626;">
+    <h4 style="color:#dc2626;margin:0 0 8px;">⚠️ परीक्षा लिंक उपलब्ध नहीं है</h4>
+    <p id="pubTestErrorMsg" style="font-size:13px;color:#475569;margin:0 0 12px;"></p>
+    <a href="./index.html" class="secondary-btn" style="display:inline-block;text-decoration:none;">मुख्य पोर्टल पर जाएँ</a>
+  </div>
+
+  <!-- चरण 1: विद्यार्थी विवरण व निर्देश -->
+  <div id="pubTestIntroBox" class="card hidden" style="border-top-color:#102f55;">
+    <span class="pill" id="pubTestCodeBadge">कोड: —</span>
+    <h3 id="pubTestTitle" style="margin:8px 0 4px;color:#0c274c;font-size:19px;">ऑनलाइन परीक्षा</h3>
+    <p id="pubTestMeta" style="font-size:12.5px;color:#475569;margin:0 0 12px;"></p>
+
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:12px;color:#92400e;margin-bottom:14px;line-height:1.6;">
+      <strong>📌 परीक्षा निर्देश:</strong><br>
+      • सभी प्रश्न अनिवार्य हैं। समय समाप्त होते ही परीक्षा अपने-आप सबमिट हो जाएगी।<br>
+      • परीक्षा शुरू करने के बाद पेज रीफ़्रेश या बंद न करें।
+    </div>
+
+    <div class="field">
+      <label>विद्यार्थी का पूरा नाम *</label>
+      <input type="text" id="pubTestStudentName" placeholder="अपना पूरा नाम लिखें">
+    </div>
+    <div class="field">
+      <label>पिता का नाम *</label>
+      <input type="text" id="pubTestFatherName" placeholder="पिता का पूरा नाम लिखें">
+    </div>
+    <div class="field">
+      <label>कक्षा *</label>
+      <select id="pubTestStudentClass">
+        <option value="9">कक्षा 9वीं</option>
+        <option value="10">कक्षा 10वीं</option>
+        <option value="11">कक्षा 11वीं</option>
+        <option value="12">कक्षा 12वीं</option>
+      </select>
+    </div>
+
+    <button type="button" id="pubTestStartBtn" class="primary-btn wa-btn" style="font-size:15px;" onclick="startPublicBookTestNow()">🚀 परीक्षा शुरू करें</button>
+  </div>
+
+  <!-- चरण 2: असली परीक्षा प्रश्न-पत्र -->
+  <div id="pubTestExamBox" class="hidden">
+    <div id="pubTestExamHeader" style="background:#0c274c;color:#fff;padding:11px 14px;border-radius:14px;margin-bottom:12px;font-size:12.5px;font-weight:bold;"></div>
+    <div id="pubTestQuestionsList"></div>
+    <button type="button" id="pubTestSubmitBtn" class="primary-btn wa-btn" style="margin-top:14px;padding:15px;font-size:15px;" onclick="submitPublicBookTestNow(false)">✅ परीक्षा सबमिट करें</button>
+  </div>
+
+  <!-- चरण 3: परीक्षा परिणाम कार्ड -->
+  <div id="pubTestResultBox" class="hidden">
+    <div id="pubTestScoreCard" class="result-hero"></div>
+    <div id="pubTestReviewList" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://smart-school-api.yugeshdiwan83.workers.dev";
+const $ = id => document.getElementById(id);
+
+function getActiveSessionToken() {
+  const keys = ["smartSchoolToken", "smartSchoolSession", "sessionToken", "token", "teacherToken", "userToken"];
+  for (const k of keys) {
+    const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+    if (v && String(v).trim()) return String(v).trim();
+  }
+  return "";
+}
+
+function getTeacherName() {
+  try {
+    const meta = JSON.parse(localStorage.getItem("smartSchoolTeacherMeta") || "null");
+    if (meta && meta.realName && String(meta.realName).trim()) return String(meta.realName).trim();
+  } catch (e) {}
+  const keys = ["smartSchoolName", "smartSchoolUserName", "currentUserName", "userName", "teacherName"];
+  for (const k of keys) {
+    const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+    if (v && String(v).trim()) return String(v).trim();
+  }
+  return "Teacher";
+}
+
+async function apiRequest(action, payload = {}) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...payload })
+  });
+  const json = await res.json();
+  if (json && json.success === false) {
+    throw new Error(json.message || "सर्वर त्रुटि हुई।");
+  }
+  return json.data !== undefined ? json.data : json;
+}
+
+function showBox(id, text, type = "info") {
+  const m = $(id);
+  if (!m) return;
+  m.textContent = text;
+  m.className = "msg show " + type;
+}
+function hideBox(id) {
+  const m = $(id);
+  if (m) m.className = "msg";
+}
+function setBtnLoading(id, loading, label) {
+  const b = $(id);
+  if (!b) return;
+  b.disabled = loading;
+  b.textContent = loading ? "⏳ कृपया प्रतीक्षा करें..." : label;
+}
+
+// ============================================================================
+// 📚 एकीकृत CGBSE / NCERT मानक पाठ-सूची (कक्षा 9वीं से 12वीं — इतिहास रहित)
+// ============================================================================
+const CHAPTER_BANK = {
+  "9": {
+    "हिन्दी": [
+      "1.1 जीवन नहीं मरा करता है", "1.2 गुल्ली-डंडा", "1.3 अपूर्व अनुभव",
+      "2.1 छत्तीसगढ़ी लोकगीत", "2.2 गद्दार कौन", "2.3 कलातीर्थ : खैरागढ़ का संगीत विश्वविद्यालय",
+      "3.1 बच्चे काम पर जा रहे हैं", "3.2 अकेली", "3.3 जामुन का पेड़", "3.4 रीढ़ की हड्डी",
+      "4.1 सुरुज टघलत हे", "4.2 लोककथाएँ", "4.3 नँदिया-नरवा मा तँउरत हे",
+      "5.1 ग्राम्य जीवन", "5.2 मेघालय का एक गाँव : मायलिनोंग", "5.3 बूढ़ी पृथ्वी का दुख",
+      "6.1 सी. वी. रमन", "6.2 प्लास्टिक : कल का खतरा, आज ही जागें", "6.3 विकसित भारत का स्वप्न",
+      "7.1 पद", "7.2 आ रही रवि की सवारी", "7.3 अखबार में नाम", "7.4 अपने हिस्से में लोग आकाश देखते हैं",
+      "पाठगत व्याकरण एवं रचना"
+    ],
+    "अंग्रेजी": [
+      "Unit 1 (A): The Jamun Tree", "Unit 1 (B): Beautiful Blue Planet", "Unit 1 (C): Saalumarada Thimmakka",
+      "Unit 2 (A): The Race", "Unit 2 (B): The Peaceful Game", "Unit 2 (C): Ashok Rathod's Football OSCAR",
+      "Unit 3 (A): India's Battle to Ban Chewing Tobacco", "Unit 3 (B): The Dentist and the Crocodile", "Unit 3 (C): Ayurveda",
+      "Unit 4 (A): The Eyes Have It", "Unit 4 (B): The Muddle Head", "Unit 4 (C): Mainpat",
+      "Unit 5 (A): Tattoos – A Tribal Heritage", "Unit 5 (B): Namaste", "Unit 5 (C): Hamaguchi",
+      "Grammar & Practice Exercises"
+    ],
+    "गणित": [
+      "अध्याय 1: गणित का इतिहास", "अध्याय 2: वास्तविक संख्याएँ", "अध्याय 3: घातांक", "अध्याय 4: बहुपद",
+      "अध्याय 5: एक चर का रैखिक समीकरण", "अध्याय 6: संख्याओं में भी खेल है", "अध्याय 7: राशियों की तुलना",
+      "अध्याय 8: त्रिकोणमितीय अनुपात एवं सर्वसमिकाएँ", "अध्याय 9: सरल रेखा एवं कोण", "अध्याय 10: त्रिभुजों की सर्वांगसमता",
+      "अध्याय 11: चतुर्भुज", "अध्याय 12: ज्यामितीय आकृतियों में रूपांतरण एवं सममिति", "अध्याय 13: ज्यामितीय रचनाएँ",
+      "अध्याय 14: वृत्त का त्रिज्यखण्ड एवं चाप की लंबाई", "अध्याय 15: घन और घनाभ", "अध्याय 16: आँकड़ों का प्रबंधन एवं विश्लेषण"
+    ],
+    "विज्ञान": [
+      "अध्याय 1: जैव विविधता एवं वर्गीकरण", "अध्याय 2: पदार्थ : प्रकृति एवं व्यवहार", "अध्याय 3: परमाणु संरचना",
+      "अध्याय 4: गति", "अध्याय 5: बल एवं गति के नियम", "अध्याय 6: जीवन की मौलिक इकाई : कोशिका",
+      "अध्याय 7: बहुकोशिकीय संरचना : ऊतक", "अध्याय 8: रासायनिक आबंधन", "अध्याय 9: रासायनिक सूत्र और मोल संकल्पना",
+      "अध्याय 10: रासायनिक अभिक्रियाएँ एवं समीकरण", "अध्याय 11: गुरुत्वाकर्षण", "अध्याय 12: कार्य एवं ऊर्जा",
+      "अध्याय 13: हमारा स्वास्थ्य", "अध्याय 14: ध्वनि", "अध्याय 15: हाइड्रोकार्बन",
+      "अध्याय 16: कोयला, पेट्रोलियम एवं पेट्रोरसायन", "अध्याय 17: प्राकृतवास (Habitat)", "अध्याय 18: कचरा और उसका प्रबंधन"
+    ],
+    "सामाजिक विज्ञान": [
+      "अध्याय 1: मानचित्रण और मानचित्र का अध्ययन", "अध्याय 2: भारत : एक सामान्य परिचय (प्राकृतिक स्वरूप)",
+      "अध्याय 3: भारत की जलवायु", "अध्याय 4: भारत की नदियाँ एवं अपवाह प्रणाली",
+      "अध्याय 5: प्राकृतिक वनस्पति एवं वनाश्रित समुदाय", "अध्याय 6: यूरोप और भारत में आधुनिक संस्कृति का उदय (1300-1800)",
+      "अध्याय 7: धर्मसुधार और प्रबोधन (1300-1800)", "अध्याय 8: लोकतांत्रिक एवं राष्ट्रवादी क्रान्तियाँ (1600-1900)",
+      "अध्याय 9: औद्योगिक क्रान्ति और सामाजिक बदलाव (1750-1900)", "अध्याय 10: उपनिवेशवाद",
+      "अध्याय 11: लोकतंत्र का विचार एवं विस्तार", "अध्याय 12: लोकतंत्र की प्रमुख विशेषताएँ",
+      "अध्याय 13: अधिकार", "अध्याय 14: जेंडर समानता और महिला अधिकार",
+      "अध्याय 15: आर्थिक क्रियाओं की समझ", "अध्याय 16: भारतीय अर्थव्यवस्था का स्वरूप (भाग-1)",
+      "अध्याय 17: भारतीय अर्थव्यवस्था का स्वरूप (भाग-2)", "अध्याय 18: उत्पादन कैसे होता है?"
+    ],
+    "संस्कृत": [
+      "पाठ 1: सम्भाषणम्", "पाठ 2: न त्यक्तव्यः अभ्यासः", "पाठ 3: छत्तीसगढस्य वनानि",
+      "पाठ 4: सुभाषितानि", "पाठ 5: प्रत्यभिज्ञानम्", "पाठ 6: सन्त श्रीगहिरागुरुः",
+      "पाठ 7: ब्रेललिपिः", "पाठ 8: सिकतासेतुः", "पाठ 9: रघुवंशम्", "पाठ 10: विश्वबन्धुत्वम्",
+      "पाठ 11: भारतीवसन्तगीतिः", "पाठ 12: लौहतुला", "पाठ 13: भ्रान्तो बालकः", "व्याकरणखण्डम्"
+    ]
+  },
+  "10": {
+    "हिन्दी": [
+      "चन्द्रगहना से लौटती बेर", "नर्मदा का उद्गम : अमरकंटक", "बादल को घिरते देखा है", "मैं मजदूर हूँ",
+      "जनतंत्र का जन्म", "अपनी-अपनी बीमारी", "माटीवाली", "कन्यादान", "घीसा", "पुरस्कार",
+      "अमर शहीद वीरनारायण सिंह", "गृहप्रवेश", "छत्तीसगढ़ की लोककलाएँ", "ये जिनगी फेर चमक जाए",
+      "मरिया", "शील के बरवै छंद", "जीवन का झरना", "एक था पेड़ और एक था ठूंठ", "साध",
+      "मध्ययुगीन काव्य (मीराबाई, संत दादू दयाल)", "मैं लेखक कैसे बना", "जेबकतरा", "गोधूलि",
+      "पाठगत व्याकरण", "हिन्दी साहित्य का इतिहास"
+    ],
+    "अंग्रेजी": [
+      "Unit 1 (A): Patriotism", "Unit 1 (B): How The Little Kite Learned To Fly?", "Unit 1 (C): A Great Moment For All Those Children",
+      "Unit 2 (A): The Never-Never Nest", "Unit 2 (B): Excuses, Excuses and Excuses", "Unit 2 (C): Uncle Podger Hangs a Picture",
+      "Unit 3 (A): The Girl Who Asked Why", "Unit 3 (B): Including All My Friends", "Unit 3 (C): An Open Letter To the Teacher From A Child With Autism",
+      "Unit 4 (A): Swami Is Expelled From School", "Unit 4 (B): About Me", "Unit 4 (C): Daddy's Enduring Script",
+      "Unit 5 (A): Swiss Family Robinson", "Unit 5 (C): Adventure of Ibn Batutta",
+      "Grammar: Determiners, Conjunctions, Adverbs & Punctuations", "Grammar: Tenses, Narration, Finite/Non-finite Verbs & Question Tags"
+    ],
+    "गणित": [
+      "अध्याय 1: बहुपद", "अध्याय 2: दो चरों का रैखिक समीकरण", "अध्याय 3: एक चर का द्विघात समीकरण",
+      "अध्याय 4: समांतर श्रेढ़ी", "अध्याय 5: अनुपात एवं समानुपात", "अध्याय 6: निर्देशांक ज्यामिति",
+      "अध्याय 7: आलेख", "अध्याय 8: बैंकिंग एवं कराधान", "अध्याय 9: त्रिकोणमितीय समीकरण एवं सर्वसमिकाएँ",
+      "अध्याय 10: ऊँचाई एवं दूरी", "अध्याय 11: ज्यामितीय आकृतियों में समरूपता", "अध्याय 12: वृत्त एवं स्पर्श रेखाएँ",
+      "अध्याय 13: ज्यामितीय रचनाएँ", "अध्याय 14: गणितीय कथनों की जाँच", "अध्याय 15: ठोस आकृतियों का पृष्ठीय क्षेत्रफल एवं आयतन",
+      "अध्याय 16: आँकड़ों का विश्लेषण"
+    ],
+    "संस्कृत": [
+      "अभ्यर्थना", "पाठ 1: वार्तालापः", "पाठ 2: लोष्ठशृगालयोः मित्रता", "पाठ 3: क्रियाकारककुतूहलम्",
+      "पाठ 4: बिलासा", "पाठ 5: यक्ष-युधिष्ठिर-संवादः", "पाठ 6: प्राणेभ्योऽपि प्रियः सुहृद्", "पाठ 7: सुभाषितानि",
+      "पाठ 8: स्वामी आत्मानन्दः", "पाठ 9: ओदनं सूक्तम्", "पाठ 10: परिवारः लघुः एव वरम्", "पाठ 11: विचित्रः साक्षी",
+      "पाठ 12: हेमन्तवर्णनम्", "पाठ 13: यात्रा मङ्गलं प्रति", "व्याकरण: शब्दरूपम्, संख्या, धातुरूपम्, अव्ययम्",
+      "व्याकरण: सन्धिः, समासः, प्रत्ययः, उपसर्गः, वाच्यम्", "व्याकरण: उपपदविभक्तिः एवं अशुद्धि शोधन"
+    ],
+    "विज्ञान": [
+      "अध्याय 1: जीवों का विकास", "अध्याय 2: अम्ल, क्षार एवं लवण", "अध्याय 3: ऊष्मा और ताप", "अध्याय 4: तत्वों का आवर्ती वर्गीकरण",
+      "अध्याय 5: हमारा पर्यावरण : पारिस्थितिक तंत्र में ऊर्जा का प्रवाह", "अध्याय 6: विद्युत धारा एवं परिपथ",
+      "अध्याय 7: जैविक प्रक्रियाएँ (i) : पोषण, परिवहन, श्वसन और उत्सर्जन", "अध्याय 8: जैविक प्रक्रियाएँ (ii) : नियंत्रण एवं समन्वय",
+      "अध्याय 9: धातु एवं धातुकर्म", "अध्याय 10: प्रकाश : परावर्तन एवं अपवर्तन (समतल सतह से)", "अध्याय 11: अधातुओं का रसायन",
+      "अध्याय 12: विद्युत के चुम्बकीय प्रभाव", "अध्याय 13: प्रकाश : परावर्तन एवं अपवर्तन (गोलीय सतह से)",
+      "अध्याय 14: जैविक प्रक्रियाएँ (iii) : प्रजनन, वृद्धि और परिवर्धन", "अध्याय 15: आनुवांशिकी : जनकों से संतानों तक",
+      "अध्याय 16: हाइड्रोकार्बन के व्युत्पन्न", "अध्याय 17: दैनिक जीवन में रसायन", "अध्याय 18: ऊर्जा : स्वरूप एवं स्त्रोत"
+    ],
+    "सामाजिक विज्ञान": [
+      "संसाधन और विकास", "विकास की समझ", "भूमि संसाधन", "प्रथम विश्वयुद्ध", "भारत के संविधान का निर्माण",
+      "संविधान, शासन व्यवस्था और सामाजिक सरोकार", "कृषि", "दो विश्वयुद्धों के बीच रूसी क्रांति और महामंदी",
+      "मुद्रा एवं साख", "खनिज संसाधन और औद्योगीकरण", "दो विश्वयुद्धों के बीच जर्मनी में नाजीवाद और दूसरा विश्वयुद्ध",
+      "सरकारी बजट और कर निर्धारण", "मानव संसाधन", "स्वतंत्र भारत में लोकतंत्र और राजनैतिक संस्थाओं की कार्यप्रणाली",
+      "खाद्य सुरक्षा", "उपनिवेशों का खात्मा और शीतयुद्ध", "20वीं सदी में संचार माध्यम", "लोकतंत्र में जनसहभागिता",
+      "लोकतंत्र और सामाजिक आंदोलन", "मानव अधिवास", "वैश्वीकरण"
+    ]
+  },
+  "11": {
+    "हिन्दी": [
+      "गद्य 1: नमक का दारोगा (प्रेमचंद)", "गद्य 2: मियाँ नसीरुद्दीन (कृष्णा सोबती)", "गद्य 3: अपू के साथ ढाई साल (सत्यजित राय)",
+      "गद्य 4: विदाई-संभाषण (बालमुकुंद गुप्त)", "गद्य 5: गलता लोहा (शेखर जोशी)", "गद्य 6: रजनी (मन्नू भंडारी)",
+      "गद्य 7: जामुन का पेड़ (कृष्ण चंदर)", "गद्य 8: भारत माता (जवाहरलाल नेहरू)",
+      "काव्य 1: कबीर (हम तौ एक एक करि जाना)", "काव्य 2: मीरा (मेरे तो गिरधर गोपाल)", "काव्य 3: घर की याद (भवानी प्रसाद मिश्र)",
+      "काव्य 4: चंपा काले काले अच्छर नहीं चीन्हती (त्रिलोचन)", "काव्य 5: गज़ल (दुष्यंत कुमार)",
+      "काव्य 6: अक्क महादेवी (हे भूख! मत मचल)", "काव्य 7: सबसे खतरनाक (अवतार सिंह पाश)", "काव्य 8: आओ, मिलकर बचाएँ (निर्मला पुतुल)",
+      "वितान 1: भारतीय गायिकाओं में बेजोड़ : लता मंगेशकर", "वितान 2: राजस्थान की रजत बूँदें", "वितान 3: आलो-आँधारि",
+      "अभिव्यक्ति और माध्यम एवं व्यावहारिक व्याकरण"
+    ],
+    "अंग्रेजी": [
+      "Hornbill Prose 1: The Portrait of a Lady", "Hornbill Prose 2: We're Not Afraid to Die...", "Hornbill Prose 3: Discovering Tut: The Saga Continues",
+      "Hornbill Prose 4: The Adventure", "Hornbill Prose 5: Silk Road", "Hornbill Poetry: A Photograph", "Hornbill Poetry: The Laburnum Top",
+      "Hornbill Poetry: The Voice of the Rain", "Hornbill Poetry: Childhood", "Hornbill Poetry: Father to Son",
+      "Snapshots: The Summer of the Beautiful White Horse", "Snapshots: The Address", "Snapshots: Mother's Day", "Snapshots: Birth",
+      "Snapshots: The Tale of Melon City", "Grammar: Tenses, Modals, Voice, Clauses & Transformations"
+    ],
+    "भौतिक शास्त्र": [
+      "अध्याय 1: मात्रक और मापन", "अध्याय 2: सरल रेखा में गति", "अध्याय 3: समतल में गति", "अध्याय 4: गति के नियम",
+      "अध्याय 5: कार्य, ऊर्जा और शक्ति", "अध्याय 6: कणों के निकाय तथा घूर्णी गति", "अध्याय 7: गुरुत्वाकर्षण",
+      "अध्याय 8: ठोसों के यांत्रिक गुण", "अध्याय 9: तरलों के यांत्रिकी गुण", "अध्याय 10: द्रव्य के तापीय गुण",
+      "अध्याय 11: ऊष्मागतिकी", "अध्याय 12: अणुगति सिद्धांत", "अध्याय 13: दोलन", "अध्याय 14: तरंगें"
+    ],
+    "रसायन शास्त्र": [
+      "अध्याय 1: रसायन विज्ञान की कुछ मूल अवधारणाएँ", "अध्याय 2: परमाणु की संरचना", "अध्याय 3: तत्वों का वर्गीकरण एवं गुणधर्मों में आवर्तिता",
+      "अध्याय 4: रासायनिक आबंधन तथा आण्विक संरचना", "अध्याय 5: ऊष्मागतिकी", "अध्याय 6: साम्यावस्था",
+      "अध्याय 7: रेडॉक्स अभिक्रियाएँ", "अध्याय 8: कार्बनिक रसायन : कुछ आधारभूत सिद्धांत तथा तकनीकें", "अध्याय 9: हाइड्रोकार्बन"
+    ],
+    "जीवविज्ञान": [
+      "अध्याय 1: जीव जगत", "अध्याय 2: जीव जगत का वर्गीकरण", "अध्याय 3: वनस्पति जगत", "अध्याय 4: प्राणी जगत",
+      "अध्याय 5: पुष्पी पादपों की आकारिकी", "अध्याय 6: पुष्पी पादपों का शारीर", "अध्याय 7: प्राणियों में संरचनात्मक संगठन",
+      "अध्याय 8: कोशिका : जीवन की इकाई", "अध्याय 9: जैव अणु", "अध्याय 10: कोशिका चक्र और कोशिका विभाजन",
+      "अध्याय 11: उच्च पादपों में प्रकाश संश्लेषण", "अध्याय 12: पादप में श्वसन", "अध्याय 13: पादप वृद्धि एवं परिवर्धन",
+      "अध्याय 14: श्वसन और गैसों का विनिमय", "अध्याय 15: शरीर द्रव तथा परिसंचरण", "अध्याय 16: उत्सर्जी उत्पाद एवं उनका निष्कासन",
+      "अध्याय 17: गमन एवं संचलन", "अध्याय 18: तंत्रिकीय नियंत्रण एवं समन्वय", "अध्याय 19: रासायनिक समन्वय तथा एकीकरण"
+    ],
+    "गणित": [
+      "अध्याय 1: समुच्चय", "अध्याय 2: संबंध एवं फलन", "अध्याय 3: त्रिकोणमितीय फलन", "अध्याय 4: सम्मिश्र संख्याएँ और द्विघातीय समीकरण",
+      "अध्याय 5: रैखिक असमिकाएँ", "अध्याय 6: क्रमचय और संचय", "अध्याय 7: द्विपद प्रमेय", "अध्याय 8: अनुक्रम तथा श्रेणी",
+      "अध्याय 9: सरल रेखाएँ", "अध्याय 10: शंकु परिच्छेद", "अध्याय 11: त्रिविमीय ज्यामिति का परिचय", "अध्याय 12: सीमा और अवकलज",
+      "अध्याय 13: सांख्यिकी", "अध्याय 14: प्रायिकता"
+    ],
+    "व्यवसाय अध्ययन": [
+      "अध्याय 1: व्यवसाय, व्यापार और वाणिज्य", "अध्याय 2: व्यावसायिक संगठन के स्वरूप", "अध्याय 3: निजी, सार्वजनिक एवं भूमंडलीय उपक्रम",
+      "अध्याय 4: व्यावसायिक सेवाएँ", "अध्याय 5: व्यवसाय की उभरती पद्धतियाँ", "अध्याय 6: व्यवसाय का सामाजिक उत्तरदायित्व एवं व्यावसायिक नैतिकता",
+      "अध्याय 7: कंपनी निर्माण", "अध्याय 8: व्यावसायिक वित्त के स्रोत", "अध्याय 9: लघु व्यवसाय एवं उद्यमिता",
+      "अध्याय 10: आंतरिक व्यापार", "अध्याय 11: अंतर्राष्ट्रीय व्यापार"
+    ],
+    "लेखाशास्त्र": [
+      "अध्याय 1: लेखांकन — एक परिचय", "अध्याय 2: लेखांकन के सैद्धांतिक आधार", "अध्याय 3: लेन-देनों का अभिलेखन (भाग-1)",
+      "अध्याय 4: लेन-देनों का अभिलेखन (भाग-2)", "अध्याय 5: बैंक समाधान विवरण", "अध्याय 6: तलपट एवं अशुद्धियों का शोधन",
+      "अध्याय 7: ह्रास, प्रावधान और संचय", "अध्याय 8: वित्तीय विवरण (भाग-1)", "अध्याय 9: वित्तीय विवरण (भाग-2)"
+    ],
+    "अर्थशास्त्र": [
+      "अर्थशास्त्र में सांख्यिकी : परिचय", "आँकड़ों का संग्रह", "आँकड़ों का संगठन", "आँकड़ों का प्रस्तुतीकरण",
+      "केंद्रीय प्रवृत्ति की माप", "सहसंबंध", "सूचकांक", "स्वतंत्रता की पूर्व संध्या पर भारतीय अर्थव्यवस्था",
+      "भारतीय अर्थव्यवस्था (1950-1990)", "आर्थिक सुधार (1991 से) : उदारीकरण, निजीकरण और वैश्वीकरण",
+      "भारत में मानव पूँजी निर्माण", "ग्रामीण विकास", "रोजगार : संवृद्धि, अनौपचारिकीकरण एवं अन्य मुद्दे",
+      "पर्यावरण और धारणीय विकास", "भारत और इसके पड़ोसी देशों के तुलनात्मक विकास अनुभव"
+    ],
+    "औद्योगिक संगठन के मूलतत्व": [
+      "इकाई 1: औद्योगीकरण का आधुनिक युग एवं औद्योगिक इकाइयों का आकार",
+      "इकाई 2: औद्योगिक (विकास एवं नियमन) अधिनियम",
+      "इकाई 3: भारतीय उद्योगों में संयोजन आंदोलन, औद्योगिक उत्पादकता",
+      "इकाई 4: भारत में औद्योगिक प्रबंध",
+      "इकाई 5: उद्योगों का संतुलित क्षेत्रीय विकास",
+      "इकाई 6: भारत में श्रम व श्रम संघ",
+      "इकाई 7: औद्योगिक प्रबंध में श्रमिकों की भागीदारी",
+      "इकाई 8: औद्योगिक लाइसेंसिंग प्रणाली",
+      "इकाई 9: औद्योगिक रुग्णता, भारत में तटकर, लागत एवं मूल्य नीति",
+      "इकाई 10: उदारीकरण, आर्थिक सुधार एवं भूमण्डलीकरण एवं गैट समझौता एवं विश्व व्यापार संगठन"
+    ],
+    "राजनीति विज्ञान": [
+      "संविधान : क्यों और कैसे?", "भारतीय संविधान में अधिकार", "चुनाव और प्रतिनिधित्व", "कार्यपालिका", "विधायिका", "न्यायपालिका",
+      "संघवाद", "स्थानीय शासन", "संविधान : एक जीवंत दस्तावेज एवं राजनीतिक दर्शन", "राजनीतिक सिद्धांत : एक परिचय",
+      "स्वतंत्रता", "समानता", "सामाजिक न्याय", "अधिकार", "नागरिकता", "राष्ट्रवाद", "धर्मनिरपेक्षता"
+    ],
+    "भूगोल": [
+      "भूगोल एक विषय के रूप में", "पृथ्वी की उत्पत्ति एवं विकास", "पृथ्वी की आंतरिक संरचना", "महासागरों और महाद्वीपों का वितरण",
+      "भू-आकृतिक प्रक्रियाएँ", "भू-आकृतियाँ तथा उनका विकास", "वायुमंडल का संघटन तथा संरचना", "सौर विकिरण, ऊष्मा संतुलन एवं तापमान",
+      "वायुमंडलीय परिसंचरण तथा मौसम प्रणालियाँ", "वायुमंडल में जल", "विश्व की जलवायु एवं जलवायु परिवर्तन",
+      "महासागरीय जल एवं संचलन", "भारत — स्थिति", "संरचना तथा भू-आकृति विज्ञान", "अपवाह तंत्र",
+      "जलवायु", "प्राकृतिक वनस्पति", "प्राकृतिक संकट तथा आपदाएँ"
+    ]
+  },
+  "12": {
+    "हिन्दी": [
+      "आरोह काव्य 1: हरिवंश राय बच्चन (आत्म परिचय / एक गीत)", "आरोह काव्य 2: आलोक धन्वा (पतंग)", "आरोह काव्य 3: कुँवर नारायण (कविता के बहाने / बात सीधी थी पर)",
+      "आरोह काव्य 4: रघुवीर सहाय (कैमरे में बंद अपाहिज)", "आरोह काव्य 5: गजानन माधव 'मुक्तिबोध' (सहर्ष स्वीकारा है)", "आरोह काव्य 6: शमशेर बहादुर सिंह (उषा)",
+      "आरोह काव्य 7: सूर्यकांत त्रिपाठी 'निराला' (बादल राग)", "आरोह काव्य 8: गोस्वामी तुलसीदास (कवितावली / लक्ष्मण मूर्च्छा)", "आरोह काव्य 9: फिराक गोरखपुरी (रूबाइयां)",
+      "आरोह काव्य 10: उमाशंकर जोशी (छोटा मेरा खेत / बगुलों के पंख)", "आरोह गद्य 11: जैनेन्द्र कुमार (बाजार दर्शन)", "आरोह गद्य 12: धर्मवीर भारती (काले मेघा पानी दे)",
+      "आरोह गद्य 13: फणीश्वर नाथ रेणु (पहलवान की ढोलक)", "आरोह गद्य 14: हजारी प्रसाद द्विवेदी (शिरीष के फूल)", "आरोह गद्य 15: भीमराव अम्बेडकर (श्रम विभाजन और जाति प्रथा)",
+      "आरोह गद्य 16: पदुमलाल पुन्नालाल बख्शी (क्या लिखूँ)", "वितान 1: सिल्वर वैडिंग (मनोहर श्याम जोशी)", "वितान 2: जूझ (आनंद यादव)",
+      "वितान 3: अतीत में दबे पाँव (ओम थानवी)", "अभिव्यक्ति और माध्यम (पत्रकारीय लेखन)", "पाठगत समाहित व्याकरण"
+    ],
+    "अंग्रेजी": [
+      "Flamingo Prose 1: The Last Lesson", "Flamingo Prose 2: Lost Spring", "Flamingo Prose 3: Deep Water", "Flamingo Prose 4: The Rattrap",
+      "Flamingo Prose 5: Indigo", "Flamingo Prose 6: Poets and Pancakes", "Flamingo Prose 7: The Interview (Part I & II)", "Flamingo Prose 8: Going Places",
+      "Flamingo Poetry 1: My Mother at Sixty-Six", "Flamingo Poetry 2: Keeping Quiet", "Flamingo Poetry 3: A Thing of Beauty",
+      "Flamingo Poetry 4: A Roadside Stand", "Flamingo Poetry 5: Aunt Jennifer's Tigers", "Vistas 1: The Third Level", "Vistas 2: The Tiger King",
+      "Vistas 3: Journey to the End of the Earth", "Vistas 4: The Enemy", "Vistas 5: On the Face of It", "Vistas 6: Memories of Childhood",
+      "Grammar: Voice, Narration, Clause & Synthesis"
+    ],
+    "भौतिक शास्त्र": [
+      "अध्याय 1: वैद्युत आवेश तथा क्षेत्र", "अध्याय 2: स्थिर वैद्युत विभव तथा धारिता", "अध्याय 3: विद्युत धारा", "अध्याय 4: गतिमान आवेश और चुंबकत्व",
+      "अध्याय 5: चुंबकत्व एवं द्रव्य", "अध्याय 6: वैद्युत चुंबकीय प्रेरण", "अध्याय 7: प्रत्यावर्ती धारा", "अध्याय 8: वैद्युत चुंबकीय तरंगें",
+      "अध्याय 9: किरण प्रकाशिकी एवं प्रकाशिक यंत्र", "अध्याय 10: तरंग प्रकाशिकी", "अध्याय 11: विकिरण तथा द्रव्य की द्वैत प्रकृति",
+      "अध्याय 12: परमाणु", "अध्याय 13: नाभिक", "अध्याय 14: अर्द्धचालक इलेक्ट्रॉनिकी — पदार्थ, युक्तियाँ तथा सरल परिपथ"
+    ],
+    "रसायन शास्त्र": [
+      "अध्याय 1: विलयन", "अध्याय 2: विद्युत रसायन", "अध्याय 3: रासायनिक बलगतिकी", "अध्याय 4: d एवं f ब्लॉक के तत्व",
+      "अध्याय 5: उपसहसंयोजन यौगिक", "अध्याय 6: हैलोऐल्केन्स तथा हैलोऐरीन्स", "अध्याय 7: ऐल्कोहॉल, फीनॉल तथा ईथर",
+      "अध्याय 8: ऐल्डिहाइड, कीटोन तथा कार्बोक्सिलिक अम्ल", "अध्याय 9: ऐमीन", "अध्याय 10: जैव अणु"
+    ],
+    "गणित": [
+      "अध्याय 1: संबंध तथा फलन", "अध्याय 2: प्रतिलोम त्रिकोणमितीय फलन", "अध्याय 3: आव्यूह", "अध्याय 4: सारणिक",
+      "अध्याय 5: सांतत्य तथा अवकलनीयता", "अध्याय 6: अवकलज के अनुप्रयोग", "अध्याय 7: समाकलन", "अध्याय 8: समाकलनों के अनुप्रयोग",
+      "अध्याय 9: अवकल समीकरण", "अध्याय 10: सदिश बीजगणित", "अध्याय 11: त्रि-विमीय ज्यामिति", "अध्याय 12: रैखिक प्रोग्रामन", "अध्याय 13: प्रायिकता"
+    ],
+    "जीवविज्ञान": [
+      "अध्याय 1: पुष्पी पादपों में लैंगिक जनन", "अध्याय 2: मानव जनन", "अध्याय 3: जनन स्वास्थ्य", "अध्याय 4: वंशागति तथा विविधता के सिद्धांत",
+      "अध्याय 5: वंशागति का आणविक आधार", "अध्याय 6: विकास", "अध्याय 7: मानव स्वास्थ्य तथा रोग", "अध्याय 8: मानव कल्याण में सूक्ष्म जीव",
+      "अध्याय 9: जैव प्रौद्योगिकी — सिद्धांत एवं प्रक्रम", "अध्याय 10: जैव प्रौद्योगिकी एवं उसके उपयोग", "अध्याय 11: जीव और समष्टियाँ",
+      "अध्याय 12: पारितंत्र", "अध्याय 13: जैव विविधता एवं संरक्षण"
+    ],
+    "भूगोल": [
+      "अध्याय 1: मानव भूगोल : प्रकृति एवं विषय क्षेत्र", "अध्याय 2: विश्व जनसंख्या : वितरण, घनत्व और वृद्धि", "अध्याय 3: मानव विकास",
+      "अध्याय 4: प्राथमिक क्रियाएँ", "अध्याय 5: द्वितीयक क्रियाएँ", "अध्याय 6: तृतीयक एवं चतुर्थ क्रियाकलाप",
+      "अध्याय 7: परिवहन एवं संचार", "अध्याय 8: अंतर्राष्ट्रीय व्यापार", "अध्याय 9: जनसंख्या : वितरण, घनत्व, वृद्धि और संघटन",
+      "अध्याय 10: मानव बस्तियाँ", "अध्याय 11: भूसंसाधन एवं कृषि", "अध्याय 12: जल संसाधन", "अध्याय 13: खनिज तथा ऊर्जा संसाधन",
+      "अध्याय 14: भारत के संदर्भ में नियोजन और सतत पोषणीय विकास", "अध्याय 15: परिवहन तथा संचार (भारत)", "अध्याय 16: अंतर्राष्ट्रीय व्यापार (भारत)",
+      "अध्याय 17 (i): भौगोलिक परिप्रेक्ष्य में चयनित कुछ मुद्दे एवं समस्याएँ", "अध्याय 17 (ii): छत्तीसगढ़ : लोग और अर्थव्यवस्था"
+    ],
+    "राजनीति विज्ञान": [
+      "अध्याय 1: दो ध्रुवीयता का अंत", "अध्याय 2: सत्ता के समकालीन केन्द्र", "अध्याय 3: समकालीन दक्षिण एशिया",
+      "अध्याय 4: अंतर्राष्ट्रीय संगठन", "अध्याय 5: समकालीन विश्व में सुरक्षा", "अध्याय 6: पर्यावरण और प्राकृतिक संसाधन",
+      "अध्याय 7: वैश्वीकरण", "अध्याय 8: राष्ट्र निर्माण की चुनौतियाँ", "अध्याय 9: एक दल के प्रभुत्व का दौर",
+      "अध्याय 10: नियोजित विकास की राजनीति", "अध्याय 11: भारत के विदेश संबंध", "अध्याय 12: कांग्रेस प्रणाली : चुनौतियाँ एवं पुनर्स्थापना",
+      "अध्याय 13: लोकतांत्रिक व्यवस्था का संकट", "अध्याय 14: क्षेत्रीय आकांक्षाएँ", "अध्याय 15: भारतीय राजनीति : नए बदलाव"
+    ],
+    "अर्थशास्त्र": [
+      "इकाई 1: व्यष्टि अर्थशास्त्र — परिचय", "इकाई 2: उपभोक्ता के व्यवहार का सिद्धांत (उपभोक्ता संतुलन)", "इकाई 3: उत्पादन तथा लागत",
+      "इकाई 4: पूर्ण प्रतिस्पर्धा की स्थिति में फर्म का सिद्धांत", "इकाई 5: बाजार संतुलन", "इकाई 6: समष्टि अर्थशास्त्र — परिचय एवं राष्ट्रीय आय का लेखांकन",
+      "इकाई 7: मुद्रा और बैंकिंग", "इकाई 8: आय और रोजगार के निर्धारण", "इकाई 9: सरकारी बजट एवं अर्थव्यवस्था", "इकाई 10: खुली अर्थव्यवस्था — समष्टि अर्थशास्त्र"
+    ],
+    "व्यवसाय अध्ययन": [
+      "अध्याय 1: प्रबंध की प्रकृति एवं महत्व", "अध्याय 2: प्रबंध के सिद्धांत", "अध्याय 3: व्यावसायिक पर्यावरण",
+      "अध्याय 4: नियोजन", "अध्याय 5: संगठन", "अध्याय 6: नियुक्तिकरण", "अध्याय 7: निर्देशन", "अध्याय 8: नियंत्रण",
+      "अध्याय 9: व्यावसायिक वित्त", "अध्याय 10: वित्तीय बाजार", "अध्याय 11: विपणन प्रबंध", "अध्याय 12: उपभोक्ता संरक्षण"
+    ],
+    "लेखाशास्त्र": [
+      "अध्याय 1: साझेदारी लेखांकन — आधारभूत अवधारणाएँ", "अध्याय 2: साझेदारी फर्म का पुनर्गठन — साझेदार का प्रवेश",
+      "अध्याय 3: साझेदारी फर्म का पुनर्गठन — साझेदार की सेवानिवृत्ति / मृत्यु", "अध्याय 4: साझेदारी फर्म का विघटन",
+      "अध्याय 5: अंशपूँजी के लिए लेखांकन", "अध्याय 6: ऋणपत्रों का निर्गम एवं मोचन", "भाग-2 अध्याय 1: कंपनी के वित्तीय विवरण",
+      "भाग-2 अध्याय 2: लेखांकन अनुपात", "भाग-2 अध्याय 3: रोकड़ प्रवाह विवरण", "कम्प्यूटरीकृत लेखांकन प्रणाली"
+    ],
+    "औद्योगिक संगठन के मूलतत्व": [
+      "इकाई 1: उद्योगों का विवेकीकरण एवं आधुनिकीकरण", "इकाई 2: भारत में उद्योगों का स्थानीयकरण", "इकाई 3: औद्योगिक वित्त एवं वित्तीय पूँजी बाजार",
+      "इकाई 4: भारत में आधुनिक उद्योगों का अभ्युदय व विकास", "इकाई 5: भारत के लघु व ग्रामीण उद्योग", "इकाई 6: भारत के विशाल उद्योग",
+      "इकाई 7: भारत की औद्योगिक नीति", "इकाई 8: भारत में सार्वजनिक उपक्रमों का महत्व एवं विकास", "इकाई 9: औद्योगिक नियोजन एवं विकास",
+      "इकाई 10: राज्यों द्वारा उद्योगों का नियमन व नियंत्रण"
+    ]
+  }
+};
+
+function normalizeKey(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/ज़/g, "ज").replace(/फ़/g, "फ").replace(/क़/g, "क").replace(/ख़/g, "ख").replace(/ग़/g, "ग")
+    .replace(/ड़/g, "ड").replace(/ढ़/g, "ढ")
+    .replace(/हिन्दी/g, "हिंदी")
+    .replace(/[\s\-_().,:/|]/g, "");
+}
+
+function getChaptersForSubject(cls, subName) {
+  const cleanCls = String(cls || "").replace(/[^0-9]/g, "");
+  const clsBank = CHAPTER_BANK[cleanCls];
+  if (!clsBank) return ["अध्याय 1", "अध्याय 2", "अध्याय 3", "अध्याय 4", "अध्याय 5"];
+
+  const raw = String(subName || "").trim();
+  if (clsBank[raw]) return clsBank[raw];
+
+  const target = normalizeKey(raw);
+
+  const aliasList = [
+    ["सामाजिक", "सामाजिक विज्ञान"], ["समाजिक", "सामाजिक विज्ञान"], ["साविज्ञान", "सामाजिक विज्ञान"], ["social", "सामाजिक विज्ञान"], ["sst", "सामाजिक विज्ञान"],
+    ["राजनीति", "राजनीति विज्ञान"], ["नागरिक", "राजनीति विज्ञान"], ["polity", "राजनीति विज्ञान"], ["political", "राजनीति विज्ञान"], ["civics", "राजनीति विज्ञान"],
+    ["जीव", "जीवविज्ञान"], ["जैव", "जीवविज्ञान"], ["biology", "जीवविज्ञान"], ["bio", "जीवविज्ञान"],
+    ["भौतिक", "भौतिक शास्त्र"], ["physics", "भौतिक शास्त्र"], ["bhautik", "भौतिक शास्त्र"],
+    ["रसायन", "रसायन शास्त्र"], ["chemistry", "रसायन शास्त्र"], ["rasayan", "रसायन शास्त्र"],
+    ["औद्योगिक", "औद्योगिक संगठन के मूलतत्व"], ["व्यापारसंगठन", "औद्योगिक संगठन के मूलतत्व"], ["संगठन", "औद्योगिक संगठन के मूलतत्व"], ["industrial", "औद्योगिक संगठन के मूलतत्व"],
+    ["व्यवसाय", "व्यवसाय अध्ययन"], ["व्यावसायिक", "व्यवसाय अध्ययन"], ["वाणिज्यअध्ययन", "व्यवसाय अध्ययन"], ["bstd", "व्यवसाय अध्ययन"], ["business", "व्यवसाय अध्ययन"],
+    ["लेखा", "लेखाशास्त्र"], ["बहीखाता", "लेखाशास्त्र"], ["account", "लेखाशास्त्र"],
+    ["अर्थशास्त्र", "अर्थशास्त्र"], ["अर्थ", "अर्थशास्त्र"], ["economics", "अर्थशास्त्र"], ["eco", "अर्थशास्त्र"],
+    ["भूगोल", "भूगोल"], ["भुगोल", "भूगोल"], ["geography", "भूगोल"], ["geo", "भूगोल"],
+    ["हिंदी", "हिन्दी"], ["hindi", "हिन्दी"],
+    ["अंग्रेजी", "अंग्रेजी"], ["इंग्लिश", "अंग्रेजी"], ["english", "अंग्रेजी"], ["eng", "अंग्रेजी"],
+    ["संस्कृत", "संस्कृत"], ["संस्क्रत", "संस्कृत"], ["sanskrit", "संस्कृत"],
+    ["गणित", "गणित"], ["गणीत", "गणित"], ["math", "गणित"],
+    ["विज्ञान", "विज्ञान"], ["science", "विज्ञान"]
+  ];
+
+  for (const [keyAlias, mappedKey] of aliasList) {
+    if (target.includes(keyAlias) && clsBank[mappedKey]) return clsBank[mappedKey];
+  }
+
+  for (const k of Object.keys(clsBank)) {
+    const nk = normalizeKey(k);
+    if (nk === target || target.includes(nk) || nk.includes(target)) return clsBank[k];
+  }
+
+  return ["अध्याय 1", "अध्याय 2", "अध्याय 3", "अध्याय 4", "अध्याय 5"];
+}
+
+// ============================================================================
+// 🔀 मुख्य मोड स्विचर (AI डेली क्विज़ <-> ऑनलाइन टेस्ट व बैंक)
+// ============================================================================
+function switchMainMode(mode) {
+  $("aiQuizSection").classList.toggle("hidden", mode !== "ai");
+  $("bankQuizSection").classList.toggle("hidden", mode !== "bank");
+  $("mainTabAiBtn").classList.toggle("active", mode === "ai");
+  $("mainTabBankBtn").classList.toggle("active", mode === "bank");
+}
+
+// ============================================================================
+// 🤖 भाग 1: AI डेली क्विज़
+// ============================================================================
+let previewData = null;
+
+function setMsg(text, type = "info") { showBox("quizMsg", text, type); }
+function hideMsg() { hideBox("quizMsg"); }
+
+function onClassSelect() {
+  const cls = String($("quizClass").value || "").trim();
+  $("subjectField").classList.add("hidden");
+  updateGeo3dMapVisibility_("ai", "");
+  $("chapterField").classList.add("hidden");
+  $("actionArea").classList.add("hidden");
+  $("previewBox").classList.add("hidden");
+  hideMsg();
+
+  if (!cls) { $("streamField").classList.add("hidden"); return; }
+  if (cls === "11" || cls === "12") {
+    $("streamField").classList.remove("hidden");
+    $("quizStream").value = "";
+    setMsg("कृपया संकाय (कला / विज्ञान / वाणिज्य) चुनें।", "info");
+  } else {
+    $("streamField").classList.add("hidden");
+    loadSubjectsFromMaster(cls, "सामान्य");
+  }
+}
+
+function onStreamSelect() {
+  const cls = String($("quizClass").value || "").trim();
+  const st = String($("quizStream").value || "").trim();
+  updateGeo3dMapVisibility_("ai", "");
+  $("chapterField").classList.add("hidden");
+  $("actionArea").classList.add("hidden");
+  $("previewBox").classList.add("hidden");
+  hideMsg();
+  if (!st) { $("subjectField").classList.add("hidden"); return; }
+  loadSubjectsFromMaster(cls, st);
+}
+
+async function fetchSubjectsList_(cls, stream) {
+  try {
+    const data = await apiRequest("getSubjectMasterList", {
+      sessionToken: getActiveSessionToken(),
+      className: cls,
+      stream: stream
+    });
+    const list = data?.subjects || [];
+    const seen = [];
+    list.forEach(item => {
+      const name = String(item?.subject || item || "").trim();
+      if (name && !seen.includes(name)) seen.push(name);
+    });
+    if (seen.length) return seen;
+  } catch (e) {}
+  const cleanCls = String(cls || "").replace(/[^0-9]/g, "");
+  if (cleanCls === "11" || cleanCls === "12") {
+    const st = String(stream || "").trim();
+    if (st === "कला") return ["हिन्दी", "अंग्रेजी", "राजनीति विज्ञान", "भूगोल", "अर्थशास्त्र"];
+    if (st === "विज्ञान") return ["हिन्दी", "अंग्रेजी", "भौतिक शास्त्र", "रसायन शास्त्र", "गणित", "जीवविज्ञान"];
+    if (st === "वाणिज्य") return ["हिन्दी", "अंग्रेजी", "व्यवसाय अध्ययन", "लेखाशास्त्र", "अर्थशास्त्र", "औद्योगिक संगठन के मूलतत्व"];
+  }
+  return Object.keys(CHAPTER_BANK[cleanCls] || {});
+}
+
+async function loadSubjectsFromMaster(cls, stream) {
+  const sel = $("quizSubject");
+  sel.innerHTML = '<option value="">⏳ विषय लोड हो रहे हैं...</option>';
+  $("subjectField").classList.remove("hidden");
+
+  const list = await fetchSubjectsList_(cls, stream);
+  sel.innerHTML = '<option value="">— विषय चुनें —</option>';
+  list.forEach(name => {
+    const op = document.createElement("option");
+    op.value = name;
+    op.textContent = name;
+    sel.appendChild(op);
+  });
+}
+
+function onSubjectSelect() {
+  const cls = String($("quizClass").value || "").trim();
+  const sub = String($("quizSubject").value || "").trim();
+  updateGeo3dMapVisibility_("ai", sub);
+  $("previewBox").classList.add("hidden");
+  hideMsg();
+
+  if (!sub) {
+    $("chapterField").classList.add("hidden");
+    $("actionArea").classList.add("hidden");
+    return;
+  }
+
+  const chSel = $("quizChapter");
+  chSel.innerHTML = '<option value="">— अध्याय चुनें —</option>';
+  getChaptersForSubject(cls, sub).forEach(ch => {
+    const op = document.createElement("option");
+    op.value = ch;
+    op.textContent = ch;
+    chSel.appendChild(op);
+  });
+
+  $("chapterField").classList.remove("hidden");
+  $("actionArea").classList.remove("hidden");
+}
+
+async function generatePreviewQuiz() {
+  const cls = String($("quizClass").value || "").trim();
+  const stream = (cls === "11" || cls === "12") ? String($("quizStream").value || "").trim() : "सामान्य";
+  const subject = String($("quizSubject").value || "").trim();
+  const chapter = String($("quizChapter").value || "").trim();
+  const count = Number($("quizCount").value) || 10;
+
+  if (!cls || !subject || !chapter) {
+    setMsg("कृपया कक्षा, विषय और अध्याय चुनें।", "error");
+    return;
+  }
+
+  $("previewBox").classList.add("hidden");
+  setBtnLoading("genPreviewBtn", true, "👀 प्रश्न बनाएं और पहले देखें (Preview)");
+  setMsg("CGBSE बोर्ड पैटर्न के अनुसार प्रश्न बन रहे हैं...", "info");
+
+  try {
+    const data = await apiRequest("generateStatelessMCQs", {
+      sessionToken: getActiveSessionToken(),
+      className: cls, stream, subject, chapter, count
+    });
+    if (!data || !data.questions || !data.questions.length) {
+      throw new Error("प्रश्न तैयार नहीं हो पाए। कृपया पुनः प्रयास करें।");
+    }
+    previewData = { className: cls, stream, subject, chapter, questions: data.questions };
+    hideMsg();
+    renderPreview();
+  } catch (err) {
+    setMsg(err.message || "त्रुटि हुई, कृपया पुनः प्रयास करें।", "error");
+  } finally {
+    setBtnLoading("genPreviewBtn", false, "👀 प्रश्न बनाएं और पहले देखें (Preview)");
+  }
+}
+
+function renderPreview() {
+  const list = $("previewList");
+  list.innerHTML = "";
+  const qs = previewData.questions;
+  $("previewBadge").textContent = `कुल: ${qs.length} प्रश्न`;
+  $("previewBox").classList.remove("hidden");
+  const labels = ["अ", "ब", "स", "द"];
+
+  qs.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    const head = document.createElement("div");
+    head.className = "q-head";
+    const qt = document.createElement("div");
+    qt.className = "q-title";
+    qt.textContent = `प्र. ${i + 1}: ${item.q}`;
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del-btn";
+    del.textContent = "🗑️ हटाएं";
+    del.onclick = () => {
+      previewData.questions.splice(i, 1);
+      if (!previewData.questions.length) $("previewBox").classList.add("hidden");
+      else renderPreview();
+    };
+    head.append(qt, del);
+    card.appendChild(head);
+
+    item.o.forEach((opt, oi) => {
+      const div = document.createElement("div");
+      const right = oi === item.a;
+      div.className = "opt-item" + (right ? " opt-right" : "");
+      div.textContent = `(${labels[oi]}) ${opt}${right ? "  ✅ [सही उत्तर]" : ""}`;
+      card.appendChild(div);
+    });
+    list.appendChild(card);
+  });
+}
+
+function buildPlainTextQuiz() {
+  if (!previewData || !previewData.questions.length) return "";
+  const { className, stream, subject, chapter, questions } = previewData;
+  const stTxt = (className === "11" || className === "12") ? ` (${stream})` : "";
+  const labels = ["अ", "ब", "स", "द"];
+  const includeAns = $("includeAnswerKey") ? $("includeAnswerKey").checked : true;
+
+  let text = `📚 *SMART SCHOOL • अभ्यास टेस्ट*\n`;
+  text += `📖 *कक्षा ${className}वीं${stTxt} | ${subject}*\n`;
+  text += `📌 *${chapter}*\n━━━━━━━━━━━━━━━━━━\n\n`;
+
+  questions.forEach((item, i) => {
+    text += `*प्र. ${i + 1}:* ${item.q}\n`;
+    item.o.forEach((opt, oi) => { text += `(${labels[oi]}) ${opt}\n`; });
+    text += `\n`;
+  });
+
+  if (includeAns) {
+    text += `━━━━━━━━━━━━━━━━━━\n✅ *उत्तर कुंजी (Answer Key):*\n`;
+    text += questions.map((item, i) => `${i + 1}. (${labels[item.a] || "अ"})`).join("  |  ");
+  }
+  return text.trim();
+}
+
+function shareQuizToWhatsApp() {
+  const msg = buildPlainTextQuiz();
+  if (msg) window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+}
+
+function copyQuizText() {
+  const msg = buildPlainTextQuiz();
+  if (!msg) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => setMsg("✅ सभी प्रश्न कॉपी हो गए हैं।", "success")).catch(() => fallbackCopyText(msg));
+  } else fallbackCopyText(msg);
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand("copy"); setMsg("✅ सभी प्रश्न कॉपी हो गए हैं।", "success"); }
+  catch (e) { setMsg("कॉपी करने में समस्या आई।", "error"); }
+  document.body.removeChild(ta);
+}
+
+// ============================================================================
+// 🎮 विद्यार्थी मनोरंजन व पुरस्कार इंजन (ध्वनि, कंफ़ेटी, स्ट्रीक, 50-50, प्रमाण-पत्र)
+// ============================================================================
+let quizSoundMuted = false;
+try { quizSoundMuted = localStorage.getItem("smartSchoolQuizMuted") === "1"; } catch (e) {}
+
+function updateSoundBtnUI_() {
+  const btn = $("stuSoundToggleBtn");
+  if (btn) btn.textContent = quizSoundMuted ? "🔇 ध्वनि बंद" : "🔊 ध्वनि चालू";
+}
+
+function toggleQuizSound() {
+  quizSoundMuted = !quizSoundMuted;
+  try { localStorage.setItem("smartSchoolQuizMuted", quizSoundMuted ? "1" : "0"); } catch (e) {}
+  updateSoundBtnUI_();
+  if (!quizSoundMuted) playQuizSound("pop");
+}
+
+function playQuizSound(type) {
+  if (quizSoundMuted) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const playTone = (freq, start, dur, wave, vol) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave || "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(vol || 0.14, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    };
+    if (type === "correct") {
+      playTone(523.25, now, 0.14, "sine", 0.15);
+      playTone(659.25, now + 0.09, 0.16, "sine", 0.16);
+      playTone(783.99, now + 0.18, 0.24, "triangle", 0.16);
+    } else if (type === "wrong") {
+      playTone(240, now, 0.16, "sawtooth", 0.08);
+      playTone(185, now + 0.12, 0.22, "sawtooth", 0.08);
+    } else if (type === "pop") {
+      playTone(620, now, 0.09, "triangle", 0.12);
+    } else if (type === "celebrate") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, now + i * 0.11, 0.35, "triangle", 0.16));
+    }
+    setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
+  } catch (e) {}
+}
+
+function launchConfetti() {
+  try {
+    let canvas = $("confettiCanvas");
+    if (canvas) canvas.remove();
+    canvas = document.createElement("canvas");
+    canvas.id = "confettiCanvas";
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width = window.innerWidth;
+    const H = canvas.height = window.innerHeight;
+    const colors = ["#f59e0b", "#16a34a", "#2563eb", "#dc2626", "#a855f7", "#ec4899", "#eab308"];
+    const pieces = Array.from({ length: 95 }, () => ({
+      x: Math.random() * W,
+      y: -20 - Math.random() * H * 0.4,
+      w: 7 + Math.random() * 6,
+      h: 10 + Math.random() * 8,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 4.5,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 10,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    const startMs = Date.now();
+    function step() {
+      ctx.clearRect(0, 0, W, H);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (Date.now() - startMs < 3400) {
+        requestAnimationFrame(step);
+      } else {
+        canvas.remove();
+      }
+    }
+    requestAnimationFrame(step);
+  } catch (e) {}
+}
+
+function getTodayIsoDate_() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getQuizStreakInfo_() {
+  try {
+    const raw = localStorage.getItem("smartSchoolQuizStreak");
+    if (raw) {
+      const obj = JSON.parse(raw);
+      return { streak: Number(obj.streak) || 0, lastDate: obj.lastDate || "", total: Number(obj.total) || 0 };
+    }
+  } catch (e) {}
+  return { streak: 0, lastDate: "", total: 0 };
+}
+
+function getStreakBadgeLabel_(streak) {
+  if (streak >= 15) return `🏆 महाचैंपियन (${streak} दिन स्ट्रीक)`;
+  if (streak >= 7) return `🌟 सुपर लर्नर (${streak} दिन स्ट्रीक)`;
+  if (streak >= 3) return `🔥 नियमित विद्यार्थी (${streak} दिन स्ट्रीक)`;
+  return `✨ बहुत बढ़िया शुरुआत (${streak} दिन स्ट्रीक)`;
+}
+
+function recordQuizCompletionStreak_() {
+  const info = getQuizStreakInfo_();
+  const today = getTodayIsoDate_();
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  const yesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+
+  if (info.lastDate === today) {
+    info.total = (info.total || 0) + 1;
+    if (info.streak < 1) info.streak = 1;
+  } else if (info.lastDate === yesterday) {
+    info.streak = (info.streak || 0) + 1;
+    info.lastDate = today;
+    info.total = (info.total || 0) + 1;
+  } else {
+    info.streak = 1;
+    info.lastDate = today;
+    info.total = (info.total || 0) + 1;
+  }
+  try { localStorage.setItem("smartSchoolQuizStreak", JSON.stringify(info)); } catch (e) {}
+  const badgeEl = $("stuStreakBadge");
+  if (badgeEl) badgeEl.textContent = `${info.streak} दिन`;
+  return { streak: info.streak, total: info.total, badgeLabel: getStreakBadgeLabel_(info.streak) };
+}
+
+function downloadSmartSchoolCertificate(opts) {
+  const studentName = String(opts.studentName || "").trim() || "मेधावी विद्यार्थी";
+  const quizTitle = String(opts.quizTitle || "ऑनलाइन क्विज़").trim();
+  const scoreText = String(opts.scoreText || "").trim();
+  const pct = Number(opts.percentage) || 0;
+  const gradeLabel = pct >= 80 ? "उत्कृष्ट" : "उत्तम";
+  const dateStr = new Date().toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 840;
+  const ctx = canvas.getContext("2d");
+
+  // 1. क्रीम पृष्ठभूमि
+  const bgGrad = ctx.createRadialGradient(600, 420, 80, 600, 420, 720);
+  bgGrad.addColorStop(0, "#ffffff");
+  bgGrad.addColorStop(1, "#fdf6e3");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 1200, 840);
+
+  // 2. गहरा नीला व सुनहरा दोहरा बॉर्डर
+  ctx.strokeStyle = "#0c274c";
+  ctx.lineWidth = 22;
+  ctx.strokeRect(22, 22, 1156, 796);
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(46, 46, 1108, 748);
+  ctx.strokeStyle = "#e2c074";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(58, 58, 1084, 724);
+
+  // कोनों की सजावट
+  [[46,46],[1154,46],[46,794],[1154,794]].forEach(([cx, cy]) => {
+    ctx.fillStyle = "#0c274c";
+    ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 3. शीर्षक (केवल SMART SCHOOL)
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#0c274c";
+  ctx.font = "bold 48px sans-serif";
+  ctx.fillText("SMART SCHOOL", 600, 132);
+  ctx.fillStyle = "#475569";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText("ऑनलाइन अभ्यास एवं डिजिटल परीक्षा मंच", 600, 174);
+
+  // 4. सुनहरा रिबन
+  ctx.fillStyle = "#fef3c7";
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 3;
+  ctx.fillRect(330, 202, 540, 62);
+  ctx.strokeRect(330, 202, 540, 62);
+  ctx.fillStyle = "#b45309";
+  ctx.font = "bold 32px sans-serif";
+  ctx.fillText("★ प्रशस्ति पत्र (CERTIFICATE) ★", 600, 244);
+
+  // 5. मुख्य प्रमाणित पाठ
+  ctx.fillStyle = "#334155";
+  ctx.font = "26px sans-serif";
+  ctx.fillText("यह प्रमाणित किया जाता है कि", 600, 322);
+
+  ctx.fillStyle = "#0c274c";
+  ctx.font = "bold 50px sans-serif";
+  ctx.fillText(studentName, 600, 392);
+
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(270, 412); ctx.lineTo(930, 412); ctx.stroke();
+
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "25px sans-serif";
+  ctx.fillText("ने ऑनलाइन अभ्यास / परीक्षा में उत्कृष्ट प्रदर्शन किया है:", 600, 464);
+
+  ctx.fillStyle = "#1d4ed8";
+  ctx.font = "bold 26px sans-serif";
+  const shortTitle = quizTitle.length > 64 ? quizTitle.slice(0, 62) + "..." : quizTitle;
+  ctx.fillText(shortTitle, 600, 512);
+
+  // 6. प्राप्तांक बॉक्स
+  ctx.fillStyle = "#dcfce7";
+  ctx.strokeStyle = "#16a34a";
+  ctx.lineWidth = 3;
+  ctx.fillRect(350, 546, 500, 66);
+  ctx.strokeRect(350, 546, 500, 66);
+  ctx.fillStyle = "#14532d";
+  ctx.font = "bold 30px sans-serif";
+  ctx.fillText(`प्राप्तांक: ${scoreText} (${pct}%) ★ ${gradeLabel}`, 600, 589);
+
+  // 7. बीच में सुनहरी मुहर (SMART SCHOOL)
+  ctx.fillStyle = "#f59e0b";
+  ctx.beginPath(); ctx.arc(600, 712, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#b45309";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = "#fffbeb";
+  ctx.beginPath(); ctx.arc(600, 712, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#b45309";
+  ctx.font = "bold 15px sans-serif";
+  ctx.fillText("SMART", 600, 707);
+  ctx.fillText("SCHOOL", 600, 727);
+
+  // 8. दिनांक व निचला विवरण
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#334155";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText(`दिनांक: ${dateStr}`, 110, 716);
+  ctx.fillStyle = "#64748b";
+  ctx.font = "19px sans-serif";
+  ctx.fillText("सत्र: 2026–27", 110, 746);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#0c274c";
+  ctx.font = "bold 24px sans-serif";
+  ctx.fillText("SMART SCHOOL", 1090, 712);
+  ctx.fillStyle = "#64748b";
+  ctx.font = "19px sans-serif";
+  ctx.fillText("डिजिटल मूल्यांकन प्रणाली", 1090, 744);
+
+  const safeFile = `SmartSchool-Certificate-${studentName.replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, "_")}.png`;
+  const dataUrl = canvas.toDataURL("image/png");
+
+  // मोबाइल/WebView के लिए स्क्रीन पर भी प्रमाण-पत्र पूर्वावलोकन दिखाएँ
+  let prevWrap = $("certPreviewModal");
+  if (!prevWrap) {
+    prevWrap = document.createElement("div");
+    prevWrap.id = "certPreviewModal";
+    prevWrap.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px;";
+    document.body.appendChild(prevWrap);
+  }
+  prevWrap.innerHTML = `
+    <div style="background:#fff;border-radius:16px;padding:14px;max-width:560px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#0c274c;font-size:14.5px;">🏅 आपका डिजिटल प्रशस्ति पत्र</strong>
+        <button type="button" onclick="$('certPreviewModal').remove()" style="border:none;background:#fee2e2;color:#b91c1c;font-weight:800;border-radius:8px;padding:5px 10px;cursor:pointer;">✕ बंद करें</button>
+      </div>
+      <img src="${dataUrl}" alt="SMART SCHOOL Certificate" style="width:100%;border-radius:10px;border:1px solid #e2e8f0;display:block;">
+      <p style="font-size:11.5px;color:#475569;margin:8px 0 0;">फ़ाइल अपने-आप डाउनलोड न हो तो चित्र पर देर तक दबाकर (Save Image) सेव करें।</p>
+    </div>`;
+
+  try {
+    if (canvas.toBlob) {
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = safeFile;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }, "image/png");
+    } else {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = safeFile;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  } catch (e) {}
+}
+
+window._lastStuQuizData = null;
+function retakeStudentPracticeQuiz() {
+  if (!window._lastStuQuizData) return;
+  const d = window._lastStuQuizData;
+  renderStudentQuiz(d.title, d.qs, d.showBackBtn);
+}
+
+function renderStudentQuiz(title, qs, showBackBtn) {
+  window._lastStuQuizData = { title, qs, showBackBtn };
+  $("teacherQuizWrap").classList.add("hidden");
+  $("studentQuizWrap").classList.remove("hidden");
+  $("stuQuizTitle").textContent = title || "ऑनलाइन टेस्ट";
+  $("stuBackBtn").classList.toggle("hidden", !showBackBtn);
+  $("stuTotal").textContent = qs.length;
+  $("stuCorrect").textContent = "0";
+  $("stuWrong").textContent = "0";
+  $("stuResultBox").classList.add("hidden");
+  $("stuResultBox").innerHTML = "";
+
+  const streakInfo = getQuizStreakInfo_();
+  if ($("stuStreakBadge")) $("stuStreakBadge").textContent = `${streakInfo.streak} दिन`;
+  updateSoundBtnUI_();
+
+  let rightCnt = 0, wrongCnt = 0, answeredCnt = 0;
+  let lifelinesLeft = 2;
+  if ($("stuLifelineCount")) $("stuLifelineCount").textContent = lifelinesLeft;
+
+  const allLifelineBtns = [];
+  const labels = ["अ", "ब", "स", "द"];
+  const box = $("stuQuestionsList");
+  box.innerHTML = "";
+
+  qs.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+
+    const headRow = document.createElement("div");
+    headRow.className = "q-head-row";
+
+    const qt = document.createElement("div");
+    qt.className = "q-title";
+    qt.textContent = `प्र. ${idx + 1}: ${item.q}`;
+    headRow.appendChild(qt);
+
+    let done = false;
+    const btns = [];
+
+    if (Array.isArray(item.o) && item.o.length >= 4) {
+      const lBtn = document.createElement("button");
+      lBtn.type = "button";
+      lBtn.className = "lifeline-btn";
+      lBtn.textContent = "⚡ 50-50";
+      lBtn.onclick = () => {
+        if (done || lifelinesLeft <= 0 || lBtn.disabled) return;
+        const wrongIndices = [];
+        item.o.forEach((_, oi) => { if (oi !== item.a) wrongIndices.push(oi); });
+        // 2 गलत विकल्प रैंडम हटाएँ
+        wrongIndices.sort(() => Math.random() - 0.5);
+        wrongIndices.slice(0, 2).forEach(wi => {
+          if (btns[wi]) {
+            btns[wi].classList.add("stu-opt-eliminated");
+            btns[wi].disabled = true;
+          }
+        });
+        lifelinesLeft--;
+        lBtn.disabled = true;
+        lBtn.textContent = "⚡ उपयोग हुआ";
+        if ($("stuLifelineCount")) $("stuLifelineCount").textContent = lifelinesLeft;
+        playQuizSound("pop");
+        if (lifelinesLeft <= 0) {
+          allLifelineBtns.forEach(b => { if (!b.disabled) { b.disabled = true; b.textContent = "⚡ समाप्त"; } });
+        }
+      };
+      allLifelineBtns.push(lBtn);
+      headRow.appendChild(lBtn);
+    }
+
+    card.appendChild(headRow);
+
+    item.o.forEach((optText, oIdx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "stu-opt-btn";
+      b.textContent = `(${labels[oIdx]}) ${optText}`;
+      b.onclick = () => {
+        if (done) return;
+        done = true;
+        answeredCnt++;
+        if (oIdx === item.a) {
+          rightCnt++;
+          b.style.background = "#dcfce7"; b.style.borderColor = "#16a34a"; b.style.color = "#14532d";
+          b.textContent += "  ✅ (सही उत्तर)";
+          playQuizSound("correct");
+        } else {
+          wrongCnt++;
+          b.style.background = "#fee2e2"; b.style.borderColor = "#dc2626"; b.style.color = "#7f1d1d";
+          b.textContent += "  ❌ (गलत उत्तर)";
+          playQuizSound("wrong");
+          if (btns[item.a]) {
+            btns[item.a].style.background = "#dcfce7"; btns[item.a].style.borderColor = "#16a34a"; btns[item.a].style.color = "#14532d";
+            btns[item.a].textContent += "  ✅ (सही उत्तर)";
+          }
+        }
+        $("stuCorrect").textContent = rightCnt;
+        $("stuWrong").textContent = wrongCnt;
+
+        if (answeredCnt === qs.length) {
+          const pct = Math.round((rightCnt / qs.length) * 100);
+          const streakRes = recordQuizCompletionStreak_();
+          const resBox = $("stuResultBox");
+          resBox.classList.remove("hidden");
+
+          let praise = pct >= 80 ? "🎉 शाबाश! शानदार प्रदर्शन!" : (pct >= 60 ? "🎉 बधाई हो! उत्तम प्रदर्शन!" : "💪 हिम्मत रखें! एक बार फिर अभ्यास करें।");
+          let certHtml = "";
+          if (pct >= 60) {
+            launchConfetti();
+            setTimeout(() => playQuizSound("celebrate"), 250);
+            certHtml = `
+              <div class="cert-box">
+                <div style="font-size:15px;font-weight:800;">🏅 आपने डिजिटल प्रशस्ति पत्र जीता है!</div>
+                <input type="text" id="stuCertNameInput" placeholder="प्रमाण-पत्र के लिए अपना पूरा नाम लिखें" style="margin-top:8px;background:#fff;">
+                <button type="button" class="cert-btn" onclick="downloadSmartSchoolCertificate({ studentName: $('stuCertNameInput').value, quizTitle: $('stuQuizTitle').textContent, scoreText: '${rightCnt} / ${qs.length}', percentage: ${pct} })">🏅 डिजिटल प्रमाण-पत्र डाउनलोड करें (PNG)</button>
+              </div>`;
+          }
+
+          resBox.innerHTML = `
+            <div class="result-hero">
+              <h3>${praise}</h3>
+              <p>${title || "ऑनलाइन अभ्यास टेस्ट"}</p>
+              <div class="result-total">
+                <div><strong>${rightCnt} / ${qs.length}</strong><small>सही उत्तर</small></div>
+                <div><strong>${pct}%</strong><small>प्रतिशत</small></div>
+              </div>
+              <div class="badge-ribbon">${streakRes.badgeLabel}</div>
+            </div>
+            ${certHtml}
+            <button type="button" class="primary-btn" style="margin-top:10px;background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="retakeStudentPracticeQuiz()">🔄 फिर से अभ्यास करें</button>`;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+      btns.push(b);
+      card.appendChild(b);
+    });
+    box.appendChild(card);
+  });
+  window.scrollTo(0, 0);
+}
+
+function startLocalStudentTest() {
+  if (!previewData || !previewData.questions.length) return;
+  const { className, stream, subject, chapter, questions } = previewData;
+  const stTxt = (className === "11" || className === "12") ? ` (${stream})` : "";
+  renderStudentQuiz(`कक्षा ${className}वीं${stTxt} • ${subject} (${chapter})`, questions, true);
+}
+
+function backToTeacherView() {
+  $("studentQuizWrap").classList.add("hidden");
+  $("teacherQuizWrap").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+// ============================================================================
+// 📝 भाग 2: ऑनलाइन टेस्ट व प्रश्न-बैंक (बिना API लोकल पार्सर + मानक ड्रॉपडाउन)
+// ============================================================================
+let bqExtractedQuestions = [];
+let bqChapterQuestions = [];
+let bqLatestResults = [];
+
+function switchBookQuizTab(tab) {
+  $("bqScanSection").classList.toggle("hidden", tab !== "scan");
+  $("bqTestSection").classList.toggle("hidden", tab !== "test");
+  $("bqResSection").classList.toggle("hidden", tab !== "results");
+  $("bqTabScanBtn").classList.toggle("active", tab === "scan");
+  $("bqTabTestBtn").classList.toggle("active", tab === "test");
+  $("bqTabResBtn").classList.toggle("active", tab === "results");
+
+  if (tab === "results" && bqLatestResults.length === 0) loadBqTestResultsNow();
+}
+
+function onBqScanClassChange() {
+  const cls = $("bqScanClass").value;
+  const isSenior = cls === "11" || cls === "12";
+  $("bqScanStreamWrap").classList.toggle("hidden", !isSenior);
+  if (!isSenior) $("bqScanStream").value = "";
+  $("bqScanChapter").innerHTML = '<option value="">पहले विषय चुनें</option>';
+  loadBqSubjects("scan");
+}
+
+function onBqTestClassChange() {
+  const cls = $("bqTestClass").value;
+  const isSenior = cls === "11" || cls === "12";
+  $("bqTestStreamWrap").classList.toggle("hidden", !isSenior);
+  if (!isSenior) $("bqTestStream").value = "";
+  updateGeo3dMapVisibility_("test", "");
+  $("bqTestChapterSelect").innerHTML = '<option value="">पहले विषय चुनें</option>';
+  loadBqSubjects("test");
+}
+
+async function loadBqSubjects(mode) {
+  const cls = $(mode === "scan" ? "bqScanClass" : "bqTestClass").value;
+  const streamSel = $(mode === "scan" ? "bqScanStream" : "bqTestStream");
+  const subSel = $(mode === "scan" ? "bqScanSubject" : "bqTestSubject");
+
+  const chSelReset = $(mode === "scan" ? "bqScanChapter" : "bqTestChapterSelect");
+  if (chSelReset) chSelReset.innerHTML = '<option value="">पहले विषय चुनें</option>';
+  if (!cls) { subSel.innerHTML = '<option value="">पहले कक्षा चुनें</option>'; return; }
+  const isSenior = cls === "11" || cls === "12";
+  const stream = isSenior ? streamSel.value : "सामान्य";
+  if (isSenior && !stream) { subSel.innerHTML = '<option value="">पहले संकाय चुनें</option>'; return; }
+
+  subSel.innerHTML = '<option value="">विषय लोड हो रहे हैं...</option>';
+  const subs = await fetchSubjectsList_(cls, stream);
+  subSel.innerHTML = '<option value="">— विषय चुनें —</option>';
+  subs.forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    subSel.appendChild(opt);
+  });
+}
+
+async function loadBqSavedChapters(mode) {
+  const cls = $(mode === "scan" ? "bqScanClass" : "bqTestClass").value;
+  const isSenior = cls === "11" || cls === "12";
+  const stream = isSenior ? $(mode === "scan" ? "bqScanStream" : "bqTestStream").value : "General";
+  const subject = $(mode === "scan" ? "bqScanSubject" : "bqTestSubject").value;
+
+  if (mode === "scan") {
+    const chSel = $("bqScanChapter");
+    if (!cls || !subject) {
+      chSel.innerHTML = '<option value="">पहले विषय चुनें</option>';
+      return;
+    }
+    const prevVal = chSel.value;
+    const stdChapters = getChaptersForSubject(cls, subject);
+    chSel.innerHTML = '<option value="">— पाठ / अध्याय चुनें —</option>';
+    stdChapters.forEach(ch => {
+      const opt = document.createElement("option");
+      opt.value = ch;
+      opt.textContent = ch;
+      chSel.appendChild(opt);
+    });
+    if (prevVal && stdChapters.includes(prevVal)) chSel.value = prevVal;
+
+    try {
+      const res = await apiRequest("getBookChaptersList", {
+        sessionToken: getActiveSessionToken(),
+        className: cls,
+        stream: stream || "General",
+        subject: subject
+      });
+      const list = res?.chapters || [];
+      if (!list.length) return;
+      const countMap = {};
+      list.forEach(item => { countMap[item.chapter] = item.questionCount; });
+      Array.from(chSel.options).forEach(opt => {
+        if (opt.value && countMap[opt.value] !== undefined) {
+          opt.textContent = `${opt.value} (${countMap[opt.value]} प्रश्न)`;
+        }
+      });
+      list.forEach(item => {
+        if (item.chapter && !stdChapters.includes(item.chapter)) {
+          const opt = document.createElement("option");
+          opt.value = item.chapter;
+          opt.textContent = `${item.chapter} (${item.questionCount} प्रश्न)`;
+          chSel.appendChild(opt);
+        }
+      });
+    } catch (e) {}
+    return;
+  }
+
+  updateGeo3dMapVisibility_("test", subject);
+  if (!cls || !subject) return;
+  const chSel = $("bqTestChapterSelect");
+  chSel.innerHTML = '<option value="">⏳ सहेजे गए पाठ लोड हो रहे हैं...</option>';
+  try {
+    const res = await apiRequest("getBookChaptersList", {
+      sessionToken: getActiveSessionToken(),
+      className: cls,
+      stream: stream || "General",
+      subject: subject
+    });
+    const list = res?.chapters || [];
+    chSel.innerHTML = "";
+    if (!list.length) {
+      chSel.innerHTML = '<option value="">इस विषय में अभी कोई पाठ सहेजा नहीं गया है</option>';
+      return;
+    }
+    list.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.chapter;
+      opt.textContent = `${item.chapter} (${item.questionCount} प्रश्न)`;
+      chSel.appendChild(opt);
+    });
+  } catch (e) {
+    chSel.innerHTML = '<option value="">पाठ लोड नहीं हो सके</option>';
+  }
+}
+
+async function pasteTextToBqBox() {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (!txt || !txt.trim()) {
+      showBox("bqScanMessage", "क्लिपबोर्ड खाली है। पहले प्रश्न कॉपी करें।", "error");
+      return;
+    }
+    $("bqPasteRawText").value = txt;
+    hideBox("bqScanMessage");
+  } catch (e) {
+    showBox("bqScanMessage", "कृपया नीचे के बॉक्स में दबाकर सीधे Paste करें।", "info");
+    $("bqPasteRawText").focus();
+  }
+}
+
+function parseLocalBqQuestions_(rawText) {
+  const cleanText = String(rawText || "")
+    .replace(/\r\n/g, "\n").replace(/\r/g, "\n")
+    .replace(/\*\*/g, "")
+    .replace(/^\s*[•▪►▶\-–—]+\s*/gm, "")
+    .trim();
+  if (!cleanText) return [];
+
+  const letterMap = {
+    "क": 0, "अ": 0, "A": 0, "a": 0, "1": 0,
+    "ख": 1, "ब": 1, "B": 1, "b": 1, "2": 1,
+    "ग": 2, "स": 2, "C": 2, "c": 2, "3": 2,
+    "घ": 3, "द": 3, "D": 3, "d": 3, "4": 3
+  };
+
+  let bodyText = cleanText;
+  const globalAnsMap = {};
+  const ansKeyMatch = cleanText.match(/(?:उत्तर\s*कुंजी|Answer\s*Key|उत्तरमाला)[\s:：\-]*([\s\S]+)$/i);
+  if (ansKeyMatch) {
+    bodyText = cleanText.slice(0, ansKeyMatch.index).trim();
+    const pairRe = /(\d+)\s*[.):\-]?\s*\(?\s*([कखगघअबसदABCDabcd])\s*\)?/g;
+    let m;
+    while ((m = pairRe.exec(ansKeyMatch[1])) !== null) {
+      globalAnsMap[Number(m[1])] = m[2];
+    }
+  }
+
+  const lines = bodyText.split("\n").map(l => l.trim()).filter(Boolean);
+  const blocks = [];
+  let cur = null;
+  const qStartRe = /^(?:प्र\.?\s*|प्रश्न\s*|Q\.?\s*)?(\d+|[१-९][०-९]*)\s*[.):\-]\s*(.+)$/;
+  const hindiDigits = { "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+  const toEngNum = s => Number(String(s).replace(/[०-९]/g, d => hindiDigits[d]));
+
+  for (const line of lines) {
+    if (/^[━═\-_]{4,}$/.test(line)) continue;
+    const qm = line.match(qStartRe);
+    if (qm) {
+      if (cur) blocks.push(cur);
+      cur = { num: toEngNum(qm[1]), lines: [qm[2].trim()] };
+    } else if (cur) {
+      cur.lines.push(line);
+    } else {
+      cur = { num: blocks.length + 1, lines: [line] };
+    }
+  }
+  if (cur) blocks.push(cur);
+
+  const questions = [];
+  for (const blk of blocks) {
+    let qLines = [], opts = [], ansRaw = "";
+    for (const ln of blk.lines) {
+      const ansM = ln.match(/^(?:सही\s*उत्तर|उत्तर|उ\.|Answer|Ans\.?|Correct\s*Answer)\s*[:：\-]?\s*(.+)$/i);
+      if (ansM) { ansRaw = ansM[1].trim(); continue; }
+
+      const inlineSplit = ln.split(/(?=(?:\(\s*[कखगघअबसदABCDabcd]\s*\)|(?:^|\s)[कखगघअबसदABCDabcd]\s*[.)]))/).map(s => s.trim()).filter(Boolean);
+      const isOptionLine = s => /^(?:\(\s*[कखगघअबसदABCDabcd]\s*\)|[कखगघअबसदABCDabcd]\s*[.)])\s*.+/.test(s);
+
+      if (inlineSplit.length >= 2 && inlineSplit.every(isOptionLine)) {
+        inlineSplit.forEach(part => opts.push(part.replace(/^(?:\(\s*[कखगघअबसदABCDabcd]\s*\)|[कखगघअबसदABCDabcd]\s*[.)])\s*/, "").trim()));
+        continue;
+      }
+      if (isOptionLine(ln)) {
+        opts.push(ln.replace(/^(?:\(\s*[कखगघअबसदABCDabcd]\s*\)|[कखगघअबसदABCDabcd]\s*[.)])\s*/, "").trim());
+        continue;
+      }
+      if (opts.length === 0) qLines.push(ln);
+    }
+
+    const qText = qLines.join(" ").trim();
+    if (!qText) continue;
+    if (!ansRaw && globalAnsMap[blk.num]) ansRaw = globalAnsMap[blk.num];
+
+    let type = "ONE_LINE", finalOpts = [], finalAns = ansRaw;
+    if (opts.length >= 2) {
+      type = "MCQ";
+      finalOpts = opts.slice(0, 4);
+      while (finalOpts.length < 4) finalOpts.push("");
+      const prefixM = ansRaw.match(/^\(?\s*([कखगघअबसदABCDabcd1-4])\s*\)?(?:[.)\-:\s]+(.*))?$/);
+      if (prefixM && Object.prototype.hasOwnProperty.call(letterMap, prefixM[1])) {
+        const idx = letterMap[prefixM[1]];
+        finalAns = finalOpts[idx] || (prefixM[2] ? prefixM[2].trim() : ansRaw);
+      } else if (ansRaw) {
+        const matchedOpt = finalOpts.find(o => o && (o.toLowerCase() === ansRaw.toLowerCase() || ansRaw.toLowerCase().includes(o.toLowerCase())));
+        finalAns = matchedOpt || ansRaw;
+      } else {
+        finalAns = finalOpts[0] || "";
+      }
+    } else if (/_{2,}|\.{4,}|खाली\s*स्थान|रिक्त\s*स्थान/.test(qText)) {
+      type = "FILL_BLANK";
+    }
+
+    questions.push({ type, question: qText, options: finalOpts, answer: finalAns, selected: true });
+  }
+  return questions;
+}
+
+function extractBqFromPhotoNow() {
+  const className = $("bqScanClass").value;
+  const subject = $("bqScanSubject").value;
+  const chapter = $("bqScanChapter").value.trim();
+  const rawText = ($("bqPasteRawText")?.value || "").trim();
+
+  if (!className || !subject || !chapter) {
+    showBox("bqScanMessage", "कृपया कक्षा, विषय और पाठ का नाम चुनें।", "error");
+    return;
+  }
+  if (!rawText) {
+    showBox("bqScanMessage", "कृपया पहले कॉपी किए गए प्रश्न बॉक्स में पेस्ट करें।", "error");
+    return;
+  }
+
+  hideBox("bqScanMessage");
+  hideBox("bqSaveBankMessage");
+  $("bqExtractedWrap").classList.add("hidden");
+
+  try {
+    bqExtractedQuestions = parseLocalBqQuestions_(rawText);
+    if (!bqExtractedQuestions.length) {
+      throw new Error("पेस्ट किए गए टेक्स्ट में कोई प्रश्न नहीं मिला। कृपया प्रश्न संख्या (1., 2.) और विकल्प साफ़ फ़ॉर्मैट में पेस्ट करें।");
+    }
+    renderBqExtractedList();
+    $("bqExtractedWrap").classList.remove("hidden");
+    showBox("bqScanMessage", `आपके टेक्स्ट से ${bqExtractedQuestions.length} प्रश्न तुरंत तैयार हो गए हैं!`, "success");
+  } catch (err) {
+    showBox("bqScanMessage", err.message || "टेक्स्ट से प्रश्न नहीं बन सके।", "error");
+  }
+}
+
+function renderBqExtractedList() {
+  const listBox = $("bqExtractedList");
+  listBox.innerHTML = "";
+  $("bqExtractedCount").textContent = bqExtractedQuestions.filter(q => q.selected).length + " / " + bqExtractedQuestions.length;
+  const typeLabels = { MCQ: "सही विकल्प", FILL_BLANK: "रिक्त स्थान", ONE_LINE: "एक वाक्य" };
+
+  bqExtractedQuestions.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.style.cssText = "background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;";
+
+    const head = document.createElement("div");
+    head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;";
+    const chkLabel = document.createElement("label");
+    chkLabel.style.cssText = "display:flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;color:#0c274c;cursor:pointer;";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = q.selected;
+    chk.onchange = () => {
+      q.selected = chk.checked;
+      $("bqExtractedCount").textContent = bqExtractedQuestions.filter(x => x.selected).length + " / " + bqExtractedQuestions.length;
+    };
+    chkLabel.append(chk, document.createTextNode(`प्रश्न ${idx + 1} (${typeLabels[q.type] || q.type})`));
+    head.appendChild(chkLabel);
+    card.appendChild(head);
+
+    const qInp = document.createElement("textarea");
+    qInp.rows = 2;
+    qInp.value = q.question;
+    qInp.style.cssText = "width:100%;padding:7px 9px;border-radius:8px;border:1px solid #cbd5e1;font-size:12.5px;margin-bottom:6px;background:#fff;font-family:inherit;";
+    qInp.oninput = () => { q.question = qInp.value; };
+    card.appendChild(qInp);
+
+    if (q.type === "MCQ" && Array.isArray(q.options)) {
+      const optGrid = document.createElement("div");
+      optGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;";
+      q.options.forEach((optVal, oIdx) => {
+        const oInp = document.createElement("input");
+        oInp.type = "text";
+        oInp.value = optVal;
+        oInp.style.cssText = "width:100%;padding:5px 7px;border-radius:7px;border:1px solid #cbd5e1;font-size:11.5px;background:#fff;";
+        oInp.oninput = () => { q.options[oIdx] = oInp.value; };
+        optGrid.appendChild(oInp);
+      });
+      card.appendChild(optGrid);
+    }
+
+    const ansWrap = document.createElement("div");
+    ansWrap.style.cssText = "display:flex;align-items:center;gap:6px;";
+    const ansLbl = document.createElement("span");
+    ansLbl.textContent = "उत्तर:";
+    ansLbl.style.cssText = "font-size:12px;font-weight:800;color:#15803d;";
+    const ansInp = document.createElement("input");
+    ansInp.type = "text";
+    ansInp.value = q.answer;
+    ansInp.style.cssText = "flex:1;padding:6px 8px;border-radius:8px;border:1.5px solid #86efac;font-size:12px;font-weight:bold;background:#f0fdf4;color:#166534;";
+    ansInp.oninput = () => { q.answer = ansInp.value; };
+    ansWrap.append(ansLbl, ansInp);
+    card.appendChild(ansWrap);
+
+    listBox.appendChild(card);
+  });
+}
+
+function toggleAllBqExtracted() {
+  const anyUnchecked = bqExtractedQuestions.some(q => !q.selected);
+  bqExtractedQuestions.forEach(q => { q.selected = anyUnchecked; });
+  renderBqExtractedList();
+}
+
+async function saveBqToBankNow() {
+  const className = $("bqScanClass").value;
+  const isSenior = className === "11" || className === "12";
+  const stream = isSenior ? ($("bqScanStream").value || "General") : "General";
+  const subject = $("bqScanSubject").value;
+  const chapter = $("bqScanChapter").value.trim();
+  const selectedQuestions = bqExtractedQuestions.filter(q => q.selected && q.question.trim() && q.answer.trim());
+
+  if (!selectedQuestions.length) {
+    showBox("bqSaveBankMessage", "सहेजने के लिए कम से कम एक प्रश्न चुनें।", "error");
+    return;
+  }
+
+  setBtnLoading("bqSaveBankBtn", true, "💾 चुने गए प्रश्न शीट में सहेजें");
+  try {
+    const res = await apiRequest("saveBookQuestionsToBank", {
+      sessionToken: getActiveSessionToken(),
+      className, stream, subject, chapter,
+      createdBy: getTeacherName(),
+      questions: selectedQuestions
+    });
+    const dupNote = res.skippedDuplicates > 0 ? ` (${res.skippedDuplicates} दोहराए गए प्रश्न छोड़े गए)` : "";
+    showBox("bqSaveBankMessage", `✓ ${res.savedCount} नए प्रश्न सहेजे गए! इस पाठ में कुल ${res.totalInChapter} प्रश्न हो गए हैं।${dupNote}`, "success");
+    loadBqSavedChapters("scan");
+  } catch (err) {
+    showBox("bqSaveBankMessage", err.message || "प्रश्न सहेजने में त्रुटि हुई।", "error");
+  } finally {
+    setBtnLoading("bqSaveBankBtn", false, "💾 चुने गए प्रश्न शीट में सहेजें");
+  }
+}
+
+async function loadBqChapterQuestions() {
+  const className = $("bqTestClass").value;
+  const isSenior = className === "11" || className === "12";
+  const stream = isSenior ? ($("bqTestStream").value || "General") : "General";
+  const subject = $("bqTestSubject").value;
+  const chapter = $("bqTestChapterSelect").value;
+
+  if (!className || !subject || !chapter) {
+    showBox("bqTestMessage", "कृपया कक्षा, विषय और पाठ चुनें।", "error");
+    return;
+  }
+
+  setBtnLoading("bqLoadChapterQBtn", true, "📥 इस पाठ के प्रश्न लाएँ");
+  hideBox("bqTestMessage");
+  $("bqShareBox").classList.add("hidden");
+
+  try {
+    const res = await apiRequest("getBookQuestionsByChapter", {
+      sessionToken: getActiveSessionToken(),
+      className, stream, subject, chapter
+    });
+    bqChapterQuestions = (res?.questions || []).map(q => ({ ...q, selected: true }));
+    if (!bqChapterQuestions.length) throw new Error("इस पाठ में अभी कोई प्रश्न सहेजा नहीं गया है।");
+
+    $("bqTestTitle").value = `${subject} — ${chapter}`;
+    renderBqTestQuestionsList();
+    $("bqTestQListWrap").classList.remove("hidden");
+  } catch (err) {
+    $("bqTestQListWrap").classList.add("hidden");
+    showBox("bqTestMessage", err.message || "प्रश्न लोड नहीं हो सके।", "error");
+  } finally {
+    setBtnLoading("bqLoadChapterQBtn", false, "📥 इस पाठ के प्रश्न लाएँ");
+  }
+}
+
+function renderBqTestQuestionsList() {
+  const box = $("bqTestQList");
+  box.innerHTML = "";
+  $("bqTestQCount").textContent = bqChapterQuestions.filter(q => q.selected).length + " / " + bqChapterQuestions.length;
+
+  bqChapterQuestions.forEach((q, idx) => {
+    const row = document.createElement("label");
+    row.style.cssText = "display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid #dce6f3;border-radius:10px;background:#f8fbff;cursor:pointer;font-size:12.5px;";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = q.selected;
+    chk.style.marginTop = "3px";
+    chk.onchange = () => {
+      q.selected = chk.checked;
+      $("bqTestQCount").textContent = bqChapterQuestions.filter(x => x.selected).length + " / " + bqChapterQuestions.length;
+    };
+    const txt = document.createElement("div");
+    txt.innerHTML = `<strong>${idx + 1}. ${q.question}</strong><br><small style="color:#15803d;font-weight:bold;">उत्तर: ${q.answer}</small>`;
+    row.append(chk, txt);
+    box.appendChild(row);
+  });
+}
+
+function toggleAllBqTestQ() {
+  const anyUnchecked = bqChapterQuestions.some(q => !q.selected);
+  bqChapterQuestions.forEach(q => { q.selected = anyUnchecked; });
+  renderBqTestQuestionsList();
+}
+
+async function createBqWhatsAppTestNow() {
+  const className = $("bqTestClass").value;
+  const isSenior = className === "11" || className === "12";
+  const stream = isSenior ? ($("bqTestStream").value || "General") : "General";
+  const subject = $("bqTestSubject").value;
+  const chapter = $("bqTestChapterSelect").value;
+  const title = $("bqTestTitle").value.trim();
+  const durationMinutes = Number($("bqTestDuration").value) || 15;
+  const showAnswers = $("bqTestShowAns").value !== "NO";
+  const questionIds = bqChapterQuestions.filter(q => q.selected).map(q => q.questionId);
+
+  if (!title || questionIds.length === 0) {
+    showBox("bqTestMessage", "परीक्षा का शीर्षक लिखें और कम से कम एक प्रश्न चुनें।", "error");
+    return;
+  }
+
+  setBtnLoading("bqCreateTestBtn", true, "🚀 छोटा लिंक व कोड बनाएँ");
+  hideBox("bqTestMessage");
+
+  try {
+    const res = await apiRequest("createWhatsAppBookTest", {
+      sessionToken: getActiveSessionToken(),
+      title, className, stream, subject, chapter,
+      durationMinutes, showAnswers,
+      createdBy: getTeacherName(),
+      questionIds
+    });
+    const baseUrl = window.location.origin + window.location.pathname;
+    const testUrl = `${baseUrl}?test=${encodeURIComponent(res.testCode)}`;
+
+    $("bqGeneratedCode").textContent = res.testCode;
+    $("bqGeneratedLink").value = testUrl;
+    $("bqShareBox").classList.remove("hidden");
+    showBox("bqTestMessage", "परीक्षा लिंक तैयार हो गया है! नीचे से WhatsApp पर भेजें।", "success");
+  } catch (err) {
+    showBox("bqTestMessage", err.message || "परीक्षा लिंक नहीं बन सका।", "error");
+  } finally {
+    setBtnLoading("bqCreateTestBtn", false, "🚀 छोटा लिंक व कोड बनाएँ");
+  }
+}
+
+async function copyBqTestLink() {
+  const link = $("bqGeneratedLink").value;
+  try {
+    await navigator.clipboard.writeText(link);
+    $("bqCopyLinkBtn").textContent = "✓ कॉपी हो गया!";
+    setTimeout(() => { $("bqCopyLinkBtn").textContent = "📋 लिंक कॉपी करें"; }, 1800);
+  } catch (e) {
+    $("bqGeneratedLink").select();
+    document.execCommand("copy");
+  }
+}
+
+function shareBqTestOnWhatsApp() {
+  const code = $("bqGeneratedCode").textContent.trim();
+  const link = $("bqGeneratedLink").value.trim();
+  const title = $("bqTestTitle").value.trim();
+  const cls = $("bqTestClass").value;
+  const sub = $("bqTestSubject").value;
+  const dur = $("bqTestDuration").value;
+
+  const msg =
+    `📝 *SMART SCHOOL — ऑनलाइन परीक्षा*\n\n` +
+    `📌 *${title}*\n` +
+    `🎓 कक्षा: ${cls}वीं • विषय: ${sub}\n` +
+    `⏱️ समय: ${dur} मिनट • कोड: *${code}*\n\n` +
+    `👇 परीक्षा देने के लिए नीचे दिए गए लिंक पर क्लिक करें:\n${link}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+
+let bqFilteredResults = [];
+
+function normalizeStreamName_(s) {
+  const v = String(s || "").trim().toLowerCase();
+  if (!v || v === "general" || v === "सामान्य") return "सामान्य";
+  if (v.includes("art") || v.includes("कला")) return "कला";
+  if (v.includes("sci") || v.includes("विज्ञान")) return "विज्ञान";
+  if (v.includes("com") || v.includes("वाणिज्य")) return "वाणिज्य";
+  return String(s || "").trim();
+}
+
+function inferResultSubject_(r) {
+  if (r.subject && String(r.subject).trim()) return String(r.subject).trim();
+  const t = String(r.testTitle || "").trim();
+  const m = t.match(/^([^—\-:]+)\s*[—\-:]/);
+  return m ? m[1].trim() : "";
+}
+
+function onBqResFilterChange(source) {
+  const cls = $("bqResClassFilter").value;
+  const isSenior = cls === "11" || cls === "12";
+  $("bqResStreamWrap").classList.toggle("hidden", !isSenior);
+  if (!isSenior) $("bqResStreamFilter").value = "";
+  if (source === "class" || source === "stream") populateBqResSubjectsDropdown_();
+  renderFilteredBqResults();
+}
+
+function populateBqResSubjectsDropdown_() {
+  const cls = $("bqResClassFilter").value;
+  const stream = $("bqResStreamFilter").value;
+  const subSel = $("bqResSubjectFilter");
+  const prev = subSel.value;
+
+  const subs = new Set();
+  bqLatestResults.forEach(r => {
+    const rCls = String(r.className || r.studentClass || "").replace(/[^0-9]/g, "");
+    const rStream = normalizeStreamName_(r.stream);
+    if (cls && rCls !== cls) return;
+    if (stream && rStream !== stream) return;
+    const s = inferResultSubject_(r);
+    if (s) subs.add(s);
+  });
+
+  subSel.innerHTML = '<option value="">सभी विषय</option>';
+  Array.from(subs).sort().forEach(s => {
+    const op = document.createElement("option");
+    op.value = s;
+    op.textContent = s;
+    subSel.appendChild(op);
+  });
+  if (prev && subs.has(prev)) subSel.value = prev;
+}
+
+function renderFilteredBqResults() {
+  const listBox = $("bqResList");
+  listBox.innerHTML = "";
+
+  const cls = $("bqResClassFilter").value;
+  const stream = $("bqResStreamFilter").value;
+  const subject = $("bqResSubjectFilter").value;
+
+  bqFilteredResults = bqLatestResults.filter(r => {
+    const rCls = String(r.className || r.studentClass || "").replace(/[^0-9]/g, "");
+    const rStream = normalizeStreamName_(r.stream);
+    const rSub = inferResultSubject_(r);
+    if (cls && rCls !== cls) return false;
+    if (stream && rStream !== stream) return false;
+    if (subject && normalizeKey(rSub) !== normalizeKey(subject)) return false;
+    return true;
+  });
+
+  if (!bqFilteredResults.length) {
+    $("bqShareResWaBtn").classList.add("hidden");
+    showBox("bqResMessage", "चुने गए फ़िल्टर (कक्षा / संकाय / विषय) के अनुसार कोई परिणाम नहीं मिला।", "info");
+    return;
+  }
+
+  hideBox("bqResMessage");
+  $("bqShareResWaBtn").classList.remove("hidden");
+
+  bqFilteredResults.slice().reverse().forEach((r, i) => {
+    const rSub = inferResultSubject_(r);
+    const rStream = normalizeStreamName_(r.stream);
+    const metaExtra = [rStream && rStream !== "सामान्य" ? rStream : "", rSub].filter(Boolean).join(" • ");
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.borderTop = "1px solid #e2e8f0";
+    card.style.borderLeft = "5px solid #16a34a";
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <h4 style="margin:0;font-size:14.5px;color:#0c274c;">${i + 1}. ${r.studentName}</h4>
+          <small style="color:#64748b;display:block;margin-top:2px;">पिता: ${r.fatherName} • कक्षा ${r.studentClass}वीं${metaExtra ? " (" + metaExtra + ")" : ""}</small>
+          <small style="color:#475569;display:block;margin-top:2px;">टेस्ट: ${r.testTitle} (${r.testCode})</small>
+        </div>
+        <div style="text-align:right;">
+          <strong style="font-size:16px;color:#15803d;">${r.score} / ${r.totalMarks}</strong><br>
+          <span class="pill green">${r.percentage}</span>
+        </div>
+      </div>`;
+    listBox.appendChild(card);
+  });
+}
+
+async function loadBqTestResultsNow() {
+  const testCode = $("bqResCodeInput").value.trim().toUpperCase();
+  $("bqResList").innerHTML = "";
+  $("bqShareResWaBtn").classList.add("hidden");
+
+  setBtnLoading("bqLoadResBtn", true, "देखें");
+  showBox("bqResMessage", "परिणाम लोड हो रहे हैं...", "info");
+
+  try {
+    const res = await apiRequest("getBookTestResults", {
+      sessionToken: getActiveSessionToken(),
+      testCode
+    });
+    bqLatestResults = res?.results || [];
+    if (!bqLatestResults.length) {
+      bqFilteredResults = [];
+      showBox("bqResMessage", "अभी तक किसी विद्यार्थी ने यह परीक्षा सबमिट नहीं की है।", "info");
+      return;
+    }
+
+    populateBqResSubjectsDropdown_();
+    renderFilteredBqResults();
+  } catch (err) {
+    showBox("bqResMessage", err.message || "परिणाम लोड नहीं हो सके।", "error");
+  } finally {
+    setBtnLoading("bqLoadResBtn", false, "देखें");
+  }
+}
+
+function shareBqResultsWhatsApp() {
+  const list = bqFilteredResults.length ? bqFilteredResults : bqLatestResults;
+  if (!list.length) return;
+  const cls = $("bqResClassFilter").value;
+  const stream = $("bqResStreamFilter").value;
+  const sub = $("bqResSubjectFilter").value;
+  const filterTitle = [cls ? `कक्षा ${cls}वीं` : "", stream, sub].filter(Boolean).join(" • ");
+  let msg = `🏆 *SMART SCHOOL — ऑनलाइन परीक्षा परिणाम*${filterTitle ? "\n📌 " + filterTitle : ""}\n------------------------\n`;
+  list.slice().reverse().forEach((r, i) => {
+    msg += `${i + 1}. *${r.studentName}* (पिता: ${r.fatherName}) — *${r.score}/${r.totalMarks}* (${r.percentage})\n`;
+  });
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+
+// ============================================================================
+// 🎯 भाग 3: विद्यार्थी सार्वजनिक असली परीक्षा मोड (?test=कोड)
+// ============================================================================
+let pubTestData = null;
+let pubTestTimerInterval = null;
+let pubTestSecondsLeft = 0;
+let pubTestStartTimeMs = 0;
+let pubTestSubmitted = false;
+
+async function launchPublicBookTest(testCode) {
+  $("teacherQuizWrap").classList.add("hidden");
+  $("studentQuizWrap").classList.add("hidden");
+  $("publicBookTestScreen").classList.remove("hidden");
+
+  try {
+    const res = await apiRequest("getPublicBookTest", { testCode });
+    pubTestData = res;
+    $("pubTestLoading").classList.add("hidden");
+    $("pubTestCodeBadge").textContent = "परीक्षा कोड: " + res.testCode;
+    $("pubTestTitle").textContent = res.title;
+    $("pubTestMeta").textContent = `कक्षा ${res.className}वीं • ${res.subject} (${res.chapter}) • कुल प्रश्न: ${res.totalMarks} • समय: ${res.durationMinutes} मिनट`;
+    if (res.className && $("pubTestStudentClass")) {
+      $("pubTestStudentClass").value = String(res.className).replace(/[^\d]/g, "") || "9";
+    }
+    $("pubTestIntroBox").classList.remove("hidden");
+  } catch (err) {
+    $("pubTestLoading").classList.add("hidden");
+    $("pubTestErrorMsg").textContent = err.message || "परीक्षा लोड नहीं हो सकी।";
+    $("pubTestErrorBox").classList.remove("hidden");
+  }
+}
+
+function startPublicBookTestNow() {
+  const sName = $("pubTestStudentName").value.trim();
+  const fName = $("pubTestFatherName").value.trim();
+  const sClass = $("pubTestStudentClass").value;
+  if (!sName || !fName) {
+    alert("कृपया अपना नाम और पिता का नाम दोनों भरें।");
+    return;
+  }
+
+  $("pubTestIntroBox").classList.add("hidden");
+  $("pubTestExamBox").classList.remove("hidden");
+  $("pubTestTimerBox").classList.remove("hidden");
+  $("pubTestExamHeader").textContent = `👤 ${sName} (पिता: ${fName}) • कक्षा ${sClass}वीं • ${pubTestData.title}`;
+
+  const qContainer = $("pubTestQuestionsList");
+  qContainer.innerHTML = "";
+  (pubTestData.questions || []).forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.borderTop = "1px solid #e2e8f0";
+    card.style.borderLeft = "5px solid #1d4ed8";
+
+    const qTitle = document.createElement("h4");
+    qTitle.style.cssText = "margin:0 0 10px;font-size:15px;color:#0c274c;line-height:1.5;";
+    qTitle.textContent = `${idx + 1}. ${q.question}`;
+    card.appendChild(qTitle);
+
+    if (q.type === "MCQ" && Array.isArray(q.options) && q.options.length > 0) {
+      q.options.forEach(opt => {
+        const lbl = document.createElement("label");
+        lbl.className = "radio-row";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "pub_q_" + q.questionId;
+        radio.value = opt;
+        lbl.append(radio, document.createTextNode(opt));
+        card.appendChild(lbl);
+      });
+    } else {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.id = "pub_q_txt_" + q.questionId;
+      inp.placeholder = q.type === "FILL_BLANK" ? "रिक्त स्थान का उत्तर लिखें..." : "अपना उत्तर एक वाक्य में लिखें...";
+      inp.style.cssText = "width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;";
+      card.appendChild(inp);
+    }
+    qContainer.appendChild(card);
+  });
+
+  pubTestSecondsLeft = (Number(pubTestData.durationMinutes) || 15) * 60;
+  pubTestStartTimeMs = Date.now();
+  updatePubTestTimerDisplay();
+  pubTestTimerInterval = setInterval(() => {
+    pubTestSecondsLeft--;
+    updatePubTestTimerDisplay();
+    if (pubTestSecondsLeft <= 0) {
+      clearInterval(pubTestTimerInterval);
+      submitPublicBookTestNow(true);
+    }
+  }, 1000);
+}
+
+function updatePubTestTimerDisplay() {
+  const mins = Math.max(0, Math.floor(pubTestSecondsLeft / 60));
+  const secs = Math.max(0, pubTestSecondsLeft % 60);
+  $("pubTestTimer").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  if (pubTestSecondsLeft <= 60) {
+    $("pubTestTimerBox").style.background = "#fee2e2";
+    $("pubTestTimerBox").style.color = "#dc2626";
+    $("pubTestTimerBox").style.borderColor = "#fca5a5";
+  }
+}
+
+async function submitPublicBookTestNow(isAutoTimeUp) {
+  if (pubTestSubmitted) return;
+  if (!isAutoTimeUp && !confirm("क्या आप परीक्षा सबमिट करना चाहते हैं?")) return;
+
+  pubTestSubmitted = true;
+  if (pubTestTimerInterval) clearInterval(pubTestTimerInterval);
+  setBtnLoading("pubTestSubmitBtn", true, "✅ परीक्षा सबमिट करें");
+
+  const answers = {};
+  (pubTestData.questions || []).forEach(q => {
+    if (q.type === "MCQ") {
+      const checked = document.querySelector(`input[name="pub_q_${q.questionId}"]:checked`);
+      answers[q.questionId] = checked ? checked.value : "";
+    } else {
+      const txtEl = $("pub_q_txt_" + q.questionId);
+      answers[q.questionId] = txtEl ? txtEl.value.trim() : "";
+    }
+  });
+
+  const timeTakenSec = Math.round((Date.now() - pubTestStartTimeMs) / 1000);
+  try {
+    const res = await apiRequest("submitPublicBookTest", {
+      testCode: pubTestData.testCode,
+      studentName: $("pubTestStudentName").value.trim(),
+      fatherName: $("pubTestFatherName").value.trim(),
+      studentClass: $("pubTestStudentClass").value,
+      timeTakenSec,
+      answers
+    });
+
+    $("pubTestExamBox").classList.add("hidden");
+    $("pubTestTimerBox").classList.add("hidden");
+    $("pubTestResultBox").classList.remove("hidden");
+
+    const pubStreakRes = recordQuizCompletionStreak_();
+    const pubPct = Number(res.percentage) || 0;
+    let pubCertHtml = "";
+    if (pubPct >= 60) {
+      launchConfetti();
+      playQuizSound("celebrate");
+      window._lastPubCertData = {
+        studentName: `${res.studentName} (कक्षा ${$("pubTestStudentClass").value}वीं)`,
+        quizTitle: res.testTitle,
+        scoreText: `${res.score} / ${res.totalMarks}`,
+        percentage: pubPct
+      };
+      pubCertHtml = `<button type="button" class="cert-btn" style="margin-top:12px;" onclick="downloadSmartSchoolCertificate(window._lastPubCertData)">🏅 डिजिटल प्रमाण-पत्र डाउनलोड करें (PNG)</button>`;
+    }
+
+    $("pubTestScoreCard").innerHTML = `
+      <h3>${pubPct >= 60 ? "🎉 शाबाश! शानदार परिणाम!" : "🎉 परीक्षा सफलतापूर्वक सबमिट हुई!"}</h3>
+      <p>विद्यार्थी: <strong>${res.studentName}</strong> • ${res.testTitle}</p>
+      <div class="result-total">
+        <div><strong>${res.score} / ${res.totalMarks}</strong><small>प्राप्तांक</small></div>
+        <div><strong>${res.percentage}%</strong><small>प्रतिशत</small></div>
+        <div><strong>${Math.ceil(timeTakenSec / 60)} मिनट</strong><small>लिया गया समय</small></div>
+      </div>
+      <div class="badge-ribbon">${pubStreakRes.badgeLabel}</div>
+      ${pubCertHtml}
+      <button type="button" class="primary-btn" style="margin-top:10px;background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.45);" onclick="retakePublicBookTestNow()">🔄 सही उत्तर याद कर फिर से टेस्ट दें</button>`;
+
+    const revBox = $("pubTestReviewList");
+    revBox.innerHTML = "";
+    if (res.showAnswers && Array.isArray(res.review)) {
+      res.review.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.borderTop = "1px solid #e2e8f0";
+        card.style.borderLeft = item.isCorrect ? "5px solid #16a34a" : "5px solid #dc2626";
+        card.innerHTML = `
+          <h4 style="font-size:14px;margin:0 0 6px;">${idx + 1}. ${item.question}</h4>
+          <p style="margin:4px 0;font-size:12.5px;">आपका उत्तर: <strong style="color:${item.isCorrect ? '#15803d' : '#dc2626'};">${item.studentAnswer || '(खाली)'}</strong> ${item.isCorrect ? '✅' : '❌'}</p>
+          ${!item.isCorrect ? `<p style="margin:6px 0 0;padding:6px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;font-size:12.5px;color:#14532d;">✅ सही उत्तर (याद करें): <strong>${item.correctAnswer}</strong></p>` : ''}`;
+        revBox.appendChild(card);
+      });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) {
+    pubTestSubmitted = false;
+    setBtnLoading("pubTestSubmitBtn", false, "✅ परीक्षा सबमिट करें");
+    alert(err.message || "सबमिट करने में त्रुटि हुई। कृपया दोबारा प्रयास करें।");
+  }
+}
+
+
+function retakePublicBookTestNow() {
+  pubTestSubmitted = false;
+  if (pubTestTimerInterval) clearInterval(pubTestTimerInterval);
+  setBtnLoading("pubTestSubmitBtn", false, "✅ परीक्षा सबमिट करें");
+  $("pubTestTimerBox").style.background = "#ffffff";
+  $("pubTestTimerBox").style.color = "#0c274c";
+  $("pubTestTimerBox").style.borderColor = "#fde047";
+  $("pubTestResultBox").classList.add("hidden");
+  $("pubTestReviewList").innerHTML = "";
+  startPublicBookTestNow();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ============================================================================
+
+// ============================================================================
+// 🌍 भूगोल 3D विश्व मानचित्र लिंक व WhatsApp शेयर हेल्पर
+// ============================================================================
+function isGeographySubject_(subName) {
+  const k = normalizeKey(subName);
+  return k.includes("भूगोल") || k.includes("भुगोल") || k.includes("geo");
+}
+
+function getWorldMap3dUrl_() {
+  const path = window.location.pathname || "/";
+  const dir = path.substring(0, path.lastIndexOf("/") + 1);
+  return window.location.origin + dir + "world_map_3d_globe.html";
+}
+
+function updateGeo3dMapVisibility_(mode, subName) {
+  const boxId = mode === "ai" ? "geo3dMapBoxAi" : "geo3dMapBoxTest";
+  const box = $(boxId);
+  if (!box) return;
+  box.classList.toggle("hidden", !isGeographySubject_(subName));
+}
+
+function openWorldMap3d() {
+  window.open(getWorldMap3dUrl_(), "_blank");
+}
+
+function shareWorldMap3dWhatsApp() {
+  const url = getWorldMap3dUrl_();
+  const msg =
+    `🌍 *SMART SCHOOL — विश्व मानचित्र 3D ग्लोब*\n` +
+    `📖 *CGBSE कक्षा 12वीं भूगोल (सभी 13 प्रमुख श्रेणियाँ)*\n\n` +
+    `पर्वत, नदी, रेलमार्ग, बंदरगाह, घास के मैदान, नहर, मरुस्थल और बड़े देश 3D पृथ्वी पर घुमाकर व ज़ूम करके देखें:\n` +
+    `👇 नीचे दिए लिंक पर क्लिक करें:\n${url}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+
+async function copyWorldMap3dLink(btnId) {
+  const url = getWorldMap3dUrl_();
+  const btn = $(btnId);
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand("copy"); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+  if (btn) {
+    const oldTxt = btn.textContent;
+    btn.textContent = "✓ लिंक कॉपी हो गया!";
+    setTimeout(() => { btn.textContent = oldTxt; }, 1800);
+  }
+}
+
+// ============================================================================
+// 🚀 पेज लोड होते ही मोड पहचानें (?test=कोड या ?qdata=... या ?tab=bank)
+// ============================================================================
+(function initApp() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const testCode = (urlParams.get("test") || "").trim().toUpperCase();
+  if (testCode) {
+    launchPublicBookTest(testCode);
+    return;
+  }
+
+  const qdata = urlParams.get("qdata");
+  if (qdata) {
+    try {
+      const cleanStr = decodeURIComponent(qdata).replace(/ /g, "+");
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(cleanStr))));
+      renderStudentQuiz(decoded.t || "ऑनलाइन टेस्ट", decoded.q || [], false);
+      return;
+    } catch (e) { console.error("Quiz decode error:", e); }
+  }
+
+  if (urlParams.get("tab") === "bank") {
+    switchMainMode("bank");
+  }
+})();
+
+/* ==== नेटिव ऐप जैसा एक-एक कदम Back Navigation ==== */
+(function initQuizBackNav() {
+  const urlParams = new URLSearchParams(window.location.search);
+  // WhatsApp से आए प्रत्यक्ष विद्यार्थी टेस्ट लिंक (?test=... या ?qdata=...) में बैक हिस्ट्री न बदलें
+  if (urlParams.get("test") || urlParams.get("qdata")) return;
+
+  let qzFromPop = false;
+  let curMode = urlParams.get("tab") === "bank" ? "bank" : "ai";
+  let curSub = "scan";
+
+  function qzPush(mode, sub, preview) {
+    if (qzFromPop) return;
+    const st = { mode: mode || "ai", sub: sub || "scan", preview: Boolean(preview) };
+    const cur = history.state || {};
+    if (cur.mode === st.mode && cur.sub === st.sub && Boolean(cur.preview) === st.preview) return;
+    const hash = "#" + st.mode + (st.mode === "bank" ? "-" + st.sub : "") + (st.preview ? "-preview" : "");
+    history.pushState(st, "", window.location.search + hash);
+  }
+
+  try {
+    if (!history.state || !history.state.mode) {
+      history.replaceState({ mode: curMode, sub: curSub, preview: false }, "", window.location.search + "#" + curMode);
+    }
+  } catch (e) {}
+
+  if (typeof switchMainMode === "function") {
+    const _origSwitchMain = switchMainMode;
+    switchMainMode = function (mode) {
+      curMode = mode || "ai";
+      qzPush(curMode, curSub, false);
+      return _origSwitchMain.apply(this, arguments);
+    };
+  }
+
+  if (typeof switchBookQuizTab === "function") {
+    const _origSwitchBq = switchBookQuizTab;
+    switchBookQuizTab = function (tab) {
+      curMode = "bank";
+      curSub = tab || "scan";
+      qzPush("bank", curSub, false);
+      return _origSwitchBq.apply(this, arguments);
+    };
+  }
+
+  if (typeof renderStudentQuiz === "function") {
+    const _origRenderStu = renderStudentQuiz;
+    renderStudentQuiz = function () {
+      qzPush(curMode, curSub, true);
+      return _origRenderStu.apply(this, arguments);
+    };
+  }
+
+  window.addEventListener("popstate", (event) => {
+    qzFromPop = true;
+    try {
+      const st = event.state || { mode: "ai", sub: "scan", preview: false };
+      if (!st.preview && $("studentQuizWrap") && !$("studentQuizWrap").classList.contains("hidden")) {
+        backToTeacherView();
+      }
+      curMode = st.mode || "ai";
+      curSub = st.sub || "scan";
+      switchMainMode(curMode);
+      if (curMode === "bank") {
+        switchBookQuizTab(curSub);
+      }
+    } finally {
+      qzFromPop = false;
+    }
+  });
+})();
+</script>
+<script src="./bottom-nav.js"></script>
+</body>
+</html>

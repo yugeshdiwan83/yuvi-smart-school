@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>शिक्षक संदर्शिका — SMART SCHOOL</title>
+<style>
+  :root {
+    --navy: #0b2447;
+    --navy2: #19376d;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #dbe4f0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "Segoe UI", "Noto Sans Devanagari", system-ui, Arial, sans-serif;
+  }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Fixed Compact Header (ONLY 1 Refresh Icon) */
+  .app-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    color: #fff;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(11, 36, 71, 0.22);
+    z-index: 30;
+  }
+  .hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.spinning { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hdr-title {
+    font-size: 15.5px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hdr-sub {
+    font-size: 10.5px;
+    color: #fde047;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  /* Message Bar (only shown while loading first time or on error) */
+  .msg-bar {
+    margin: 8px 10px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .msg-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .msg-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .hidden { display: none !important; }
+
+  /* Main View Containers */
+  #listView {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Fixed 5-Tab Bar (NO Search Box) */
+  .controls-box {
+    background: #fff;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    background: #eef2f6;
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 10.6px;
+    font-weight: 800;
+    padding: 7px 1px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.15;
+    transition: 0.14s ease;
+  }
+  .tab span.cnt {
+    display: block;
+    font-size: 9.5px;
+    opacity: 0.8;
+    margin-top: 1px;
+  }
+  .tab.active {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(11, 36, 71, 0.22);
+  }
+  .tab.active span.cnt {
+    color: #fde047;
+    opacity: 1;
+  }
+
+  /* ONLY THIS LIST SCROLLS */
+  .list-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: block;
+    padding: 8px 10px 72px;
+  }
+  .list-area .t-card {
+    margin-bottom: 6px;
+  }
+
+  /* Compact Slim Teacher Card */
+  .t-card {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.12s ease;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .t-card:active {
+    transform: scale(0.985);
+    background: #f8fafc;
+  }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .t-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .t-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .t-role {
+    font-size: 10.8px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chev {
+    color: #94a3b8;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    padding-left: 2px;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* Profile Sub-View (Internal Scroll Only) */
+  #profileView {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: block;
+    padding: 10px 10px 72px;
+  }
+  #profileView > * {
+    margin-bottom: 10px;
+  }
+  .p-hero {
+    background: linear-gradient(145deg, #0c2340, #1e3a8a);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(12, 35, 64, 0.2);
+  }
+  .p-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    margin: 0 auto 9px;
+    font-size: 25px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,255,255,0.45);
+  }
+  .p-name {
+    font-size: 16.5px;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+  .p-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .p-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .p-badge.gold {
+    background: rgba(250,204,21,0.2);
+    color: #fde047;
+    border: 1px solid rgba(250,204,21,0.4);
+  }
+
+  .p-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .p-btn {
+    border: none;
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+  }
+  .p-call { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .p-wa { background: linear-gradient(135deg, #16a34a, #15803d); }
+
+  .p-details {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(11, 36, 71, 0.08);
+  }
+  .p-details-head {
+    background: linear-gradient(135deg, #0b2447, #1d4ed8);
+    color: #fff;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+  }
+  .p-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 11px;
+    border-bottom: 1px solid #e2e8f0;
+    border-left: 3.5px solid #cbd5e1;
+    font-size: 11.8px;
+    gap: 10px;
+    background: #ffffff;
+  }
+  .p-row:nth-child(even) { background: #f4f8ff; }
+  .p-row:last-child { border-bottom: none; }
+  .p-row.tone-amber { border-left-color: #d97706; }
+  .p-row.tone-green { border-left-color: #16a34a; }
+  .p-row.tone-blue { border-left-color: #2563eb; }
+  .p-row.tone-violet { border-left-color: #7c3aed; }
+  .p-row.tone-rose { border-left-color: #e11d48; }
+  .p-row.tone-slate { border-left-color: #475569; }
+  .p-lbl { color: #334155; font-weight: 700; flex: 0 0 40%; }
+  .p-val { color: #0f172a; font-weight: 800; text-align: right; word-break: break-word; flex: 1; }
+  .v-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.2px;
+    font-weight: 800;
+  }
+  .v-pill.amber { background: #fef3c7; color: #92400e; }
+  .v-pill.green { background: #dcfce7; color: #166534; }
+  .v-pill.blue { background: #dbeafe; color: #1e40af; }
+  .v-pill.violet { background: #ede9fe; color: #5b21b6; }
+  .v-pill.rose { background: #ffe4e6; color: #9f1239; }
+  .v-pill.slate { background: #e2e8f0; color: #1e293b; }
+</style>
+  <meta name="theme-color" content="#ffffff">
+<style id="nvWhiteTeacherTheme">
+  /* 1. पूरा पेज शुद्ध सफ़ेद (Navi + Airtel थीम) */
+  :root {
+    --bg: #ffffff;
+    --card: #f4f6fa;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e6ecf5;
+    --navy: #0b2447;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* 2. सीमलेस सफ़ेद हेडर */
+  .app-header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #e6ecf5 !important;
+    box-shadow: none !important;
+  }
+  .hdr-title { color: #0b2447 !important; }
+  .hdr-sub { color: #1d4ed8 !important; }
+  .icon-btn {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    color: #0f172a !important;
+    border-radius: 50% !important;
+  }
+
+  /* 3. फालतू इन-पेज बैक बटन छिपाना */
+  #hdrBackBtn {
+    display: none !important;
+  }
+
+  /* 4. टैब पट्टी और शिक्षक कार्ड्स (#f4f6fa गोलाकार) */
+  .controls-box {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e6ecf5 !important;
+  }
+  .tabs {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 12px !important;
+  }
+  .tab.active {
+    background: #0b2447 !important;
+    color: #ffffff !important;
+  }
+  .t-card {
+    background: #f4f6fa !important;
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+  .p-details {
+    border: 1px solid #e6ecf5 !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+</style>
+  <!-- Firebase Firestore Bridge (Auto-Connected) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-bridge.js"></script>
+</head>
+<body>
+
+  <!-- Fixed Header (ONLY 1 Refresh Icon) -->
+  <header class="app-header">
+    <div class="hdr-left">
+      <button type="button" class="icon-btn" id="hdrBackBtn" onclick="handleHeaderBack()" aria-label="वापस">←</button>
+      <div style="min-width:0;">
+        <div class="hdr-title" id="hdrTitle">शिक्षक संदर्शिका</div>
+        <div class="hdr-sub" id="hdrSub">लोड हो रहा है...</div>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="refreshBtn" onclick="loadTeachers(true)" aria-label="रीफ्रेश">↻</button>
+  </header>
+
+  <div id="msgBar" class="msg-bar hidden"></div>
+
+  <!-- LIST VIEW (Header + 5 Tabs fixed, ONLY list scrolls) -->
+  <div id="listView">
+    <div class="controls-box">
+      <div class="tabs" id="tabBar">
+        <button type="button" class="tab active" data-cat="all" onclick="selectTab('all')">सभी<span class="cnt" id="cnt-all">0</span></button>
+        <button type="button" class="tab" data-cat="lec" onclick="selectTab('lec')">व्याख्याता<span class="cnt" id="cnt-lec">0</span></button>
+        <button type="button" class="tab" data-cat="tch" onclick="selectTab('tch')">शिक्षक<span class="cnt" id="cnt-tch">0</span></button>
+        <button type="button" class="tab" data-cat="asst" onclick="selectTab('asst')">स.शि.<span class="cnt" id="cnt-asst">0</span></button>
+        <button type="button" class="tab" data-cat="oth" onclick="selectTab('oth')">अन्य<span class="cnt" id="cnt-oth">0</span></button>
+      </div>
+    </div>
+
+    <div class="list-area" id="staffList"></div>
+  </div>
+
+  <!-- PROFILE SUB-VIEW -->
+  <div id="profileView" class="hidden"></div>
+
+<script>
+  const API_URL = "https://smart-school-api.yugeshdiwan83.workers.dev";
+  const CACHE_KEY = "ss_teachers_cache_v1";
+  const sessionToken = localStorage.getItem("smartSchoolToken") || "";
+  const PALETTE = ["#1d5fa3", "#0f766e", "#6d28d9", "#b45309", "#be123c", "#15803d"];
+
+  let teacherHeaders = [];
+  let teacherRows = [];
+  let activeTab = "all";
+  let inProfile = false;
+  let fromPop = false;
+
+  function el(id) { return document.getElementById(id); }
+
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function safeVal(v) {
+    const s = String(v === undefined || v === null ? "" : v).trim();
+    return s || "—";
+  }
+
+  function showMsg(txt, isErr = false) {
+    const b = el("msgBar");
+    b.textContent = txt;
+    b.className = "msg-bar " + (isErr ? "msg-err" : "msg-info");
+    b.classList.remove("hidden");
+  }
+  function hideMsg() { el("msgBar").classList.add("hidden"); }
+
+  function normalizeHeader(h) {
+    return String(h || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function findColumnValue(headers, row, exactList, includeList, excludeList) {
+    const normHeaders = headers.map(normalizeHeader);
+    const excluded = excludeList || [];
+
+    for (const exact of exactList) {
+      const idx = normHeaders.findIndex((h, i) => h === exact && String(row[i] ?? "").trim() !== "");
+      if (idx >= 0) return String(row[idx]).trim();
+    }
+
+    for (let i = 0; i < normHeaders.length; i++) {
+      const h = normHeaders[i];
+      const val = String(row[i] ?? "").trim();
+      if (!val) continue;
+      if (excluded.some(ex => h.includes(ex))) continue;
+      if (includeList.some(inc => h.includes(inc))) return val;
+    }
+    return "";
+  }
+
+  function getTeacherName(headers, row, index) {
+    const excluded = [
+      "father", "mother", "husband", "wife", "spouse", "guardian",
+      "school", "college", "block", "district", "state", "bank", "nominee",
+      "पिता", "माता", "पति", "पत्नी", "अभिभावक", "विद्यालय", "स्कूल", "बैंक", "id", "code", "आईडी", "कोड"
+    ];
+    const exact = [
+      "teacher name", "teacher's name", "name of teacher", "teachers name",
+      "employee name", "emp name", "staff name", "faculty name", "full name", "name",
+      "शिक्षक का नाम", "शिक्षक नाम", "अध्यापक का नाम", "कर्मचारी का नाम", "पूरा नाम", "नाम"
+    ];
+    const includes = ["teacher name", "employee name", "staff name", "full name", "name", "नाम"];
+    const found = findColumnValue(headers, row, exact, includes, excluded);
+    if (found) return found;
+
+    for (let i = 0; i < row.length; i++) {
+      const val = String(row[i] ?? "").trim();
+      if (val && !/^\d+$/.test(val) && !/@/.test(val)) return val;
+    }
+    return "शिक्षक " + (index + 1);
+  }
+
+  function getTeacherPost(headers, row) {
+    return findColumnValue(
+      headers, row,
+      ["designation", "post", "cadre", "पद", "संवर्ग"],
+      ["designation", "post", "cadre", "पद", "संवर्ग"],
+      []
+    );
+  }
+
+  // Exact agreed category classification
+  function classifyPost(postText) {
+    const p = String(postText || "").toLowerCase().replace(/\./g, " ").replace(/\s+/g, " ").trim();
+
+    // 1. PRINCIPAL + LECTURER (L.B) + LECTURER / LECTRER + UDT
+    if (
+      p.includes("principal") ||
+      p.includes("प्राचार्य") ||
+      p.includes("lecturer") ||
+      p.includes("lectrer") ||
+      p.includes("udt") ||
+      p.includes("व्याख्याता") ||
+      /\blect\b/.test(p)
+    ) {
+      return "lec";
+    }
+
+    // 2. ASSISTANT TEACHER (checked BEFORE teacher!)
+    if (
+      p.includes("assistant teacher") ||
+      p.includes("asst teacher") ||
+      p.includes("सहायक शिक्षक")
+    ) {
+      return "asst";
+    }
+
+    // 3. TEACHER (L.B) + TEACHER + PTI TEACHER
+    if (
+      p.includes("teacher") ||
+      p.includes("pti") ||
+      p.includes("शिक्षक")
+    ) {
+      return "tch";
+    }
+
+    // 4. ASSISTANT GRADE / PEON / OTHERS
+    return "oth";
+  }
+
+  function buildStaffMeta() {
+    return teacherRows.map((row, index) => {
+      const name = getTeacherName(teacherHeaders, row, index);
+      const post = getTeacherPost(teacherHeaders, row);
+      const subject = findColumnValue(
+        teacherHeaders, row,
+        ["subject", "main subject", "teaching subject", "विषय"],
+        ["subject", "विषय"],
+        []
+      );
+      const cat = classifyPost(post);
+      const color = PALETTE[index % PALETTE.length];
+      return { index, row, name, post, subject, cat, color };
+    });
+  }
+
+  function updateTabCounts(items) {
+    const counts = { all: items.length, lec: 0, tch: 0, asst: 0, oth: 0 };
+    items.forEach(item => { counts[item.cat]++; });
+    el("cnt-all").textContent = counts.all;
+    el("cnt-lec").textContent = counts.lec;
+    el("cnt-tch").textContent = counts.tch;
+    el("cnt-asst").textContent = counts.asst;
+    el("cnt-oth").textContent = counts.oth;
+  }
+
+  function pushNav(view, tab, index) {
+    if (fromPop) return;
+    const st = { view, tab: tab || "all", index: index ?? null };
+    const cur = history.state || {};
+    if (cur.view === st.view && cur.tab === st.tab && cur.index === st.index) return;
+    const hash = view === "profile" ? "#profile-" + index : "#tab-" + st.tab;
+    history.pushState(st, "", hash);
+  }
+
+  function selectTab(cat) {
+    activeTab = cat || "all";
+    document.querySelectorAll("#tabBar .tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cat === activeTab);
+    });
+    renderList();
+    el("staffList").scrollTop = 0;
+    pushNav("list", activeTab, null);
+  }
+
+  function renderList() {
+    const items = buildStaffMeta();
+    updateTabCounts(items);
+
+    const filtered = activeTab === "all" ? items : items.filter(it => it.cat === activeTab);
+    const box = el("staffList");
+
+    if (!inProfile) {
+      el("hdrTitle").textContent = "शिक्षक संदर्शिका";
+      el("hdrSub").textContent = items.length ? `कुल ${items.length} स्टाफ सदस्य` : "डेटा उपलब्ध नहीं";
+    }
+
+    if (!filtered.length) {
+      box.innerHTML = `<div class="empty-state">इस वर्ग में कोई शिक्षक उपलब्ध नहीं है।</div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map(it => {
+      const subParts = [it.post, it.subject].filter(Boolean);
+      const subText = subParts.length ? subParts.join(" • ") : `शिक्षक क्रमांक ${it.index + 1}`;
+      const ch = esc(String(it.name).trim().charAt(0).toUpperCase() || "शि");
+      return `
+        <div class="t-card" onclick="openProfile(${it.index})">
+          <div class="avatar" style="background:${it.color};">${ch}</div>
+          <div class="t-info">
+            <div class="t-name">${esc(it.name)}</div>
+            <div class="t-role">${esc(subText)}</div>
+          </div>
+          <span class="chev">›</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openProfile(index) {
+    const row = teacherRows[index];
+    if (!row) return;
+    inProfile = true;
+
+    const name = getTeacherName(teacherHeaders, row, index);
+    const post = getTeacherPost(teacherHeaders, row);
+    const subject = findColumnValue(
+      teacherHeaders, row,
+      ["subject", "main subject", "teaching subject", "विषय"],
+      ["subject", "विषय"],
+      []
+    );
+    const empId = findColumnValue(
+      teacherHeaders, row,
+      ["teacher id", "employee id", "emp id", "emp code", "employee code", "id", "कोड", "आईडी"],
+      ["teacher id", "emp id", "employee id", "emp code", "employee code", "आईडी", "कोड"],
+      ["email", "mail", "ईमेल", "aadhar", "आधार", "pan"]
+    );
+    const mobile = findColumnValue(
+      teacherHeaders, row,
+      ["mobile", "mobile no", "mobile number", "phone", "phone no", "contact", "मोबाइल", "मोबाइल नंबर", "संपर्क", "फोन"],
+      ["mobile", "phone", "contact", "मोबाइल", "फोन", "संपर्क"],
+      []
+    );
+    const qualification = findColumnValue(
+      teacherHeaders, row,
+      ["qualification", "educational qualification", "योग्यता", "शैक्षणिक योग्यता"],
+      ["qualification", "योग्यता"],
+      []
+    );
+    const joining = findColumnValue(
+      teacherHeaders, row,
+      ["joining date", "date of joining", "doj", "नियुक्ति दिनांक", "नियुक्ति तिथि"],
+      ["joining", "नियुक्ति"],
+      []
+    );
+
+    const digits = String(mobile || "").replace(/\D/g, "");
+    const phone10 = digits.length >= 10 ? digits.slice(-10) : "";
+
+    let actionsHtml = "";
+    if (phone10) {
+      actionsHtml = `
+        <div class="p-actions">
+          <a class="p-btn p-call" href="tel:${phone10}">📞 कॉल करें</a>
+          <a class="p-btn p-wa" href="https://wa.me/91${phone10}" target="_blank" rel="noopener">💬 व्हाट्सएप</a>
+        </div>
+      `;
+    }
+
+    function getRowTone(label) {
+      const l = String(label || "").toLowerCase();
+      if (l.includes("designation") || l.includes("post") || l.includes("पद")) return "amber";
+      if (l.includes("mobile") || l.includes("phone") || l.includes("मोबाइल")) return "green";
+      if (l.includes("email") || l.includes("mail") || l.includes("ईमेल")) return "blue";
+      if (l.includes("caste") || l.includes("category") || l.includes("जाति") || l.includes("वर्ग")) return "violet";
+      if (l.includes("birth") || l.includes("dob") || l.includes("जन्म")) return "rose";
+      if (l.includes("joining") || l.includes("नियुक्ति")) return "amber";
+      if (l.includes("retirement") || l.includes("सेवानिवृत्ति")) return "blue";
+      if (l.includes("code") || l.includes("id") || l.includes("कोड") || l.includes("आईडी")) return "slate";
+      return "";
+    }
+
+    const rowsHtml = teacherHeaders.map((h, i) => {
+      const val = safeVal(row[i]);
+      const tone = getRowTone(h);
+      const valHtml = (tone && val !== "—")
+        ? `<span class="v-pill ${tone}">${esc(val)}</span>`
+        : esc(val);
+      return `
+        <div class="p-row ${tone ? "tone-" + tone : ""}">
+          <span class="p-lbl">${esc(h)}</span>
+          <span class="p-val">${valHtml}</span>
+        </div>
+      `;
+    }).join("");
+
+    const pv = el("profileView");
+    pv.innerHTML = `
+      ${actionsHtml}
+      <div class="p-details">
+        <div class="p-details-head">📋 संपूर्ण शिक्षक विवरण</div>
+        ${rowsHtml}
+      </div>
+    `;
+
+    el("listView").classList.add("hidden");
+    pv.classList.remove("hidden");
+    pv.scrollTop = 0;
+
+    el("hdrTitle").textContent = name;
+    el("hdrSub").textContent = post || "शिक्षक प्रोफाइल";
+    el("refreshBtn").style.visibility = "hidden";
+
+    pushNav("profile", activeTab, index);
+  }
+
+  function showListView() {
+    inProfile = false;
+    el("profileView").classList.add("hidden");
+    el("listView").classList.remove("hidden");
+    el("refreshBtn").style.visibility = "visible";
+    el("hdrTitle").textContent = "शिक्षक संदर्शिका";
+    el("hdrSub").textContent = teacherRows.length ? `कुल ${teacherRows.length} स्टाफ सदस्य` : "लोड हो रहा है...";
+  }
+
+  function handleHeaderBack() {
+    if (inProfile) {
+      if (history.length > 1) history.back();
+      else showListView();
+      return;
+    }
+    if (history.length > 1) history.back();
+    else window.location.href = "./index.html";
+  }
+
+  window.addEventListener("popstate", (e) => {
+    const st = e.state;
+    fromPop = true;
+    try {
+      if (!st || st.view === "list") {
+        showListView();
+        const tab = (st && st.tab) ? st.tab : "all";
+        if (tab !== activeTab) {
+          activeTab = tab;
+          document.querySelectorAll("#tabBar .tab").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.cat === activeTab);
+          });
+          renderList();
+        }
+      } else if (st.view === "profile" && st.index !== null) {
+        openProfile(st.index);
+      }
+    } finally {
+      fromPop = false;
+    }
+  });
+
+  function applyData(headers, teachers) {
+    teacherHeaders = Array.isArray(headers) ? headers : [];
+    teacherRows = Array.isArray(teachers) ? teachers : [];
+    renderList();
+  }
+
+  async function loadTeachers(forceRefresh = false) {
+    if (!sessionToken) {
+      showMsg("कृपया पहले मुख्य पेज से लॉगिन करें।", true);
+      el("hdrSub").textContent = "लॉगिन आवश्यक";
+      return;
+    }
+
+    const btn = el("refreshBtn");
+    btn.classList.add("spinning");
+
+    if (!teacherRows.length) {
+      showMsg("शिक्षक सूची लोड हो रही है...");
+    }
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "getTeacherDetails", sessionToken })
+      });
+      if (!res.ok) throw new Error("सर्वर से संपर्क नहीं हो पाया। HTTP " + res.status);
+      const json = await res.json();
+      if (json.success === false) throw new Error(json.message || "अनुरोध असफल हुआ।");
+      const result = json.data !== undefined ? json.data : json;
+      if (!result || result.success !== true) {
+        throw new Error(result?.message || "शिक्षक विवरण प्राप्त नहीं हुआ।");
+      }
+
+      hideMsg();
+      const headers = result.headers || [];
+      const teachers = result.teachers || [];
+      applyData(headers, teachers);
+
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ headers, teachers, savedAt: Date.now() }));
+      } catch (e) {}
+    } catch (err) {
+      if (!teacherRows.length || forceRefresh) {
+        showMsg(err.message || "शिक्षक विवरण लोड नहीं हुआ।", true);
+      }
+    } finally {
+      btn.classList.remove("spinning");
+    }
+  }
+
+  // Initial Boot
+  (function init() {
+    history.replaceState({ view: "list", tab: "all", index: null }, "", "#tab-all");
+
+    let hasCache = false;
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (cached && Array.isArray(cached.teachers) && cached.teachers.length) {
+        applyData(cached.headers || [], cached.teachers);
+        hasCache = true;
+      }
+    } catch (e) {}
+
+    // Fetch live data silently if cache exists, else show loading bar
+    loadTeachers(false);
+    if (!hasCache && !sessionToken) {
+      el("staffList").innerHTML = `<div class="empty-state">लॉगिन सत्र नहीं मिला। कृपया होम पेज से लॉगिन करें।</div>`;
+    }
+  })();
+</script>
+<script src="./bottom-nav.js"></script>
+</body>
+</html>
