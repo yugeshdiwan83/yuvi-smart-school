@@ -517,6 +517,52 @@
     background: #ffffff !important;
     border: 1px solid #d5deeb !important;
   }
+  .gos-search-wrap { position: relative; flex-shrink: 0; }
+  .gos-suggest-box {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 150;
+    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16); max-height: 240px; overflow-y: auto;
+  }
+  .gos-suggest-item {
+    padding: 9px 12px; border-bottom: 1px solid #eef2f7; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .gos-suggest-item:last-child { border-bottom: 0; }
+  .gos-suggest-item:active { background: #eff6ff; }
+  .gos-s-name { font-size: 13.5px; font-weight: 800; color: #0b2447; }
+  .gos-s-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+  .gos-s-cls { font-size: 10.5px; font-weight: 800; color: #1d4ed8; background: #eff6ff; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+  .gos-prof-modal {
+    position: fixed; inset: 0; z-index: 999999; background: rgba(15, 23, 42, 0.65);
+    display: flex; align-items: flex-end; justify-content: center; padding: 0;
+  }
+  .gos-prof-sheet {
+    width: 100%; max-width: 540px; max-height: 92dvh; overflow-y: auto;
+    background: #ffffff; border-radius: 22px 22px 0 0; padding: 14px 14px 24px;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+  }
+  .gos-prof-hero {
+    background: linear-gradient(135deg, #0b2447, #1d4ed8); color: #fff;
+    border-radius: 16px; padding: 14px; margin-bottom: 10px;
+  }
+  .gos-prof-hero.girl { background: linear-gradient(135deg, #831843, #db2777); }
+  .gos-prof-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .gos-act-btn {
+    border: 0; border-radius: 11px; padding: 10px 8px; color: #fff; font-size: 12px;
+    font-weight: 800; text-align: center; text-decoration: none; cursor: pointer;
+  }
+  .gos-kv {
+    display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px;
+    border-radius: 9px; background: #f8fafc; margin-bottom: 5px; font-size: 12.5px;
+  }
+  .gos-kv span { color: #64748b; font-weight: 700; }
+  .gos-kv strong { color: #0f172a; text-align: right; overflow-wrap: anywhere; }
+  @media print {
+    body.printing-gos-prof > *:not(#gosProfileModal) { display: none !important; }
+    body.printing-gos-prof #gosProfileModal { position: static !important; background: #fff !important; display: block !important; }
+    body.printing-gos-prof .gos-prof-sheet { max-height: none !important; box-shadow: none !important; padding: 0 !important; }
+    body.printing-gos-prof .gos-no-print { display: none !important; }
+  }
 </style>
   <!-- Firebase Firestore Bridge (Auto-Connected) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -550,6 +596,12 @@
         <button type="button" class="tab" data-cls="10" onclick="selectClassTab('10')">10वीं</button>
         <button type="button" class="tab" data-cls="11" onclick="selectClassTab('11')">11वीं</button>
         <button type="button" class="tab" data-cls="12" onclick="selectClassTab('12')">12वीं</button>
+      </div>
+
+      <!-- तुरंत विद्यार्थी खोज (हिंदी उच्चारण सहित) -->
+      <div class="gos-search-wrap">
+        <input type="text" id="gosQuickSearch" class="search-inp" style="width:100%;" autocomplete="off" placeholder="🔎 विद्यार्थी का नाम या रोल नं. लिखें (जैसे: pri, pree)...">
+        <div id="gosSuggestBox" class="gos-suggest-box hidden"></div>
       </div>
 
       <!-- Compact Hero Card -->
@@ -625,6 +677,17 @@
       <button type="button" class="sub-back-btn" onclick="goBackFromList()">← गोस्वारा पर वापस जाएँ</button>
     </section>
   </main>
+
+  <!-- डिजिटल विद्यार्थी प्रोफ़ाइल पॉपअप -->
+  <div id="gosProfileModal" class="gos-prof-modal hidden" onclick="if(event.target===this)closeGosProfile()">
+    <div class="gos-prof-sheet">
+      <div class="gos-no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:14px;color:#0b2447;">👤 विद्यार्थी प्रोफ़ाइल</strong>
+        <button type="button" onclick="closeGosProfile()" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 12px;font-weight:800;color:#334155;">✖ बंद करें</button>
+      </div>
+      <div id="gosProfileBody"></div>
+    </div>
+  </div>
 
 <script>
   const API_URL = "https://smart-school-api.yugeshdiwan83.workers.dev";
@@ -809,15 +872,15 @@
   }
 
   function getVisibleStudents() {
-    const q = String(el("listSearch").value || "").trim().toLowerCase();
+    const q = String(el("listSearch").value || "").trim();
     if (!q) return currentMatched;
-    return currentMatched.filter(st =>
-      `${st.name || ""} ${st.father || ""} ${st.roll || ""} ${st.className || ""} ${st.academic || ""}`.toLowerCase().includes(q)
-    );
+    return currentMatched.filter(st => gosSmartMatchStudent(st, q));
   }
 
+  let _gosVisibleList = [];
   function renderFilteredList() {
     const visible = getVisibleStudents();
+    _gosVisibleList = visible;
     el("listCount").textContent = visible.length + " विद्यार्थी";
     const box = el("stuList");
     if (!visible.length) {
@@ -830,7 +893,7 @@
       const catCls = ["ST", "SC", "OBC", "PVTG"].includes(cat) ? " " + cat.toLowerCase() : "";
       const stream = formatStream(st.academic);
       return `
-        <div class="stu-card ${isGirl ? "girl" : ""}">
+        <div class="stu-card ${isGirl ? "girl" : ""}" style="cursor:pointer;" onclick="openGosStudentProfile(_gosVisibleList[${idx}])">
           <div class="stu-top">
             <div class="stu-no">${idx + 1}</div>
             <div>
@@ -912,6 +975,205 @@
     } finally {
       rBtn.classList.remove("spinning");
     }
+  }
+
+  /* === हिंदी उच्चारण (Phonetic) खोज + तुरंत सुझाव + डिजिटल प्रोफ़ाइल === */
+  function gosNormPh(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[^a-z0-9\u0900-\u097f]/g, "")
+      .replace(/w/g, "v").replace(/sh/g, "s").replace(/ph/g, "f")
+      .replace(/ee/g, "i").replace(/oo/g, "u").replace(/aa/g, "a")
+      .replace(/(.)\1+/g, "$1");
+  }
+
+  function gosEditDist(a, b) {
+    if (a === b) return 0;
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, (_, i) => i);
+    for (let j = 1; j <= n; j++) {
+      let prev = dp[0]; dp[0] = j;
+      for (let i = 1; i <= m; i++) {
+        const tmp = dp[i];
+        dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+        prev = tmp;
+      }
+    }
+    return dp[m];
+  }
+
+  function gosSmartMatchStudent(st, rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase();
+    if (!q) return true;
+    const fullText = `${st.name || ""} ${st.father || ""} ${st.roll || ""} ${st.className || ""}`.toLowerCase();
+    if (fullText.includes(q)) return true;
+
+    const words = q.split(/\s+/).filter(Boolean);
+    const nameWords = String(st.name || "").toLowerCase().split(/\s+/).filter(Boolean);
+    return words.every(qw => {
+      const qn = gosNormPh(qw);
+      if (!qn) return true;
+      const maxD = qn.length >= 7 ? 2 : (qn.length >= 4 ? 1 : 0);
+      return nameWords.some(sw => {
+        const sn = gosNormPh(sw);
+        if (!sn) return false;
+        if (sn.startsWith(qn) || sn.includes(qn)) return true;
+        return maxD > 0 && Math.abs(sn.length - qn.length) <= maxD && gosEditDist(sn, qn) <= maxD;
+      });
+    });
+  }
+
+  let _gosSuggestItems = [];
+  function renderGosQuickSuggestions() {
+    const inp = el("gosQuickSearch");
+    const box = el("gosSuggestBox");
+    if (!inp || !box) return;
+    const q = inp.value.trim();
+    if (!q || !goswaraData || !Array.isArray(goswaraData.students)) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    const qLow = q.toLowerCase();
+    const qPh = gosNormPh(q);
+    const pool = activeClass
+      ? goswaraData.students.filter(s => String(s.className) === String(activeClass))
+      : goswaraData.students;
+
+    const matched = pool.filter(st => gosSmartMatchStudent(st, q));
+    matched.sort((a, b) => {
+      const aName = String(a.name || "").toLowerCase();
+      const bName = String(b.name || "").toLowerCase();
+      const aStart = aName.startsWith(qLow) || gosNormPh(aName).startsWith(qPh) ? 0 : 1;
+      const bStart = bName.startsWith(qLow) || gosNormPh(bName).startsWith(qPh) ? 0 : 1;
+      if (aStart !== bStart) return aStart - bStart;
+      return aName.localeCompare(bName, "hi");
+    });
+
+    _gosSuggestItems = matched.slice(0, 8);
+    if (!_gosSuggestItems.length) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    box.innerHTML = _gosSuggestItems.map((st, idx) => `
+      <div class="gos-suggest-item" onclick="pickGosSuggestion(${idx})">
+        <div>
+          <div class="gos-s-name">${esc(st.name || "—")}</div>
+          <div class="gos-s-sub">पिता: ${esc(st.father || "—")}${st.roll ? " • रोल: " + esc(st.roll) : ""}</div>
+        </div>
+        <span class="gos-s-cls">कक्षा ${esc(st.className || "—")}</span>
+      </div>
+    `).join("");
+    box.classList.remove("hidden");
+  }
+
+  function pickGosSuggestion(idx) {
+    const st = _gosSuggestItems[idx];
+    if (!st) return;
+    el("gosSuggestBox").classList.add("hidden");
+    el("gosQuickSearch").value = st.name || "";
+    openGosStudentProfile(st);
+  }
+
+  function closeGosProfile() {
+    el("gosProfileModal")?.classList.add("hidden");
+  }
+
+  function renderGosProfileHTML(st, headers, row) {
+    const isGirl = st.gender === "girls";
+    const stream = formatStream(st.academic);
+    let mobile = "";
+    let extraRowsHtml = "";
+
+    if (headers && row) {
+      headers.forEach((h, i) => {
+        const val = row[i] === undefined || row[i] === null || row[i] === "" ? "—" : String(row[i]).trim();
+        const hl = String(h || "").toLowerCase();
+        if (!mobile && (hl.includes("mobile") || hl.includes("phone") || hl.includes("मोबाइल")) && val !== "—") {
+          mobile = val;
+        }
+        extraRowsHtml += `<div class="gos-kv"><span>${esc(h)}</span><strong>${esc(val)}</strong></div>`;
+      });
+    } else {
+      extraRowsHtml = `
+        <div class="gos-kv"><span>कक्षा</span><strong>${esc(st.className || "—")}वीं${stream ? " (" + esc(stream) + ")" : ""}</strong></div>
+        <div class="gos-kv"><span>रोल नंबर</span><strong>${esc(st.roll || "—")}</strong></div>
+        <div class="gos-kv"><span>वर्ग</span><strong>${esc(st.category || "—")}</strong></div>
+        <div class="gos-kv"><span>अन्य विवरण</span><strong>लोड हो रहा है...</strong></div>
+      `;
+    }
+
+    const digits = String(mobile || "").replace(/\D/g, "");
+    const phone10 = digits.length >= 10 ? digits.slice(-10) : "";
+
+    el("gosProfileBody").innerHTML = `
+      <div class="gos-prof-hero ${isGirl ? "girl" : ""}">
+        <div style="font-size:18px;font-weight:900;">${esc(st.name || "विद्यार्थी")}</div>
+        <div style="font-size:12px;opacity:.92;margin-top:3px;">पिता: ${esc(st.father || "—")} • कक्षा ${esc(st.className || "—")}वीं • रोल: ${esc(st.roll || "—")}</div>
+      </div>
+      <div class="gos-prof-actions gos-no-print">
+        ${phone10 ? `<a class="gos-act-btn" style="background:#15803d;" href="tel:${phone10}">📞 कॉल करें</a>` : ""}
+        ${phone10 ? `<a class="gos-act-btn" style="background:#0f766e;" target="_blank" rel="noopener" href="https://wa.me/91${phone10}">💬 WhatsApp</a>` : ""}
+        <button type="button" class="gos-act-btn" style="background:#1d4ed8;" onclick="copyGosProfile()">📋 कॉपी करें</button>
+        <button type="button" class="gos-act-btn" style="background:#b45309;" onclick="printGosProfile()">🖨️ प्रिंट / PDF</button>
+      </div>
+      <div>${extraRowsHtml}</div>
+    `;
+    window._gosActiveProfileText = headers && row
+      ? `SMART SCHOOL - विद्यार्थी विवरण\n` + headers.map((h, i) => `${h}: ${row[i] ?? "—"}`).join("\n")
+      : `नाम: ${st.name}\nपिता: ${st.father}\nकक्षा: ${st.className}\nरोल: ${st.roll}`;
+  }
+
+  async function openGosStudentProfile(st) {
+    if (!st) return;
+    el("gosProfileModal").classList.remove("hidden");
+    renderGosProfileHTML(st, null, null);
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "searchStudents",
+          sessionToken,
+          query: st.roll || st.name || "",
+          className: st.className || ""
+        })
+      });
+      const json = await res.json();
+      const data = json.data !== undefined ? json.data : json;
+      const headers = data?.headers || [];
+      const rows = data?.students || [];
+      if (rows.length) {
+        const matchedRow = rows.find(r => r.join(" ").toLowerCase().includes(String(st.name || "").toLowerCase())) || rows[0];
+        renderGosProfileHTML(st, headers, matchedRow);
+      }
+    } catch (e) {}
+  }
+
+  async function copyGosProfile() {
+    try {
+      await navigator.clipboard.writeText(window._gosActiveProfileText || "");
+      alert("विद्यार्थी विवरण कॉपी हो गया!");
+    } catch (e) {
+      alert(window._gosActiveProfileText || "");
+    }
+  }
+
+  function printGosProfile() {
+    document.body.classList.add("printing-gos-prof");
+    const cleanup = () => document.body.classList.remove("printing-gos-prof");
+    window.addEventListener("afterprint", cleanup, { once: true });
+    window.print();
+    setTimeout(cleanup, 1500);
+  }
+
+  if (el("gosQuickSearch")) {
+    el("gosQuickSearch").addEventListener("input", renderGosQuickSuggestions);
+    el("gosQuickSearch").addEventListener("focus", renderGosQuickSuggestions);
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".gos-search-wrap")) el("gosSuggestBox")?.classList.add("hidden");
+    });
   }
 
   window.addEventListener("popstate", (event) => {
