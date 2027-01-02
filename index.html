@@ -3,6 +3,8 @@
 <html lang="hi">
 <head>
 <link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://smart-school-api.yugeshdiwan83.workers.dev" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <meta name="theme-color" content="#ffffff">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -4389,6 +4391,10 @@ function confirmLogoutNow(){
  setRole("teacher");showForm("login");
 }
 function openPage(page){
+ if(page==="home"){
+  goHome();
+  return;
+ }
  if(["search","attendance","fees"].includes(page)&&currentRole!=="teacher"){
   alert("यह सुविधा केवल शिक्षक के लिए है।");return;
  }
@@ -6150,6 +6156,10 @@ function populateAutoSessionDropdown(selectId, selectCurrent = true) {
   }
 })();
       async function openIncomeTax() {
+  if (localStorage.getItem("smart_school_tax_teacher")) {
+    window.location.href = "forms.html";
+    return;
+  }
   try {
     const res = await apiRequest("getTeacherDetails", { sessionToken });
     const headers = res?.headers || [];
@@ -7011,12 +7021,16 @@ function filterDashCat(cat) {
       tries++;
       if (typeof openPage === "function" && typeof sessionToken !== "undefined" && sessionToken) {
         clearInterval(timer);
-        openPage(tab);
+        if (tab === "home") {
+          goHome();
+        } else {
+          openPage(tab);
+        }
         if (history.replaceState) history.replaceState(null, "", location.pathname);
       } else if (tries > 20) {
         clearInterval(timer);
       }
-    }, 150);
+    }, 100);
   } catch (e) {}
 })();
 </script>
