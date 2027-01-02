@@ -2035,6 +2035,49 @@ function renderPast3View() {
   });
 })();
 </script>
-<script src="./bottom-nav.js"></script>
+<style id="ss3dDockInlineStyle">
+@media screen {
+  body { padding-bottom: 102px !important; }
+  .ss-dock-3d {
+    position: fixed !important; left: 12px !important; right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    max-width: 440px !important; width: auto !important; margin: 0 auto !important;
+    z-index: 99999 !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+    gap: 5px !important; padding: 8px !important; border-radius: 28px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(238,243,251,0.94) 100%) !important;
+    backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255,255,255,0.98) !important;
+    box-shadow: 0 22px 40px -10px rgba(15, 37, 71, 0.28), 0 8px 18px -6px rgba(15, 37, 71, 0.16) !important;
+  }
+  .ss-dock-btn {
+    display: flex !important; flex-direction: column !important; align-items: center !important;
+    justify-content: center !important; gap: 3px !important; padding: 7px 4px 6px !important;
+    border-radius: 20px !important; color: #5b6b82 !important; font-size: 11px !important;
+    font-weight: 700 !important; text-decoration: none !important;
+  }
+  .ss-dock-ico { width: 34px !important; height: 28px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; }
+  .ss-dock-btn.active { color: #0f2547 !important; background: linear-gradient(180deg, #ffffff 0%, #e8f0fc 100%) !important; transform: translateY(-4px) !important; }
+  .ss-dock-btn.active .ss-dock-ico { background: linear-gradient(145deg, #0f2547 0%, #1d4ed8 100%) !important; color: #ffffff !important; }
+}
+@media print { .ss-dock-3d { display: none !important; } body { padding-bottom: 0 !important; } }
+</style>
+<nav class="ss-dock-3d" aria-label="मुख्य नेविगेशन">
+  <a class="ss-dock-btn active" href="./index.html">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg></span>
+    <span>होम</span>
+  </a>
+  <a class="ss-dock-btn" href="./index.html?tab=search">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <span>खोजें</span>
+  </a>
+  <a class="ss-dock-btn" href="./index.html?tab=notice">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+    <span>सूचनाएँ</span>
+  </a>
+  <a class="ss-dock-btn" href="./index.html?tab=profile">
+    <span class="ss-dock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <span>प्रोफ़ाइल</span>
+  </a>
+</nav>
 </body>
 </html>
