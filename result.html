@@ -328,6 +328,34 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .sr-s-name{ font-size:13.5px; font-weight:800; color:#0b2447; }
 .sr-s-sub{ font-size:11px; color:#64748b; margin-top:2px; }
 .sr-s-badge{ font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:8px; white-space:nowrap; }
+.eg-focus-cards{ display:flex; flex-direction:column; gap:8px; }
+.eg-fcard{
+  background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #dc2626;
+  border-radius:14px; padding:10px 12px; cursor:pointer; transition:transform .12s ease;
+}
+.eg-fcard.abs{ border-left-color:#ea580c; }
+.eg-fcard:active{ transform:scale(0.985); background:#f1f5f9; }
+.eg-fcard-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.eg-fcard-left{ display:flex; align-items:flex-start; gap:8px; min-width:0; }
+.eg-fno{
+  width:24px; height:24px; border-radius:8px; background:#fee2e2; color:#b91c1c;
+  font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;
+}
+.eg-fcard.abs .eg-fno{ background:#ffedd5; color:#c2410c; }
+.eg-fname{ font-size:14px; font-weight:900; color:#0b2447; line-height:1.25; }
+.eg-fsub{ font-size:11.5px; color:#64748b; font-weight:700; margin-top:2px; }
+.eg-fbadge{
+  background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;
+  font-size:10.5px; font-weight:900; padding:3px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0;
+}
+.eg-fcard.abs .eg-fbadge{ background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
+.eg-fchips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; padding-left:32px; }
+.eg-fchip{
+  font-size:11px; font-weight:800; padding:3px 8px; border-radius:8px;
+  background:#fee2e2; color:#991b1b;
+}
+.eg-fcard.abs .eg-fchip{ background:#ffedd5; color:#9a3412; }
+.eg-focus-print-table{ display:none; }
 
 /* ब्लैक एंड व्हाइट साफ़ A4 प्रिंट */
 @media print {
@@ -360,6 +388,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
     text-align: center;
     margin-bottom: 10px;
     color: #000000 !important;
+  }
+  body.eg-printing-focus .eg-focus-print-table {
+    display: block !important;
   }
   body.eg-printing-table .eg-table-wrap,
   body.eg-printing-focus .eg-table-wrap { overflow: visible !important; }
@@ -1867,33 +1898,59 @@ function renderExamGoswaraFocus() {
     return;
   }
 
+  const cardsHtml = matchedRows.map((item, idx) => {
+    const s = item.st;
+    const clsLbl = s.className + (s.stream && s.stream !== "सामान्य" ? ` (${s.stream})` : "");
+    const chips = item.hits.map(h =>
+      `<span class="eg-fchip">${srEscapeHtml(isLow ? `${h.name}: ${h.marks}/${h.max}` : `${h.name}: AB`)}</span>`
+    ).join("");
+    const badgeTxt = isLow ? `${item.hits.length} विषय ›` : `AB (${item.hits.length}) ›`;
+    return `<div class="eg-fcard${isLow ? "" : " abs"}" onclick="openMarksheetFromGoswara('${srEscapeHtml(s.roll)}')">
+      <div class="eg-fcard-top">
+        <div class="eg-fcard-left">
+          <span class="eg-fno">${idx + 1}</span>
+          <div>
+            <div class="eg-fname">${srEscapeHtml(s.name)}</div>
+            <div class="eg-fsub">पिता: ${srEscapeHtml(s.father || "—")} • कक्षा ${srEscapeHtml(clsLbl)} • रोल: ${srEscapeHtml(s.roll)}</div>
+          </div>
+        </div>
+        <span class="eg-fbadge">${badgeTxt}</span>
+      </div>
+      <div class="eg-fchips">${chips}</div>
+    </div>`;
+  }).join("");
+
   const tbody = matchedRows.map((item, idx) => {
     const s = item.st;
     const clsLbl = s.className + (s.stream && s.stream !== "सामान्य" ? ` (${s.stream})` : "");
     const subDetail = item.hits.map(h => isLow ? `${h.name}: ${h.marks}/${h.max}` : `${h.name}: AB`).join(", ");
-    return `<tr style="cursor:pointer;" onclick="openMarksheetFromGoswara('${srEscapeHtml(s.roll)}')">
+    return `<tr>
       <td>${idx + 1}</td>
       <td>${srEscapeHtml(s.roll)}</td>
-      <td class="eg-left"><strong style="color:#1d4ed8;text-decoration:underline;">${srEscapeHtml(s.name)}</strong></td>
+      <td class="eg-left"><strong>${srEscapeHtml(s.name)}</strong></td>
       <td class="eg-left">${srEscapeHtml(s.father || "—")}</td>
       <td class="eg-left">${srEscapeHtml(clsLbl)}</td>
-      <td class="eg-left" style="color:${isLow ? "#b91c1c" : "#9a3412"};font-weight:700;">${srEscapeHtml(subDetail)}</td>
+      <td class="eg-left">${srEscapeHtml(subDetail)}</td>
     </tr>`;
   }).join("");
 
-  listBox.innerHTML = `<table class="eg-goswara-tbl" style="min-width:620px;">
-    <thead>
-      <tr>
-        <th>क्र.</th>
-        <th>रोल नं.</th>
-        <th class="eg-left">विद्यार्थी का नाम</th>
-        <th class="eg-left">पिता का नाम</th>
-        <th class="eg-left">कक्षा / संकाय</th>
-        <th class="eg-left">${isLow ? `${egFocusLimit} से कम अंक वाले विषय` : "अनुपस्थित विषय (AB)"}</th>
-      </tr>
-    </thead>
-    <tbody>${tbody}</tbody>
-  </table>`;
+  listBox.innerHTML = `
+    <div class="eg-focus-cards eg-no-print">${cardsHtml}</div>
+    <div class="eg-focus-print-table">
+      <table class="eg-goswara-tbl">
+        <thead>
+          <tr>
+            <th>क्र.</th>
+            <th>रोल नं.</th>
+            <th class="eg-left">विद्यार्थी का नाम</th>
+            <th class="eg-left">पिता का नाम</th>
+            <th class="eg-left">कक्षा / संकाय</th>
+            <th class="eg-left">${isLow ? `${egFocusLimit} से कम अंक वाले विषय` : "अनुपस्थित विषय (AB)"}</th>
+          </tr>
+        </thead>
+        <tbody>${tbody}</tbody>
+      </table>
+    </div>`;
 }
 
 async function shareExamGoswaraFocus() {
