@@ -240,6 +240,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .stu-input-wrap{position:relative}
 .stu-input-wrap input{padding-right:42px}
+.stu-suggest-box{
+ position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:120;
+ background:#ffffff;border:1.5px solid #cbd9ea;border-radius:14px;
+ box-shadow:0 12px 28px rgba(15,23,42,.14);max-height:240px;overflow-y:auto;
+}
+.stu-suggest-item{
+ padding:10px 13px;border-bottom:1px solid #eef2f7;cursor:pointer;
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.stu-suggest-item:last-child{border-bottom:0}
+.stu-suggest-item:active{background:#eff6ff}
+.stu-suggest-name{font-size:14px;font-weight:800;color:#0b2447}
+.stu-suggest-sub{font-size:11.5px;color:#64748b;margin-top:2px}
+.stu-suggest-cls{font-size:11px;font-weight:800;color:#1d4ed8;background:#eff6ff;padding:3px 8px;border-radius:8px;white-space:nowrap}
 .stu-clear-btn{
  position:absolute;right:9px;top:50%;transform:translateY(-50%);
  width:28px;height:28px;border:0;border-radius:50%;
@@ -3356,8 +3370,9 @@ window.addEventListener("appinstalled", () => {
        <div class="field" style="margin-top:0">
         <label for="studentSearchQuery">विद्यार्थी का नाम / पिता का नाम / रोल या पंजीयन नं.</label>
         <div class="stu-input-wrap">
-         <input id="studentSearchQuery" placeholder="नाम, पिता का नाम, रोल नं. लिखें..." onkeydown="if(event.key==='Enter')searchStudentsNow()">
+         <input id="studentSearchQuery" autocomplete="off" placeholder="नाम, पिता का नाम, रोल नं. लिखें..." onkeydown="if(event.key==='Enter'){el('studentSuggestBox')?.classList.add('hidden');searchStudentsNow();}">
          <button type="button" class="stu-clear-btn hidden" id="studentSearchClearBtn" onclick="clearStudentSearchInput()" title="साफ करें">✕</button>
+         <div id="studentSuggestBox" class="stu-suggest-box hidden"></div>
         </div>
        </div>
        <div class="field" style="margin-bottom:4px">
@@ -4964,9 +4979,95 @@ async function searchStudentsNow(){
  }
 }
 
+const ssSuggestCache = {};
+let ssSuggestTimer = null;
+
+function hideStudentSuggestBox(){
+ const box = el("studentSuggestBox");
+ if(box) box.classList.add("hidden");
+}
+
+function renderStudentSuggestions(query, headers, rows){
+ const box = el("studentSuggestBox");
+ if(!box) return;
+ const q = String(query || "").trim().toLowerCase();
+ if(!q){ hideStudentSuggestBox(); return; }
+
+ const matched = [];
+ rows.forEach((row)=>{
+  const name = findStudentColVal(headers,row,["student name","name","विद्यार्थी का नाम","छात्र का नाम","नाम"],["student name","name","नाम"],["father","mother","school","पिता","माता","विद्यालय"]);
+  const father = findStudentColVal(headers,row,["father name","father's name","पिता का नाम"],["father","पिता"],[]);
+  const cls = findStudentColVal(headers,row,["class","कक्षा"],["class","कक्षा"],[]);
+  const roll = findStudentColVal(headers,row,["roll number","roll no","roll","रोल नंबर"],["roll","रोल"],[]);
+  const nLow = String(name || "").trim().toLowerCase();
+  const rLow = String(roll || "").trim().toLowerCase();
+  if(nLow.startsWith(q) || rLow.startsWith(q)){
+   matched.push({ name, father, cls, roll, row });
+  }
+ });
+
+ const top = matched.slice(0, 8);
+ if(!top.length){ hideStudentSuggestBox(); return; }
+
+ clear(box);
+ top.forEach((item)=>{
+  const div = make("div", "stu-suggest-item");
+  const left = make("div");
+  left.append(
+   make("div", "stu-suggest-name", item.name || "—"),
+   make("div", "stu-suggest-sub", `पिता: ${item.father || "—"}${item.roll ? " • रोल: " + item.roll : ""}`)
+  );
+  const badge = make("span", "stu-suggest-cls", item.cls ? `कक्षा ${item.cls}` : "देखें");
+  div.append(left, badge);
+  div.onclick = () => {
+   el("studentSearchQuery").value = item.name || "";
+   hideStudentSuggestBox();
+   studentSearchHeaders = headers;
+   studentSearchRows = [item.row];
+   openStudentSearchProfile(0);
+  };
+  box.appendChild(div);
+ });
+ box.classList.remove("hidden");
+}
+
+async function fetchAndShowStudentSuggestions(){
+ const inp = el("studentSearchQuery");
+ if(!inp || !sessionToken) return;
+ const q = inp.value.trim();
+ if(!q){ hideStudentSuggestBox(); return; }
+
+ const cls = el("studentSearchClass")?.value || "";
+ const key = cls + "|" + q.charAt(0).toLowerCase();
+
+ if(ssSuggestCache[key]){
+  renderStudentSuggestions(q, ssSuggestCache[key].headers, ssSuggestCache[key].rows);
+  return;
+ }
+
+ try{
+  const res = await apiRequest("searchStudents", { sessionToken, query: q.charAt(0), className: cls });
+  if(res && res.success === true){
+   ssSuggestCache[key] = { headers: res.headers || [], rows: res.students || [] };
+   if(el("studentSearchQuery").value.trim().toLowerCase().startsWith(q.charAt(0).toLowerCase())){
+    renderStudentSuggestions(el("studentSearchQuery").value.trim(), ssSuggestCache[key].headers, ssSuggestCache[key].rows);
+   }
+  }
+ }catch(e){}
+}
+
 if(el("studentSearchQuery")){
  el("studentSearchQuery").addEventListener("input",()=>{
   el("studentSearchClearBtn").classList.toggle("hidden", !el("studentSearchQuery").value);
+  clearTimeout(ssSuggestTimer);
+  if(!el("studentSearchQuery").value.trim()){ hideStudentSuggestBox(); return; }
+  ssSuggestTimer = setTimeout(fetchAndShowStudentSuggestions, 120);
+ });
+ el("studentSearchQuery").addEventListener("focus",()=>{
+  if(el("studentSearchQuery").value.trim()) fetchAndShowStudentSuggestions();
+ });
+ document.addEventListener("click",(e)=>{
+  if(!e.target.closest(".stu-input-wrap")) hideStudentSuggestBox();
  });
 }
 renderRecentStudentSearches();
