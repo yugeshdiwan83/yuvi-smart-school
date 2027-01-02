@@ -313,6 +313,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
   display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;
 }
 .eg-focus-print-header{ display:none; }
+.sr-suggest-wrap{ position:relative; flex:1; }
+.sr-suggest-box{
+  position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:150;
+  background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px;
+  box-shadow:0 12px 28px rgba(15,23,42,.16); max-height:240px; overflow-y:auto;
+}
+.sr-suggest-item{
+  padding:9px 12px; border-bottom:1px solid #eef2f7; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+}
+.sr-suggest-item:last-child{ border-bottom:0; }
+.sr-suggest-item:active{ background:#eff6ff; }
+.sr-s-name{ font-size:13.5px; font-weight:800; color:#0b2447; }
+.sr-s-sub{ font-size:11px; color:#64748b; margin-top:2px; }
+.sr-s-badge{ font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:8px; white-space:nowrap; }
 
 /* ब्लैक एंड व्हाइट साफ़ A4 प्रिंट */
 @media print {
@@ -568,8 +583,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
       <div id="srRollSection">
         <div class="teacher-only" style="display:flex;gap:8px;margin-bottom:12px;">
-          <input type="text" id="srRollInput" inputmode="numeric" placeholder="रोल नंबर दर्ज करें (जैसे 10035)" style="flex:1;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid #cbd5e1;font-weight:800;color:#0c274c;font-size:14px;" onkeydown="if(event.key==='Enter')searchRollMarksheet()">
-          <button type="button" class="primary-btn" style="width:auto;min-width:115px;margin:0;padding:10px 14px;border-radius:14px;" onclick="searchRollMarksheet()">रिजल्ट देखें</button>
+          <div class="sr-suggest-wrap">
+            <input type="text" id="srRollInput" autocomplete="off" inputmode="numeric" placeholder="रोल नंबर या नाम लिखें (जैसे: pri, pree, 10035)" style="width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid #cbd5e1;font-weight:800;color:#0c274c;font-size:14px;" onkeydown="if(event.key==='Enter'){el('srSuggestBox')?.classList.add('hidden');searchRollMarksheet();}">
+            <div id="srSuggestBox" class="sr-suggest-box hidden"></div>
+          </div>
+          <button type="button" class="primary-btn" style="width:auto;min-width:115px;margin:0;padding:10px 14px;border-radius:14px;" onclick="el('srSuggestBox')?.classList.add('hidden');searchRollMarksheet()">रिजल्ट देखें</button>
         </div>
         <div id="srMessage" class="message"></div>
         <div id="srNameMatchesBox" style="margin-bottom:12px;"></div>
@@ -1114,6 +1132,158 @@ function srGetExamLabel(examVal) {
   return examVal || 'अर्धवार्षिक परीक्षा';
 }
 
+/* === हिंदी उच्चारण (Phonetic) खोज + 0-सेकंड सुझाव === */
+let srStudentsPool = [];
+let srPoolKey = '';
+let _srSuggestItems = [];
+
+function resNormPh(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[^a-z0-9\u0900-\u097f]/g, '')
+    .replace(/w/g, 'v').replace(/sh/g, 's').replace(/ph/g, 'f')
+    .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/aa/g, 'a')
+    .replace(/(.)\1+/g, '$1');
+}
+
+function resEditDist(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  const dp = Array.from({ length: m + 1 }, (_, i) => i);
+  for (let j = 1; j <= n; j++) {
+    let prev = dp[0]; dp[0] = j;
+    for (let i = 1; i <= m; i++) {
+      const tmp = dp[i];
+      dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[m];
+}
+
+function resSmartMatch(st, rawQuery) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  const full = `${st.name || ''} ${st.father || ''} ${st.roll || ''} ${(st.failedSubjects || []).join(' ')}`.toLowerCase();
+  if (full.includes(q)) return true;
+  const words = q.split(/\s+/).filter(Boolean);
+  const nameWords = String(st.name || '').toLowerCase().split(/\s+/).filter(Boolean);
+  return words.every(qw => {
+    const qn = resNormPh(qw);
+    if (!qn) return true;
+    const maxD = qn.length >= 7 ? 2 : (qn.length >= 4 ? 1 : 0);
+    return nameWords.some(sw => {
+      const sn = resNormPh(sw);
+      if (!sn) return false;
+      if (sn.startsWith(qn) || sn.includes(qn)) return true;
+      return maxD > 0 && Math.abs(sn.length - qn.length) <= maxD && resEditDist(sn, qn) <= maxD;
+    });
+  });
+}
+
+async function preloadSrStudentsPool() {
+  if (String(currentRole || '').toLowerCase() !== 'teacher') return;
+  const examName = el('srExamSelect')?.value || 'अर्धवार्षिक_परीक्षा';
+  const academicSession = el('srSessionSelect')?.value || getCurrentAcademicSession();
+  const key = academicSession + '|' + examName;
+  if (srPoolKey === key && srStudentsPool.length) return;
+  try {
+    const res = await apiRequest('getExamSummaryGoswara', {
+      sessionToken, academicSession, session: academicSession, examType: examName, examName
+    });
+    if (res && Array.isArray(res.students)) {
+      srStudentsPool = res.students;
+      srPoolKey = key;
+    }
+  } catch (e) {}
+}
+
+function renderSrQuickSuggestions() {
+  const inp = el('srRollInput');
+  const box = el('srSuggestBox');
+  if (!inp || !box) return;
+  const q = inp.value.trim();
+  if (!q || !srStudentsPool.length) {
+    box.classList.add('hidden');
+    return;
+  }
+  const qLow = q.toLowerCase();
+  const qPh = resNormPh(q);
+  const matched = srStudentsPool.filter(st => resSmartMatch(st, q));
+  matched.sort((a, b) => {
+    const aName = String(a.name || '').toLowerCase();
+    const bName = String(b.name || '').toLowerCase();
+    const aStart = aName.startsWith(qLow) || resNormPh(aName).startsWith(qPh) ? 0 : 1;
+    const bStart = bName.startsWith(qLow) || resNormPh(bName).startsWith(qPh) ? 0 : 1;
+    if (aStart !== bStart) return aStart - bStart;
+    return aName.localeCompare(bName, 'hi');
+  });
+
+  _srSuggestItems = matched.slice(0, 8);
+  if (!_srSuggestItems.length) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.innerHTML = _srSuggestItems.map((st, idx) => {
+    const isPass = st.result === 'PASS';
+    const bg = isPass ? '#dcfce7' : '#fee2e2';
+    const col = isPass ? '#15803d' : '#dc2626';
+    return `<div class="sr-suggest-item" onclick="pickSrSuggestion(${idx})">
+      <div>
+        <div class="sr-s-name">${srEscapeHtml(st.name || '—')}</div>
+        <div class="sr-s-sub">पिता: ${srEscapeHtml(st.father || '—')} • कक्षा ${srEscapeHtml(st.className || '—')} • रोल: ${srEscapeHtml(st.roll || '—')}</div>
+      </div>
+      <span class="sr-s-badge" style="background:${bg};color:${col};">${srEscapeHtml(st.result || 'देखें')}</span>
+    </div>`;
+  }).join('');
+  box.classList.remove('hidden');
+}
+
+function pickSrSuggestion(idx) {
+  const st = _srSuggestItems[idx];
+  if (!st) return;
+  el('srSuggestBox')?.classList.add('hidden');
+  if (el('srRollInput')) el('srRollInput').value = st.roll || st.name || '';
+  const examName = el('srExamSelect')?.value || 'अर्धवार्षिक_परीक्षा';
+  const academicSession = el('srSessionSelect')?.value || getCurrentAcademicSession();
+  if (Array.isArray(st.subjects) && st.subjects.length) {
+    hideBox('srMessage');
+    if (el('srNameMatchesBox')) el('srNameMatchesBox').innerHTML = '';
+    renderSrMarksheet(st, examName, academicSession);
+  } else {
+    searchRollMarksheet(st.roll);
+  }
+}
+
+function openMarksheetFromGoswara(roll) {
+  if (!roll) return;
+  const egExam = el('egExamSelect')?.value || 'अर्धवार्षिक_परीक्षा';
+  const egSess = el('egSessionSelect')?.value || getCurrentAcademicSession();
+  if (el('srExamSelect')) el('srExamSelect').value = egExam;
+  if (el('srSessionSelect')) el('srSessionSelect').value = egSess;
+  openResultOption('show');
+  switchSrSubTab('roll');
+  const cached = (egReportCache && Array.isArray(egReportCache.students))
+    ? egReportCache.students.find(s => String(s.roll) === String(roll))
+    : null;
+  if (cached && Array.isArray(cached.subjects) && cached.subjects.length) {
+    if (el('srRollInput')) el('srRollInput').value = cached.roll || '';
+    hideBox('srMessage');
+    renderSrMarksheet(cached, egExam, egSess);
+  } else {
+    searchRollMarksheet(roll);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+if (el('srRollInput')) {
+  el('srRollInput').addEventListener('input', renderSrQuickSuggestions);
+  el('srRollInput').addEventListener('focus', renderSrQuickSuggestions);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.sr-suggest-wrap')) el('srSuggestBox')?.classList.add('hidden');
+  });
+}
+
 function loadShowResults() {
   const examSel = el('srExamSelect');
   if (examSel && !examSel.value) examSel.value = 'अर्धवार्षिक_परीक्षा';
@@ -1123,7 +1293,7 @@ function loadShowResults() {
   if (inp) {
     inp.setAttribute('inputmode', isTeacher ? 'text' : 'numeric');
     inp.placeholder = isTeacher
-      ? 'रोल नंबर या नाम लिखें (जैसे 10035 या Neha)'
+      ? 'रोल नंबर या नाम लिखें (जैसे: pri, pree, 10035)'
       : 'रोल नंबर दर्ज करें (जैसे 10035)';
   }
   if (tabBtn) {
@@ -1131,15 +1301,18 @@ function loadShowResults() {
   }
   srTop3CacheKey = '';
   switchSrSubTab(srCurrentTab || 'roll');
+  preloadSrStudentsPool();
 }
 
 function onSrExamOrSessionChange() {
   srTop3CacheKey = '';
   srCurrentStudent = null;
+  el('srSuggestBox')?.classList.add('hidden');
   if (el('srMarksheetBox')) el('srMarksheetBox').innerHTML = '';
   if (el('srNameMatchesBox')) el('srNameMatchesBox').innerHTML = '';
   hideBox('srMessage');
   if (srCurrentTab === 'top3') loadSrTop3();
+  preloadSrStudentsPool();
 }
 
 function switchSrSubTab(tab) {
@@ -1698,10 +1871,10 @@ function renderExamGoswaraFocus() {
     const s = item.st;
     const clsLbl = s.className + (s.stream && s.stream !== "सामान्य" ? ` (${s.stream})` : "");
     const subDetail = item.hits.map(h => isLow ? `${h.name}: ${h.marks}/${h.max}` : `${h.name}: AB`).join(", ");
-    return `<tr>
+    return `<tr style="cursor:pointer;" onclick="openMarksheetFromGoswara('${srEscapeHtml(s.roll)}')">
       <td>${idx + 1}</td>
       <td>${srEscapeHtml(s.roll)}</td>
-      <td class="eg-left"><strong>${srEscapeHtml(s.name)}</strong></td>
+      <td class="eg-left"><strong style="color:#1d4ed8;text-decoration:underline;">${srEscapeHtml(s.name)}</strong></td>
       <td class="eg-left">${srEscapeHtml(s.father || "—")}</td>
       <td class="eg-left">${srEscapeHtml(clsLbl)}</td>
       <td class="eg-left" style="color:${isLow ? "#b91c1c" : "#9a3412"};font-weight:700;">${srEscapeHtml(subDetail)}</td>
@@ -1800,8 +1973,8 @@ function closeExamGoswaraStudents() { el("egStudentListView")?.classList.add("hi
 
 function renderExamGoswaraStudentCards() {
   const container = el("egStudentCards"); clear(container);
-  const q = (el("egStudentSearch")?.value || "").trim().toLowerCase();
-  const visible = q ? egCurrentList.filter(s => (`${s.name} ${s.father} ${s.roll} ${(s.failedSubjects || []).join(" ")}`).toLowerCase().includes(q)) : egCurrentList;
+  const q = (el("egStudentSearch")?.value || "").trim();
+  const visible = q ? egCurrentList.filter(s => resSmartMatch(s, q)) : egCurrentList;
   if (!visible.length) { addEmpty(container, "इस श्रेणी में कोई विद्यार्थी नहीं है।"); return; }
   visible.forEach((s, idx) => {
     const isPass = s.result === 'PASS';
@@ -1809,7 +1982,8 @@ function renderExamGoswaraStudentCards() {
     const pctText = s.percentage || (s.pct !== undefined ? s.pct + '%' : '0%');
     const failHtml = (s.failedSubjects && s.failedSubjects.length)
       ? `<div style="margin-top:8px;padding:7px 9px;background:#fef2f2;border-radius:8px;font-size:12px;color:#991b1b;"><strong>🔴 फेल विषय (${s.failedSubjects.length}):</strong><br>${srEscapeHtml(s.failedSubjects.join(' , '))}</div>` : '';
-    const card = document.createElement("div"); card.style.cssText = `background:#fff;border:1px solid #e2e8f0;border-left:5px solid ${borderCol};border-radius:14px;padding:12px;`;
+    const card = document.createElement("div"); card.style.cssText = `background:#fff;border:1px solid #e2e8f0;border-left:5px solid ${borderCol};border-radius:14px;padding:12px;cursor:pointer;`;
+    card.onclick = () => openMarksheetFromGoswara(s.roll);
     card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><strong style="font-size:14px;color:#0c274c;">${idx + 1}. ${srEscapeHtml(s.name)}</strong><small style="display:block;color:#64748b;font-size:11.5px;margin-top:2px;">पिता: ${srEscapeHtml(s.father || '—')} • कक्षा ${srEscapeHtml(s.className)}${s.stream && s.stream !== 'सामान्य' ? ' (' + srEscapeHtml(s.stream) + ')' : ''} • रोल: ${srEscapeHtml(s.roll || '—')}</small></div><span style="background:${isPass ? '#dcfce7' : '#fee2e2'};color:${borderCol};font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px;">${srEscapeHtml(s.result)} (${srEscapeHtml(pctText)})</span></div>${failHtml}`;
     container.appendChild(card);
   });
