@@ -59,7 +59,7 @@ self.addEventListener("fetch", (event) => {
           event.waitUntil(networkPromise);
           return cached;
         }
-        return (await networkPromise) || (await cache.match("./index.html")) || Response.error();
+        return (await networkPromise) || (await cache.match("./index.html")) || (await cache.match("./")) || fetch(event.request);
       })
     );
     return;
